@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ヘスの法則 サイクル図 | 化学ゲームラボ</title>
+<link rel="stylesheet" href="common.css">
+<style>
+main.game{max-width:980px}
+#start,#end{max-width:560px;margin:0 auto}
+.hc-lead{font-size:13px;font-weight:700;line-height:1.8;margin:0 0 12px}
+
+/* スタート画面の問題一覧 */
+.hc-plist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px}
+.hc-pi{display:flex;align-items:center;gap:7px;text-align:left;padding:8px 9px;background:#fff;border:2px solid var(--navy);
+ border-radius:12px;box-shadow:0 3px 0 var(--navy);font-size:12px;font-weight:800;color:var(--navy);cursor:pointer;line-height:1.35}
+.hc-pi:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.hc-pi .n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--u);color:#fff;border:2px solid var(--navy);
+ display:flex;align-items:center;justify-content:center;font-family:var(--numf);font-size:13px}
+.hc-pi .t{flex:1;min-width:0}
+.hc-pi .s{display:block;font-size:11px;color:#f0a800;letter-spacing:.05em}
+.hc-pi .s i{font-style:normal;color:#d6d2ee}
+.hc-plbl{font-size:12px;font-weight:900;color:var(--mut);margin:0 0 6px}
+
+/* プレイ画面 */
+#play .hud{max-width:600px;margin:0 auto 12px}
+.hc-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:600px;margin:0 auto}
+@media(min-width:900px){
+ .hc-wrap{grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"b t" "b g" "b p" "b c";max-width:none;align-items:start;
+  grid-template-rows:auto auto auto 1fr}
+ #play .hud{max-width:none}
+ .hc-task{grid-area:t}.hc-guide{grid-area:g}.hc-bp{grid-area:b;position:sticky;top:72px}.hc-sp{grid-area:p}.hc-ctl{grid-area:c}
+}
+.hc-task{padding:12px 13px 13px}
+.hc-kind{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;background:var(--u);border:2px solid var(--navy);border-radius:99px;padding:1px 10px;margin-bottom:5px}
+.hc-nm{font-size:15px;font-weight:900;margin:0 0 6px}
+.hc-goal{background:#fff7d1;border:2px solid var(--navy);border-radius:12px;padding:7px 9px;font-size:14px;font-weight:800;line-height:1.6}
+.hc-goal small{display:block;font-size:10.5px;color:var(--mut);font-weight:900;letter-spacing:.1em}
+.hc-goal i,.hc-x{font-family:"Times New Roman",serif;font-style:italic;font-weight:700;font-size:1.12em}
+.hc-data{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;font-weight:700;line-height:1.55}
+.hc-data li{padding:4px 0;border-top:2px dashed #e3dff7}
+.hc-data li small{color:var(--mut);font-size:10.5px}
+.hc-dh{white-space:nowrap;font-family:var(--numf);font-weight:700}
+.hc-btab{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hc-btab span{background:#f3f1ff;border:2px solid var(--navy);border-radius:9px;padding:3px 8px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.hc-btab b{font-family:var(--numf);margin-left:4px}
+.hc-note{font-size:11px;color:var(--mut);font-weight:700;margin-top:6px;line-height:1.6}
+
+.hc-guide{display:flex;gap:8px;align-items:flex-start}
+.hc-guide img{flex:0 0 46px;width:46px;height:46px}
+.hc-say{flex:1;min-width:0;background:#fff;border:2px solid var(--navy);border-radius:13px;box-shadow:0 3px 0 var(--navy);
+ padding:7px 10px;font-size:12.5px;font-weight:700;line-height:1.65;min-height:46px}
+.hc-say.ng{background:#ffe6e9}.hc-say.ok{background:#dcf7ea}
+
+/* 図のパネル */
+.hc-bp{padding:8px 6px 8px}
+.hc-tools{display:flex;gap:7px;margin-bottom:8px;flex-wrap:wrap}
+.hc-tb{flex:1 1 auto;padding:8px 8px;font-size:12.5px;font-weight:900;color:var(--navy);background:#fff;border:2px solid var(--navy);
+ border-radius:11px;box-shadow:0 3px 0 var(--navy);cursor:pointer;white-space:nowrap}
+.hc-tb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.hc-tb.on{background:var(--yellow)}
+.hc-tb:disabled{opacity:.4;cursor:default;transform:none;box-shadow:0 3px 0 var(--navy)}
+.hc-board{position:relative;width:100%;margin:0 auto;overflow:hidden;border:2px solid var(--navy);border-radius:14px;
+ background:#fbfaff;background-image:radial-gradient(circle,#ddd8f5 1.2px,transparent 1.6px);background-size:18px 18px;touch-action:pan-y}
+.hc-board.amode{background-color:#fff9df}
+.hc-in{position:absolute;left:0;top:0;width:400px;height:440px;transform-origin:0 0}
+.hc-svg{position:absolute;left:0;top:0;width:400px;height:440px;overflow:visible;pointer-events:none}
+.hc-bx{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2.5px solid var(--navy);border-radius:12px;
+ box-shadow:0 4px 0 var(--navy);padding:6px 9px;font-size:16.5px;font-weight:800;line-height:1.35;color:var(--navy);
+ max-width:240px;width:max-content;text-align:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;z-index:2}
+.hc-bx.empty{color:var(--mut);font-size:13px;min-width:70px;min-height:34px}
+.hc-bx.sel{background:#fff7d1;outline:3px solid var(--yellow);outline-offset:2px;z-index:4}
+.hc-bx.pick{animation:hc-pulse .8s infinite}
+@keyframes hc-pulse{50%{box-shadow:0 4px 0 var(--navy),0 0 0 6px rgba(255,204,0,.6)}}
+.hc-bx.rt1{background:#fff1a8}.hc-bx.rt2{background:#ffd3e2}
+.hc-bx.dim{opacity:.25}
+.hc-bx.shake{animation:cg-shake .35s}
+.hc-dg .hc-bx{transform:translate(-50%,-50%) scale(.82);cursor:default}
+.hc-tm{display:inline-block;white-space:nowrap}
+.hc-co{margin-right:1px}
+.hc-st{font-size:.78em;font-weight:700}
+.hc-pl{display:inline-block;margin:0 4px;color:var(--mut)}
+.hc-bdg{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;color:#fff;background:var(--navy);
+ border-radius:99px;padding:1px 8px;white-space:nowrap}
+.hc-hd{position:absolute;right:-27px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:var(--pink);color:#fff;
+ border:2.5px solid var(--navy);box-shadow:0 2px 0 var(--navy);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;
+ cursor:crosshair;touch-action:none;z-index:5}
+.hc-dg .hc-hd{display:none}
+/* 構造式の箱 */
+.hc-mols{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 3px}
+.hc-mols svg{display:block}
+.hc-mols .hc-pl{margin:0 2px}
+.hc-cf{font-size:13px;font-weight:900}
+.hc-fl{display:block;font-size:12px;color:var(--mut);margin-top:2px;font-weight:700;white-space:nowrap}
+.hc-lab{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--navy);border-radius:99px;padding:1px 8px;
+ font-size:14px;font-weight:900;white-space:nowrap;cursor:pointer;z-index:3;box-shadow:0 2px 0 var(--navy);touch-action:manipulation}
+.hc-lab.ok{background:var(--ok);color:#fff}
+.hc-lab.ng{background:var(--bad);color:#fff}
+.hc-lab.no{background:#eee;color:var(--mut)}
+.hc-lab.pop{animation:cg-pop .35s cubic-bezier(.3,1.6,.5,1)}
+.hc-lab .num{font-family:var(--numf)}
+.hc-dg .hc-lab{cursor:default}
+
+/* パレットと箱の編集 */
+.hc-sp{padding:10px 11px 12px}
+.hc-h{font-size:11.5px;font-weight:900;color:var(--mut);letter-spacing:.08em;margin:0 0 6px}
+.hc-pal{display:flex;flex-wrap:wrap;gap:6px}
+.hc-chip{padding:7px 9px;font-size:13.5px;font-weight:800;color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:10px;
+ box-shadow:0 3px 0 var(--navy);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.hc-chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.hc-chip.atom{background:#eef7ff}
+.hc-chip:disabled{opacity:.4;cursor:default}
+.hc-ed{margin-top:10px;padding-top:9px;border-top:2px dashed #dcd8f2}
+.hc-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.hc-row .f{flex:1;min-width:0;font-size:14px;font-weight:800}
+.hc-sb{flex:0 0 34px;height:34px;border-radius:50%;border:2px solid var(--navy);background:#fff;box-shadow:0 2px 0 var(--navy);font-size:17px;
+ font-weight:900;color:var(--navy);cursor:pointer;padding:0;line-height:1;touch-action:manipulation}
+.hc-sb:active{transform:translateY(2px);box-shadow:0 0 0 var(--navy)}
+.hc-sb.del{color:var(--bad);font-size:14px}
+.hc-cv{flex:0 0 36px;text-align:center;font-family:var(--numf);font-size:17px;font-weight:700}
+.hc-eb{display:flex;gap:7px;margin-top:6px}
+.hc-eb .hc-tb{flex:1}
+.hc-small{font-size:11.5px;color:var(--mut);font-weight:700;line-height:1.6;margin:4px 0 0}
+
+/* 進行(経路・x の計算) */
+.hc-ctl{padding:12px 12px 14px;overflow:hidden}
+.hc-ctl .btn{padding:12px 10px;font-size:15.5px}
+.hc-route{font-size:13px;font-weight:800;line-height:1.7;margin:2px 0 8px}
+.hc-route .r1,.hc-route .r2{display:inline-block;padding:0 8px;border-radius:8px;border:2px solid var(--navy);margin-right:5px;font-size:11px}
+.hc-route .r1{background:#fff1a8}.hc-route .r2{background:#ffd3e2}
+.hc-eq{background:#f3f1ff;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:800;line-height:1.9;margin-bottom:8px;overflow-wrap:anywhere}
+.hc-eq .num{font-family:var(--numf)}
+.hc-ans{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:900;margin:6px 0 8px}
+.hc-ans .v{min-width:130px;text-align:right;background:#fff;border:3px solid var(--navy);border-radius:12px;padding:3px 10px;font-family:var(--numf);font-size:24px}
+.hc-ans .v.ng{background:#ffe6e9;animation:cg-shake .35s}
+.hc-ans .v.ok{background:#dcf7ea}
+.hc-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hc-kp button{height:44px;font-family:var(--numf);font-size:20px;font-weight:700;color:var(--navy);background:#fff;border:2px solid var(--navy);
+ border-radius:11px;box-shadow:0 3px 0 var(--navy);cursor:pointer;touch-action:manipulation}
+.hc-kp button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.hc-kp .go{background:var(--yellow);font-family:inherit;font-size:15px;font-weight:900}
+.hc-kp .fn{font-family:inherit;font-size:14px;font-weight:900}
+.hc-ex{background:#f3f1ff;border-radius:12px;padding:9px 11px;font-size:12.5px;font-weight:700;line-height:1.8;margin:8px 0 10px}
+.hc-stamp{text-align:center;font-size:26px;font-weight:900;color:var(--ok);-webkit-text-stroke:1.5px var(--navy);paint-order:stroke fill;
+ text-shadow:0 3px 0 var(--navy);animation:cg-stamp .45s cubic-bezier(.3,1.6,.5,1) both;margin:2px 0 4px}
+.hc-stars{text-align:center;font-size:26px;letter-spacing:4px;color:#ffc400;-webkit-text-stroke:1.5px var(--navy);margin-bottom:4px}
+.hc-stars i{font-style:normal;color:#e3e0f3}
+
+/* 矢印の ΔH を組み立てるシート */
+.hc-sheet{position:fixed;inset:0;z-index:50;background:rgba(28,23,64,.45);display:flex;align-items:flex-end;justify-content:center}
+.hc-sheet[hidden]{display:none}
+.hc-shi{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border:3px solid var(--navy);border-bottom:0;
+ border-radius:20px 20px 0 0;padding:12px 13px 16px;animation:hc-up .22s ease-out}
+@keyframes hc-up{from{transform:translateY(40px);opacity:.4}}
+@media(min-width:700px){.hc-sheet{align-items:center}.hc-shi{border-bottom:3px solid var(--navy);border-radius:20px;box-shadow:0 7px 0 var(--navy)}}
+.hc-shh{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:900;margin-bottom:6px}
+.hc-rx{font-size:13.5px;font-weight:800;line-height:1.6;background:#f3f1ff;border-radius:10px;padding:6px 9px}
+.hc-rx .ar{color:var(--pink);font-weight:900;margin:0 4px}
+.hc-tally{font-size:12px;font-weight:700;line-height:1.7;margin-top:6px;background:#eef7ff;border-radius:10px;padding:5px 9px}
+.hc-tally b{font-family:var(--numf)}
+.hc-items{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.hc-items.bond{flex-direction:row;flex-wrap:wrap}
+.hc-it{display:flex;align-items:center;gap:6px;text-align:left;padding:6px 8px;background:#fff;border:2px solid var(--navy);border-radius:10px;
+ box-shadow:0 2px 0 var(--navy);font-size:12px;font-weight:800;color:var(--navy);cursor:pointer;line-height:1.45;touch-action:manipulation}
+.hc-it:active{transform:translateY(2px);box-shadow:0 0 0 var(--navy)}
+.hc-it .eq{flex:1;min-width:0}
+.hc-it .dv{font-family:var(--numf);font-size:14px;white-space:nowrap}
+.hc-it .pl{flex:0 0 22px;height:22px;border-radius:50%;background:var(--yellow);border:2px solid var(--navy);display:flex;align-items:center;justify-content:center;font-weight:900}
+.hc-xb{margin-top:8px;width:100%;padding:8px;font-size:13px;font-weight:900;color:var(--navy);background:#fff7d1;border:2px solid var(--navy);border-radius:10px;
+ box-shadow:0 2px 0 var(--navy);cursor:pointer}
+.hc-xb.on{background:var(--yellow)}
+.hc-terms{margin-top:8px}
+.hc-total{text-align:center;font-size:18px;font-weight:900;margin:8px 0 4px}
+.hc-total .num{font-family:var(--numf);font-size:22px}
+.hc-msg{font-size:12.5px;font-weight:800;line-height:1.7;border-radius:10px;padding:0 9px;min-height:4px}
+.hc-msg.ng{background:#ffe6e9;padding:7px 9px;color:#b0102a}
+.hc-msg.ok{background:#dcf7ea;padding:7px 9px;color:#0b7a4b}
+.hc-shb{display:flex;gap:9px;margin-top:10px}
+.hc-shb .btn{padding:12px 6px;font-size:15px;margin:0}
+.hc-shb .btn.white{flex:0 0 38%;font-size:13px}
+
+/* 結果 */
+.hc-rl{text-align:left;margin:12px 0 6px;font-size:12.5px;font-weight:800}
+.hc-rl div{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:2px dashed #e3dff7}
+.hc-rl .n{flex:0 0 22px;font-family:var(--numf);color:var(--mut)}
+.hc-rl .t{flex:1;min-width:0}
+.hc-rl .s{color:#f0a800;white-space:nowrap}.hc-rl .s i{font-style:normal;color:#ddd}
+.hc-rl .p{flex:0 0 44px;text-align:right;font-family:var(--numf)}
+@media(max-width:400px){.hc-plist{grid-template-columns:1fr}.hc-tb{font-size:12px;padding:8px 6px}}
+</style>
+</head>
+<body data-u="purple" data-game="hess-cycle">
+<header class="top"><a class="back" href="index.html" aria-label="一覧へ">‹</a><div class="ttl">ヘスの法則 サイクル図</div><span class="chip">反応エンタルピー</span></header>
+<main class="game">
+
+<section id="start" class="panel start">
+  <h1>ヘスの法則 サイクル図</h1>
+  <div class="mascot"><img src="img/gorilla.png" alt="" width="84" height="84"><div class="bubble">直接はかれない反応の ΔH も、<b>別の道</b>を通れば計算できる。
+  物質の箱を置いて矢印でつなぎ、<b>輪(サイクル)</b>をつくれ。2つの道の ΔH の合計は同じだ。</div></div>
+  <ul class="rules">
+    <li>パレットの物質を押すと<b>箱</b>ができる(=ある1つの状態)。箱をえらんで押すと「+」で足せる。係数は −/+ で変える</li>
+    <li>箱の <b>→</b> を別の箱までひっぱると<b>矢印</b>(反応)。データのチップで ΔH を組み立てる。<b>逆向きなら ×(−1)、係数2倍なら ΔH も2倍</b>。求める反応の矢印には <span class="hc-x">x</span></li>
+    <li>矢印ごとに正誤が出る。まちがいにはヒント</li>
+    <li>輪ができたら、はじめの箱から終わりの箱まで<b>2つの経路</b>をなぞって、<span class="hc-x">x</span> を計算</li>
+    <li>正解すると、図が<b>エンタルピーの高さ</b>に並びかわる。全10問。ミスなしで ★3</li>
+  </ul>
+  <button class="btn" type="button" id="bStart">スタート(全10問)</button>
+  <p class="hc-plbl" style="margin-top:16px">1問だけ練習する(記録は残らない)</p>
+  <div class="hc-plist" id="plist"></div>
+</section>
+
+<section id="play" class="hidden">
+  <div class="hud">
+    <div><span class="lb">問題</span><b id="hNo">1/10</b></div>
+    <div><span class="lb">スコア</span><b id="hScore">0</b></div>
+    <div><span class="lb">ミス</span><b id="hMiss">0</b></div>
+  </div>
+  <div class="hc-wrap">
+    <div class="panel hc-task" id="task"></div>
+    <div class="hc-guide"><img src="img/gorilla.png" alt="" width="46" height="46"><div class="hc-say" id="say"></div></div>
+    <div class="panel hc-bp">
+      <div class="hc-tools">
+        <button class="hc-tb" type="button" id="tArrow">→ 矢印をつなぐ</button>
+        <button class="hc-tb" type="button" id="tView" disabled>エネルギー図</button>
+      </div>
+      <div class="hc-board" id="board"><div class="hc-in" id="inner"><svg class="hc-svg" id="svg" viewBox="0 0 400 440"></svg></div></div>
+    </div>
+    <div class="panel hc-sp" id="palP">
+      <p class="hc-h">パレット(押すと箱をつくる/えらんだ箱に足す)</p>
+      <div class="hc-pal" id="pal"></div>
+      <div class="hc-ed" id="bxed"></div>
+    </div>
+    <div class="panel hc-ctl" id="ctl"></div>
+  </div>
+</section>
+
+<section id="end" class="panel res hidden">
+  <div class="lb">RESULT</div>
+  <div class="score num" id="fScore">0</div>
+  <div class="rank" id="fRank">A</div>
+  <div class="bestline" id="fBest"></div>
+  <div class="hc-rl" id="fList"></div>
+  <div id="fSay"></div>
+  <button class="btn" type="button" id="bAgain">もう一度</button>
+  <a class="btn white" href="index.html">一覧へ戻る</a>
+</section>
+</main>
+
+<div class="hc-sheet" id="sheet" hidden><div class="hc-shi" id="shi" role="dialog" aria-label="矢印の ΔH"></div></div>
+
+<script src="common.js"></script>
+<script id="logic">
+// ===================== データと判定(画面に依存しない部分。node でも検算できる) =====================
+// 値の出典の考え方:
+//  ・生成エンタルピー・燃焼エンタルピー(kJ/mol, 25℃)は、日本の高校「化学」の教科書・図説によく載っている値を使う。
+//    教科書によって 1〜2 kJ ずれる値がある(例: H2O(気) −242/−241、CH4 の燃焼 −891/−890、C2H4 の燃焼 −1411/−1412)。ここでは1つに決めた。
+//  ・結合エネルギー(kJ/mol)も教科書の表の値。教科書によって少しちがう(N≡N 945/946、O–H 463/459 など)。
+//  ・各問題の答えは、その問題に示したデータ(data / bonds)だけから solveLin() で機械的に計算する。答えを手で書かない。
+const SP={ // 物質。h=表示、st=状態、at=原子の数、m=構造式(MOL のキー)、atom=原子
+  Cgr:{h:'C',st:'黒鉛',at:{C:1}},
+  H2g:{h:'H<sub>2</sub>',st:'気',at:{H:2},m:'H2'},
+  O2g:{h:'O<sub>2</sub>',st:'気',at:{O:2},m:'O2'},
+  N2g:{h:'N<sub>2</sub>',st:'気',at:{N:2},m:'N2'},
+  Cl2g:{h:'Cl<sub>2</sub>',st:'気',at:{Cl:2},m:'Cl2'},
+  COg:{h:'CO',st:'気',at:{C:1,O:1}},
+  CO2g:{h:'CO<sub>2</sub>',st:'気',at:{C:1,O:2},m:'CO2'},
+  H2Ol:{h:'H<sub>2</sub>O',st:'液',at:{H:2,O:1},m:'H2O'},
+  H2Og:{h:'H<sub>2</sub>O',st:'気',at:{H:2,O:1},m:'H2O'},
+  CH4g:{h:'CH<sub>4</sub>',st:'気',at:{C:1,H:4},m:'CH4'},
+  C2H2g:{h:'C<sub>2</sub>H<sub>2</sub>',st:'気',at:{C:2,H:2}},
+  C2H4g:{h:'C<sub>2</sub>H<sub>4</sub>',st:'気',at:{C:2,H:4}},
+  C2H6g:{h:'C<sub>2</sub>H<sub>6</sub>',st:'気',at:{C:2,H:6}},
+  C3H8g:{h:'C<sub>3</sub>H<sub>8</sub>',st:'気',at:{C:3,H:8}},
+  NH3g:{h:'NH<sub>3</sub>',st:'気',at:{N:1,H:3},m:'NH3'},
+  HClg:{h:'HCl',st:'気',at:{H:1,Cl:1},m:'HCl'},
+  Hg:{h:'H',st:'気',at:{H:1},atom:1},
+  Og:{h:'O',st:'気',at:{O:1},atom:1},
+  Ng:{h:'N',st:'気',at:{N:1},atom:1},
+  Clg:{h:'Cl',st:'気',at:{Cl:1},atom:1},
+  Cg:{h:'C',st:'気',at:{C:1},atom:1}
+};
+const ATOM={H:'Hg',O:'Og',N:'Ng',Cl:'Clg',C:'Cg'};
+// 結合エネルギー(kJ/mol)。キーは「元素記号を並べかえたもの-…+結合の次数」
+const BONDS={
+  'H-H1':{n:'H–H',e:436},'Cl-Cl1':{n:'Cl–Cl',e:243},'Cl-H1':{n:'H–Cl',e:432},
+  'O-O2':{n:'O=O',e:498},'H-O1':{n:'O–H',e:463},'N-N3':{n:'N≡N',e:946},
+  'H-N1':{n:'N–H',e:391},'C-H1':{n:'C–H',e:416},'C-O2':{n:'C=O',e:803}
+};
+// 構造式(原子の位置。単位は結合1本ぶん)
+const MOL={
+  H2:{a:[['H',0,0],['H',1,0]],b:[[0,1,1]]},
+  Cl2:{a:[['Cl',0,0],['Cl',1.15,0]],b:[[0,1,1]]},
+  HCl:{a:[['H',0,0],['Cl',1.1,0]],b:[[0,1,1]]},
+  O2:{a:[['O',0,0],['O',1,0]],b:[[0,1,2]]},
+  N2:{a:[['N',0,0],['N',1.05,0]],b:[[0,1,3]]},
+  H2O:{a:[['O',0,0],['H',-.85,.6],['H',.85,.6]],b:[[0,1,1],[0,2,1]]},
+  NH3:{a:[['N',0,0],['H',-1,0],['H',1,0],['H',0,1]],b:[[0,1,1],[0,2,1],[0,3,1]]},
+  CH4:{a:[['C',0,0],['H',-1,0],['H',1,0],['H',0,-1],['H',0,1]],b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},
+  CO2:{a:[['O',-1,0],['C',0,0],['O',1,0]],b:[[0,1,2],[1,2,2]]}
+};
+// 問題。t=[左辺,右辺](ΔH = x の反応)。data=[左辺,右辺,ΔH,名前]。bonds=使える結合エネルギー。
+// pal=パレット(まぎらわしい物質もまぜる)。sb=解答例の箱 [中身,x,y](はじめの pre 個は最初から置く)。
+// sol=解答例の矢印 [から,へ,'x' または [[データの番号,倍率],…]](node の検算と、エネルギー図の確認に使う)。
+const PROBS=[
+ {nm:'CO の生成エンタルピー',kind:'燃焼エンタルピー → 生成エンタルピー',
+  t:['Cgr + 1/2 O2g','COg'],
+  data:[['Cgr + O2g','CO2g',-394,'C(黒鉛)の燃焼エンタルピー'],['COg + 1/2 O2g','CO2g',-283,'CO の燃焼エンタルピー']],
+  pal:['Cgr','O2g','COg','CO2g'],
+  sb:[['Cgr + O2g',100,70],['COg + 1/2 O2g',290,200],['CO2g',130,370]],pre:3,
+  sol:[[0,1,'x'],[1,2,[[1,1]]],[0,2,[[0,1]]]],
+  guide:[
+   {arrow:[0,1],say:'まず<b>求める反応</b>の矢印。「C + O<sub>2</sub>」の箱をタップ → 出てくる <b>→</b> を「CO + 1/2 O<sub>2</sub>」の箱までひっぱろう。ΔH は <span class="hc-x">x</span>。O<sub>2</sub> の残り 1/2 は、使われずに箱に残っているだけ。'},
+   {arrow:[1,2],say:'つぎは「CO + 1/2 O<sub>2</sub>」→「CO<sub>2</sub>」。これはデータ②そのもの。ΔH は ② のチップで。'},
+   {arrow:[0,2],say:'最後に「C + O<sub>2</sub>」→「CO<sub>2</sub>」(データ①)。これで輪(サイクル)が閉じる!'}],
+  ex:'C(黒鉛)を燃やすと CO<sub>2</sub> までいってしまうので、C → CO の ΔH は直接はかれない。はかれる2つの燃焼の差から求める。これが CO の生成エンタルピー。'},
+ {nm:'メタンの燃焼エンタルピー',kind:'生成エンタルピー → 反応エンタルピー',
+  t:['CH4g + 2 O2g','CO2g + 2 H2Ol'],
+  data:[['Cgr + 2 H2g','CH4g',-75,'CH<sub>4</sub> の生成エンタルピー'],['Cgr + O2g','CO2g',-394,'CO<sub>2</sub> の生成エンタルピー'],['H2g + 1/2 O2g','H2Ol',-286,'H<sub>2</sub>O(液) の生成エンタルピー']],
+  pal:['CH4g','O2g','Cgr','H2g','CO2g','H2Ol','H2Og'],
+  sb:[['CH4g + 2 O2g',110,70],['CO2g + 2 H2Ol',140,380],['Cgr + 2 H2g + 2 O2g',290,215]],pre:2,
+  sol:[[0,1,'x'],[2,0,[[0,1]]],[2,1,[[1,1],[2,2]]]],
+  guide:[
+   {box:2,say:'生成エンタルピーは「単体 → 化合物」。まず<b>単体の箱</b>「C + 2H<sub>2</sub> + 2O<sub>2</sub>」をつくる。箱の外(何もない所)をタップしてえらぶのをやめ、パレットの C(黒鉛) → 新しい箱。続けて H<sub>2</sub>・O<sub>2</sub> を押し、＋ で係数を 2 に。'},
+   {arrow:[0,1],say:'求める反応「CH<sub>4</sub> + 2O<sub>2</sub>」→「CO<sub>2</sub> + 2H<sub>2</sub>O(液)」に矢印。ΔH は <span class="hc-x">x</span>。'},
+   {arrow:[2,0],say:'単体の箱 →「CH<sub>4</sub> + 2O<sub>2</sub>」はデータ①。O<sub>2</sub> は反応せずにそのまま残る。'},
+   {arrow:[2,1],say:'単体の箱 →「CO<sub>2</sub> + 2H<sub>2</sub>O(液)」は ② と ③ を足す。H<sub>2</sub>O は 2 mol だから ③ は <b>2倍</b>。'}],
+  ex:'生成エンタルピーが分かれば、<b>単体の箱</b>を共通の出発点にして、どんな反応の ΔH も出せる。(反応エンタルピー)=(生成物の生成エンタルピーの和)−(反応物の生成エンタルピーの和)。'},
+ {nm:'エチレンに水素を付加',kind:'生成エンタルピー → 反応エンタルピー',
+  t:['C2H4g + H2g','C2H6g'],
+  data:[['2 Cgr + 2 H2g','C2H4g',52,'C<sub>2</sub>H<sub>4</sub> の生成エンタルピー'],['2 Cgr + 3 H2g','C2H6g',-84,'C<sub>2</sub>H<sub>6</sub> の生成エンタルピー']],
+  pal:['C2H4g','H2g','C2H6g','Cgr','C2H2g'],
+  sb:[['C2H4g + H2g',110,90],['C2H6g',290,90],['2 Cgr + 3 H2g',200,350]],pre:0,
+  sol:[[0,1,'x'],[2,0,[[0,1]]],[2,1,[[1,1]]]],
+  tip:'ここからは箱も自分で。求める反応の左と右の箱、それに<b>単体の箱</b>(C と H<sub>2</sub>)の3つで輪ができる。C<sub>2</sub>H<sub>4</sub> の生成エンタルピーは<b>正(+)</b>。',
+  ex:'C<sub>2</sub>H<sub>4</sub> は生成エンタルピーが正(単体より高いところにある)。エネルギー図で、単体の箱より上にあることを確かめよう。'},
+ {nm:'水の蒸発エンタルピー',kind:'生成エンタルピー → 状態変化',
+  t:['H2Ol','H2Og'],
+  data:[['H2g + 1/2 O2g','H2Ol',-286,'H<sub>2</sub>O(液) の生成エンタルピー'],['H2g + 1/2 O2g','H2Og',-242,'H<sub>2</sub>O(気) の生成エンタルピー']],
+  pal:['H2Ol','H2Og','H2g','O2g'],
+  sb:[['H2Ol',110,370],['H2Og',290,330],['H2g + 1/2 O2g',200,80]],pre:0,
+  sol:[[0,1,'x'],[2,0,[[0,1]]],[2,1,[[1,1]]]],
+  tip:'H<sub>2</sub>O(液) と H<sub>2</sub>O(気) は<b>別の箱</b>。状態がちがえばエンタルピーもちがう。共通の出発点は単体の箱。',
+  ex:'同じ H<sub>2</sub>O でも、気体は液体より高いところにある。液体 → 気体は吸熱(ΔH &gt; 0)。これが水の蒸発エンタルピー。'},
+ {nm:'プロパンの燃焼エンタルピー',kind:'生成エンタルピー → 反応エンタルピー',
+  t:['C3H8g + 5 O2g','3 CO2g + 4 H2Ol'],
+  data:[['3 Cgr + 4 H2g','C3H8g',-105,'C<sub>3</sub>H<sub>8</sub> の生成エンタルピー'],['Cgr + O2g','CO2g',-394,'CO<sub>2</sub> の生成エンタルピー'],['H2g + 1/2 O2g','H2Ol',-286,'H<sub>2</sub>O(液) の生成エンタルピー']],
+  pal:['C3H8g','O2g','Cgr','H2g','CO2g','H2Ol','H2Og','COg'],
+  sb:[['C3H8g + 5 O2g',110,70],['3 CO2g + 4 H2Ol',150,380],['3 Cgr + 4 H2g + 5 O2g',280,220]],pre:0,
+  sol:[[0,1,'x'],[2,0,[[0,1]]],[2,1,[[1,3],[2,4]]]],
+  tip:'メタンのときと同じ形。単体の箱の係数は、C は 3、H<sub>2</sub> は 4、O<sub>2</sub> は 5。データの倍率は生成物の係数に合わせる。',
+  ex:'係数の大きい反応でも、やることは同じ。生成物側は ②×3 + ③×4、反応物側は ①。'},
+ {nm:'メタンの生成エンタルピー',kind:'燃焼エンタルピー → 生成エンタルピー',
+  t:['Cgr + 2 H2g','CH4g'],
+  data:[['Cgr + O2g','CO2g',-394,'C(黒鉛)の燃焼エンタルピー'],['H2g + 1/2 O2g','H2Ol',-286,'H<sub>2</sub> の燃焼エンタルピー'],['CH4g + 2 O2g','CO2g + 2 H2Ol',-891,'CH<sub>4</sub> の燃焼エンタルピー']],
+  pal:['Cgr','H2g','CH4g','O2g','CO2g','H2Ol','H2Og','COg'],
+  sb:[['Cgr + 2 H2g + 2 O2g',100,80],['CH4g + 2 O2g',300,80],['CO2g + 2 H2Ol',200,370]],pre:0,
+  sol:[[0,1,'x'],[0,2,[[0,1],[1,2]]],[1,2,[[2,1]]]],
+  tip:'燃焼のデータを使うときは、<b>燃えたあとの箱</b>(CO<sub>2</sub> + H<sub>2</sub>O)を共通のゴールにする。燃やすための O<sub>2</sub> を、求める反応の両側の箱に同じだけ足しておこう。',
+  ex:'燃焼エンタルピーから生成エンタルピーを出すときは「燃えたあとの箱」が共通の終点になる。足した O<sub>2</sub> は両側で同じなので、x には影響しない。'},
+ {nm:'エチレンの生成エンタルピー',kind:'燃焼エンタルピー → 生成エンタルピー',
+  t:['2 Cgr + 2 H2g','C2H4g'],
+  data:[['Cgr + O2g','CO2g',-394,'C(黒鉛)の燃焼エンタルピー'],['H2g + 1/2 O2g','H2Ol',-286,'H<sub>2</sub> の燃焼エンタルピー'],['C2H4g + 3 O2g','2 CO2g + 2 H2Ol',-1411,'C<sub>2</sub>H<sub>4</sub> の燃焼エンタルピー']],
+  pal:['Cgr','H2g','C2H4g','O2g','CO2g','H2Ol','H2Og','C2H6g'],
+  sb:[['2 Cgr + 2 H2g + 3 O2g',100,80],['C2H4g + 3 O2g',300,80],['2 CO2g + 2 H2Ol',200,370]],pre:0,
+  sol:[[0,1,'x'],[0,2,[[0,2],[1,2]]],[1,2,[[2,1]]]],
+  tip:'前の問題と同じ作戦。C<sub>2</sub>H<sub>4</sub> を燃やすのに O<sub>2</sub> は 3 mol いる。① と ② は何倍?',
+  ex:'答えが正(+)なので、C<sub>2</sub>H<sub>4</sub> は単体より高いところにある。教科書の表の値(+52 kJ/mol)と 1 kJ ずれるのは、もとの燃焼エンタルピーの値が丸めてあるため。'},
+ {nm:'結合エネルギーで HCl の生成',kind:'結合エネルギー → 反応エンタルピー',struct:1,
+  t:['H2g + Cl2g','2 HClg'],
+  bonds:['H-H1','Cl-Cl1','Cl-H1'],
+  pal:['H2g','Cl2g','HClg','Hg','Clg'],
+  sb:[['H2g + Cl2g',135,60],['2 HClg',135,380],['2 Hg + 2 Clg',255,220]],pre:2,
+  sol:[[0,1,'x'],[0,2,[[0,1],[1,1]]],[1,2,[[2,2]]]],
+  guide:[
+   {box:2,say:'結合エネルギーを使うときは、<b>ばらばらの原子の箱</b>を経由する。何もない所をタップしてから、パレットの H(原子)と Cl(原子)で「2H + 2Cl」の箱をつくろう。'},
+   {arrow:[0,2],say:'「H<sub>2</sub> + Cl<sub>2</sub>」→ 原子の箱。構造式の線(結合)を数えて、<b>切る結合</b>のチップを足す。切るのは吸熱だから +。'},
+   {arrow:[1,2],say:'「2HCl」→ 原子の箱 も、切る結合を数える。H–Cl が何本ある?'},
+   {arrow:[0,1],say:'最後に求める反応の矢印に <span class="hc-x">x</span>。'}],
+  ex:'結合を切るのは吸熱(+)、結合ができるのは発熱(−)。ΔH =(切る結合のエネルギーの和)−(できる結合のエネルギーの和)。'},
+ {nm:'結合エネルギーで水の生成',kind:'結合エネルギー → 反応エンタルピー',struct:1,
+  t:['2 H2g + O2g','2 H2Og'],
+  bonds:['H-H1','O-O2','H-O1'],
+  pal:['H2g','O2g','H2Og','H2Ol','Hg','Og'],
+  sb:[['2 H2g + O2g',135,60],['2 H2Og',135,380],['4 Hg + 2 Og',255,220]],pre:0,
+  sol:[[0,1,'x'],[0,2,[[0,2],[1,1]]],[1,2,[[2,4]]]],
+  tip:'原子の箱は「4H + 2O」。O=O は<b>二重結合で1本</b>と数える。結合エネルギーが使えるのは<b>気体</b>の分子だけ。',
+  ex:'H<sub>2</sub>O(気) の生成エンタルピー(−242 kJ/mol)の2倍 −484 kJ と少しずれる。結合エネルギーは多くの物質から出した平均の値で、教科書によっても少しちがうため。'},
+ {nm:'N–H の結合エネルギーを求める',kind:'反応エンタルピー → 結合エネルギー',struct:1,
+  t:['2 NH3g','2 Ng + 6 Hg'],
+  bonds:['N-N3','H-H1'],
+  data:[['N2g + 3 H2g','2 NH3g',-92,'NH<sub>3</sub> の生成(2 mol ぶん)']],
+  pal:['N2g','H2g','NH3g','Ng','Hg'],
+  sb:[['2 NH3g',135,380],['2 Ng + 6 Hg',135,60],['N2g + 3 H2g',255,220]],pre:0,
+  sol:[[0,1,'x'],[2,0,[[2,1]]],[2,1,[[0,1],[1,3]]]],
+  tip:'こんどは x が「2NH<sub>3</sub> をばらばらの原子にする ΔH」。N–H は表にない。N<sub>2</sub> + 3H<sub>2</sub> の箱を通る道で求めよう。',
+  after:x=>'2NH<sub>3</sub> の中に N–H 結合は 6 本。N–H の結合エネルギー = '+fmtV(x)+' ÷ 6 = <b>'+fmtV(x/6)+' kJ/mol</b>。',
+  ex:'反応エンタルピーと結合エネルギーの表から、表にない結合エネルギーも逆算できる。'}
+];
+
+function frac(s){if(s.indexOf('/')>=0){const p=s.split('/');return +p[0]/+p[1];}return +s;}
+function parse(str){ // 'Cgr + 1/2 O2g' → [{s,n}]
+  return str.split('+').map(x=>x.trim()).filter(Boolean).map(x=>{
+    const m=x.match(/^([\d\/]+)?\s*(\w+)$/);
+    if(!m||!SP[m[2]])throw new Error('bad term '+x);
+    return {s:m[2],n:m[1]?frac(m[1]):1};
+  });
+}
+function vecOf(terms){const v={};terms.forEach(t=>{v[t.s]=(v[t.s]||0)+t.n;});return v;}
+function sub(a,b){const v={};for(const k in a)v[k]=(v[k]||0)+a[k];for(const k in b)v[k]=(v[k]||0)-b[k];
+  for(const k in v)if(Math.abs(v[k])<1e-9)delete v[k];return v;}
+function atomsOf(v){const a={};for(const s in v){const at=SP[s].at;for(const e in at)a[e]=(a[e]||0)+at[e]*v[s];}return a;}
+function bkey(a,b,o){return [a,b].sort().join('-')+o;}
+function molBonds(m){const M=MOL[m],c={};M.b.forEach(([i,j,o])=>{const k=bkey(M.a[i][0],M.a[j][0],o);c[k]=(c[k]||0)+1;});return c;}
+function bondsOf(v){const b={};for(const s in v){const m=SP[s].m;if(!m)continue;const c=molBonds(m);for(const k in c)b[k]=(b[k]||0)+c[k]*v[s];}return b;}
+function fmtV(v){v=Math.round(v*10)/10;return (v<0?'−':'')+Math.abs(v);}
+function fmtS(v){v=Math.round(v*10)/10;return v>0?'+'+v:fmtV(v);} // ΔH の表示(正は +)
+
+// 連立一次方程式: cols(反応のベクトル)を何倍して足すと d になるか。表せなければ null
+function solveLin(cols,d){
+  const keys=[...new Set([].concat(Object.keys(d),...cols.map(c=>Object.keys(c))))];
+  const n=cols.length,m=keys.length;
+  const A=keys.map(k=>cols.map(c=>c[k]||0).concat([d[k]||0]));
+  let row=0;const piv=[];
+  for(let col=0;col<n&&row<m;col++){
+    let b=row;for(let i=row;i<m;i++)if(Math.abs(A[i][col])>Math.abs(A[b][col]))b=i;
+    if(Math.abs(A[b][col])<1e-9)continue;
+    [A[row],A[b]]=[A[b],A[row]];
+    const p=A[row][col];for(let j=0;j<=n;j++)A[row][j]/=p;
+    for(let i=0;i<m;i++)if(i!==row&&Math.abs(A[i][col])>1e-12){const f=A[i][col];for(let j=0;j<=n;j++)A[i][j]-=f*A[row][j];}
+    piv.push(col);row++;
+  }
+  for(let i=row;i<m;i++)if(Math.abs(A[i][n])>1e-7)return null;
+  const c=new Array(n).fill(0);piv.forEach((col,i)=>{c[col]=A[i][n];});
+  return c;
+}
+// 問題を組み立てる: items=ΔH をつくるチップ(データの式 or 結合エネルギー)、rx=反応ベクトルとチップでの倍率
+function build(P){
+  P.T=sub(vecOf(parse(P.t[1])),vecOf(parse(P.t[0])));
+  P.items=[];P.rx=[];
+  if(P.bonds){
+    P.bonds.forEach(k=>P.items.push({k:'b',bond:k,nm:BONDS[k].n,v:BONDS[k].e}));
+    // 気体の分子を原子にばらす反応(結合がすべて表にあるものだけ)。ΔH = 結合エネルギーの和
+    P.pal.forEach(s=>{
+      const sp=SP[s];if(sp.st!=='気'||!sp.m)return;
+      const c=molBonds(sp.m);if(!Object.keys(c).every(k=>P.bonds.indexOf(k)>=0))return;
+      const atoms={};for(const e in sp.at)atoms[ATOM[e]]=sp.at[e];
+      const co={};for(const k in c)co[P.bonds.indexOf(k)]=c[k];
+      P.rx.push({vec:sub(atoms,{[s]:1}),co:co});
+    });
+  }
+  (P.data||[]).forEach(d=>{
+    const i=P.items.length,l=parse(d[0]),r=parse(d[1]);
+    P.items.push({k:'d',l:l,r:r,v:d[2],nm:d[3],no:P.items.filter(x=>x.k==='d').length});
+    P.rx.push({vec:sub(vecOf(r),vecOf(l)),co:{[i]:1}});
+  });
+  const c=solveLin(P.rx.map(r=>r.vec),P.T);
+  if(!c)throw new Error('target not in span: '+P.nm);
+  P.ans=val(P,itemCo(P,c));
+  return P;
+}
+function itemCo(P,c){const co=P.items.map(()=>0);c.forEach((cj,j)=>{const m=P.rx[j].co;for(const i in m)co[i]+=cj*m[i];});return co;}
+function val(P,co){let s=0;co.forEach((c,i)=>{s+=c*P.items[i].v;});return Math.round(s*1000)/1000;}
+function mult(d,T){ // d = k×T なら k
+  const kd=Object.keys(d),kt=Object.keys(T);
+  if(kd.length!==kt.length)return null;
+  let k=null;for(const s of kt){if(!(s in d))return null;const r=d[s]/T[s];if(k===null)k=r;else if(Math.abs(r-k)>1e-9)return null;}
+  return k;
+}
+const same=(a,b)=>Math.abs(a-b)<1e-6;
+// 矢印 A→B(箱の中身のベクトル)に lab({x:±1} か {co:[チップの倍率]})をつけたときの判定
+function judge(P,A,B,lab){
+  const d=sub(B,A);
+  if(!Object.keys(d).length)return {ok:0,k:'same'};
+  const aA=atomsOf(A),aB=atomsOf(B),bad=[];
+  new Set(Object.keys(aA).concat(Object.keys(aB))).forEach(e=>{if(!same(aA[e]||0,aB[e]||0))bad.push([e,aA[e]||0,aB[e]||0]);});
+  if(bad.length)return {ok:0,k:'atoms',bad:bad};
+  const k=mult(d,P.T);
+  if(k!==null){
+    if(!same(Math.abs(k),1))return {ok:0,k:'xscale',m:k};
+    if(!lab||lab.x==null)return {ok:0,k:'needx',m:k};
+    if(lab.x!==Math.round(k))return {ok:0,k:'xsign',m:k};
+    return {ok:1,x:Math.round(k)};
+  }
+  if(lab&&lab.x!=null)return {ok:0,k:'xmis'};
+  const c=solveLin(P.rx.map(r=>r.vec),d);
+  if(!c){
+    const known=new Set(Object.keys(P.T));P.rx.forEach(r=>Object.keys(r.vec).forEach(s=>known.add(s)));
+    for(const s in d){
+      if(known.has(s))continue;
+      const key=JSON.stringify(SP[s].at);
+      for(const s2 of known)if(s2!==s&&JSON.stringify(SP[s2].at)===key&&!!SP[s2].atom===!!SP[s].atom)return {ok:0,k:'state',s:s,s2:s2};
+      if(P.bonds&&SP[s].m&&SP[s].st!=='気')return {ok:0,k:'state',s:s,s2:null};
+      return {ok:0,k:'unk',s:s};
+    }
+    return {ok:0,k:'nodata'};
+  }
+  const co=itemCo(P,c),e=val(P,co);
+  if(!lab||!lab.co||lab.co.every(x=>x===0))return {ok:0,k:'nolab',e:e,co:co};
+  const v=val(P,lab.co);
+  if(same(v,e))return {ok:1,v:e,co:co};
+  return Object.assign({ok:0,e:e,co:co,v:v},diag(lab.co,co,v,e));
+}
+function diag(p,q,v,e){
+  if(!same(e,0)&&same(v,-e))return {k:'sign'};
+  let f=null;
+  const pr=[['flip',(a,b)=>b!==0&&same(a,-b)],['scale',(a,b)=>b!==0&&a!==0&&a*b>0&&!same(a,b)],
+    ['missing',(a,b)=>b!==0&&a===0],['extra',(a,b)=>b===0&&a!==0],['scale',(a,b)=>!same(a,b)]];
+  for(const [k,fn] of pr){for(let i=0;i<p.length;i++)if(fn(p[i],q[i])){f={k:k,i:i};break;}if(f)break;}
+  return f||{k:'calc'};
+}
+PROBS.forEach(build);
+</script>
+<script>
+// ===================== 画面 =====================
+const $=CG.$;
+const W=400,H=440;
+const NUM='①②③④⑤⑥';
+const COEFS=[-8,-7,-6,-5,-4,-3,-2,-1,-0.5,0.5,1,2,3,4,5,6,7,8];
+const BCOL={H:'#4a4570',O:'#e8344a',N:'#2f6fe0',C:'#1c1740',Cl:'#159a55'};
+const KEY='hess-cycle';
+
+// ---- 表示の部品 ----
+function cf(n){if(same(n,1))return '';if(same(n,.5))return '1/2';if(same(n%1,.5))return (n*2)+'/2';return String(n);}
+function spH(s){const p=SP[s];return p.h+'<span class="hc-st">('+p.st+')</span>';}
+function termH(t){return '<span class="hc-tm"><span class="hc-co">'+cf(t.n)+'</span>'+spH(t.s)+'</span>';}
+function termsH(ts){return ts.map(termH).join('<span class="hc-pl">+</span>');}
+function itemNm(P,i){const it=P.items[i];return it.k==='b'?it.nm:NUM[it.no];}
+function itemEq(it){return termsH(it.l)+' → '+termsH(it.r);}
+function molSVG(m){
+  const M=MOL[m],u=22,pad=10;
+  const xs=M.a.map(a=>a[1]*u),ys=M.a.map(a=>a[2]*u);
+  const x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,w=Math.max(...xs)-x0+pad,h=Math.max(...ys)-y0+pad;
+  let s='<svg width="'+w+'" height="'+h+'" viewBox="'+x0+' '+y0+' '+w+' '+h+'" aria-hidden="true">';
+  M.b.forEach(([i,j,o])=>{
+    const ax=xs[i],ay=ys[i],bx=xs[j],by=ys[j],L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L,r=7.5;
+    const sx=ax+ux*r,sy=ay+uy*r,ex=bx-ux*r,ey=by-uy*r,nx=-uy,ny=ux;
+    const offs=o===1?[0]:o===2?[-2.2,2.2]:[-3.4,0,3.4];
+    offs.forEach(k=>{s+='<line x1="'+(sx+nx*k)+'" y1="'+(sy+ny*k)+'" x2="'+(ex+nx*k)+'" y2="'+(ey+ny*k)+'" stroke="#1c1740" stroke-width="1.8" stroke-linecap="round"/>';});
+  });
+  M.a.forEach((a,i)=>{s+='<text x="'+xs[i]+'" y="'+(ys[i]+4.6)+'" text-anchor="middle" font-size="'+(a[0].length>1?11.5:13)+'" font-weight="800" fill="'+BCOL[a[0]]+'" font-family="Arial,sans-serif">'+a[0]+'</text>';});
+  return s+'</svg>';
+}
+function atomSVG(e){
+  return '<svg width="22" height="22" viewBox="-11 -11 22 22" aria-hidden="true"><circle r="9.5" fill="#fff" stroke="'+BCOL[e]+'" stroke-width="2" stroke-dasharray="3 2"/>'
+    +'<text y="4.3" text-anchor="middle" font-size="'+(e.length>1?10:12)+'" font-weight="800" fill="'+BCOL[e]+'" font-family="Arial,sans-serif">'+e+'</text></svg>';
+}
+function structH(ts){ // 構造式の箱: 分子は係数の数だけ並べる(結合が数えられる)。原子は丸
+  const parts=ts.map(t=>{
+    const p=SP[t.s],rep=Number.isInteger(t.n)&&t.n<=(p.atom?8:4)?t.n:1,pre=rep===t.n?'':'<span class="hc-cf">'+cf(t.n)+'</span>';
+    let g='';
+    for(let i=0;i<rep;i++)g+=p.atom?atomSVG(Object.keys(p.at)[0]):p.m?molSVG(p.m):'<span>'+spH(t.s)+'</span>';
+    return '<span class="hc-mols">'+pre+g+'</span>';
+  });
+  return '<div class="hc-mols">'+parts.join('<span class="hc-pl">+</span>')+'</div><span class="hc-fl">'+termsH(ts)+'</span>';
+}
+
+// ---- 記録(消えても困らないもの。保存できなければ記録なしで動く) ----
+function loadStars(){try{const v=JSON.parse(localStorage.getItem(CG.PRE+KEY+':stars')||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function saveStars(a){try{localStorage.setItem(CG.PRE+KEY+':stars',JSON.stringify(a));}catch(e){}}
+
+// ---- 状態 ----
+let S=null; // 1回のプレイ
+let Q=null; // いまの問題
+let uid=0;
+
+function startRun(only){
+  S={list:only==null?PROBS.map((_,i)=>i):[only],i:0,score:0,res:[],single:only!=null,combo:0};
+  $('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');
+  loadQ();window.scrollTo(0,0);
+}
+function loadQ(){
+  const P=PROBS[S.list[S.i]];
+  Q={P:P,boxes:[],arrows:[],sel:null,mode:'edit',amode:false,afrom:null,miss:0,xmiss:0,routes:[[],[]],ri:0,dg:false,input:'',msg:null};
+  P.sb.slice(0,P.pre).forEach(b=>{Q.boxes.push({id:++uid,t:parse(b[0]),x:b[1],y:b[2]});});
+  renderTask();renderPal();renderAll();hud();
+}
+function hud(){
+  $('hNo').textContent=(S.i+1)+'/'+S.list.length;
+  $('hScore').textContent=CG.fmt(S.score);
+  $('hMiss').textContent=Q.miss+Q.xmiss;
+}
+function renderTask(){
+  const P=Q.P;
+  let h='<span class="hc-kind">'+(S.list[S.i]+1)+'. '+P.kind+'</span><div class="hc-nm">'+P.nm+'</div>'
+   +'<div class="hc-goal"><small>求める反応</small>'+termsH(parse(P.t[0]))+' → '+termsH(parse(P.t[1]))+'　ΔH = <i>x</i> kJ</div>';
+  const ds=P.items.filter(it=>it.k==='d');
+  if(ds.length)h+='<ul class="hc-data">'+ds.map(it=>'<li>'+NUM[it.no]+' '+itemEq(it)+'　<span class="hc-dh">ΔH = '+fmtS(it.v)+' kJ</span><br><small>'+it.nm+'</small></li>').join('')+'</ul>';
+  const bs=P.items.filter(it=>it.k==='b');
+  if(bs.length)h+='<div class="hc-btab">'+bs.map(it=>'<span>'+it.nm+'<b>'+it.v+'</b></span>').join('')+'</div><div class="hc-note">結合エネルギー(kJ/mol)。気体の分子の結合 1 mol を切って、ばらばらの原子にするのに必要なエネルギー。値は教科書によって少しちがう。</div>';
+  $('task').innerHTML=h;
+}
+function renderPal(){
+  const P=Q.P;
+  $('pal').innerHTML=P.pal.map(s=>'<button type="button" class="hc-chip'+(SP[s].atom?' atom':'')+'" data-s="'+s+'">'+spH(s)+(SP[s].atom?' <small>原子</small>':'')+'</button>').join('');
+}
+
+// ---- 盤面 ----
+const board=$('board'),inner=$('inner'),svg=$('svg');
+let sc=1;
+function fit(){
+  const pp=board.parentNode,cs=getComputedStyle(pp),w=pp.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;if(w<=0)return;
+  sc=Math.min(1.45,w/W);
+  if(innerWidth>=900)sc=Math.min(sc,Math.max(.8,(innerHeight-150)/H)); // 広い画面では、図がひと目で見える高さに
+  inner.style.transform='scale('+sc+')';board.style.height=(H*sc+4)+'px';board.style.width=(W*sc+4)+'px';
+}
+window.addEventListener('resize',()=>{fit();if(Q)drawArrows();}); // 問題を始める前(Q=null)は線をかかない
+function boxById(id){return Q.boxes.find(b=>b.id===id);}
+function vecB(b){return vecOf(b.t);}
+function boxEl(id){return inner.querySelector('.hc-bx[data-id="'+id+'"]');}
+function boxSize(b){const el=boxEl(b.id);const k=Q.dg?.82:1;return el?{w:el.offsetWidth*k,h:el.offsetHeight*k}:{w:80,h:36};}
+function clampBox(b){const z=boxSize(b);b.x=Math.max(z.w/2+3,Math.min(W-z.w/2-3,b.x));b.y=Math.max(z.h/2+3,Math.min(H-z.h/2-3,b.y));}
+
+function renderBoxes(){
+  inner.querySelectorAll('.hc-bx').forEach(e=>e.remove());
+  const st=startEnd();
+  Q.boxes.forEach(b=>{
+    const el=document.createElement('div');
+    el.className='hc-bx'+(b.t.length?'':' empty');el.dataset.id=b.id;
+    el.innerHTML=b.t.length?(Q.P.struct?structH(b.t):termsH(b.t)):'(からの箱)';
+    if(Q.sel===b.id&&Q.mode==='edit'&&!Q.dg){el.classList.add('sel');el.insertAdjacentHTML('beforeend','<div class="hc-hd" title="ひっぱって矢印">→</div>');}
+    if(Q.amode&&Q.afrom===b.id)el.classList.add('sel');
+    if(Q.amode&&Q.afrom!==null&&Q.afrom!==b.id)el.classList.add('pick');
+    if(Q.mode==='route'||Q.mode==='calc'||Q.mode==='done'){
+      if(st&&b.id===st.a)el.insertAdjacentHTML('beforeend','<span class="hc-bdg">はじめ</span>');
+      if(st&&b.id===st.b)el.insertAdjacentHTML('beforeend','<span class="hc-bdg">おわり</span>');
+      if(Q.mode==='route'){if(Q.routes[Q.ri].indexOf(b.id)>=0)el.classList.add(Q.ri?'rt2':'rt1');}
+    }
+    if(Q.dg&&Q.hmap&&!(b.id in Q.hmap))el.classList.add('dim');
+    el.style.left=b.x+'px';el.style.top=b.y+'px';
+    inner.appendChild(el);
+  });
+  Q.boxes.forEach(b=>{clampBox(b);const el=boxEl(b.id);el.style.left=b.x+'px';el.style.top=b.y+'px';});
+}
+function placeBoxes(){Q.boxes.forEach(b=>{const el=boxEl(b.id);if(el){el.style.left=b.x+'px';el.style.top=b.y+'px';}});}
+
+function edgePt(b,tx,ty,gap){
+  const z=boxSize(b),dx=tx-b.x,dy=ty-b.y,L=Math.hypot(dx,dy)||1;
+  const t=Math.min(dx?(z.w/2)/Math.abs(dx):1e9,dy?(z.h/2)/Math.abs(dy):1e9);
+  return {x:b.x+dx*t+dx/L*gap,y:b.y+dy*t+dy/L*gap};
+}
+function arrowLabel(ar){
+  if(!ar.lab)return 'ΔH = ?';
+  if(ar.lab.x!=null){
+    if(Q.dg)return '<span class="hc-x">'+(ar.lab.x<0?'−':'')+'x</span> = <span class="num">'+fmtS(ar.lab.x*Q.P.ans)+'</span>';
+    return 'ΔH = <span class="hc-x">'+(ar.lab.x<0?'−':'')+'x</span>';
+  }
+  return 'ΔH = <span class="num">'+fmtS(val(Q.P,ar.lab.co))+'</span>';
+}
+function drawArrows(tmp){
+  inner.querySelectorAll('.hc-lab').forEach(e=>e.remove());
+  let s='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#1c1740"/></marker>'
+    +'<marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ff4f8b"/></marker></defs>';
+  if(Q.dg){ // エネルギー図の縦軸
+    s+='<line x1="14" y1="428" x2="14" y2="14" stroke="#6b6690" stroke-width="2.5" marker-end="url(#ah)"/>'
+      +'<text x="22" y="22" font-size="13" font-weight="800" fill="#6b6690">エンタルピー H</text>';
+    Q.boxes.forEach(b=>{if(!(b.id in Q.hmap))return;const z=boxSize(b);s+='<line x1="14" y1="'+b.y+'" x2="'+(b.x-z.w/2)+'" y2="'+b.y+'" stroke="#c9c3ea" stroke-width="1.5" stroke-dasharray="4 4"/>';});
+  }
+  const rt=routeArrows();
+  Q.arrows.forEach(ar=>{
+    const A=boxById(ar.a),B=boxById(ar.b);if(!A||!B)return;
+    const rev=Q.arrows.some(o=>o.a===ar.b&&o.b===ar.a),L=Math.hypot(B.x-A.x,B.y-A.y)||1,nx=-(B.y-A.y)/L*(rev?9:0),ny=(B.x-A.x)/L*(rev?9:0);
+    const p=edgePt(A,B.x+nx,B.y+ny,3),q=edgePt(B,A.x+nx,A.y+ny,6);
+    p.x+=nx;p.y+=ny;q.x+=nx;q.y+=ny;
+    const col=ar.v==='ok'?'#19c37d':ar.v==='ng'?'#ff4f5e':'#1c1740';
+    if(rt[ar.id])s+='<line x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="'+(rt[ar.id]===1?'#ffd400':'#ff8fb5')+'" stroke-width="11" stroke-linecap="round" opacity=".85"/>';
+    s+='<line x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="'+col+'" stroke-width="3" marker-end="url(#ah)"'+(Q.dg&&!(ar.a in Q.hmap)?' opacity=".2"':'')+'/>';
+    const lb=document.createElement('div');
+    lb.className='hc-lab '+(ar.v||'no')+(ar.pop?' pop':'');ar.pop=false;lb.dataset.id=ar.id;
+    lb.innerHTML=arrowLabel(ar);
+    lb.style.left=((p.x+q.x)/2)+'px';lb.style.top=((p.y+q.y)/2)+'px';
+    inner.appendChild(lb);
+  });
+  if(tmp)s+='<line x1="'+tmp[0]+'" y1="'+tmp[1]+'" x2="'+tmp[2]+'" y2="'+tmp[3]+'" stroke="#ff4f8b" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#ahg)"/>';
+  svg.innerHTML=s;
+}
+function routeArrows(){
+  const m={};
+  [0,1].forEach(r=>{const rt=Q.routes[r];for(let i=0;i+1<rt.length;i++){const ar=okArrowBetween(rt[i],rt[i+1]);if(ar)m[ar.id]=r+1;}});
+  return m;
+}
+function renderAll(){
+  fit();renderBoxes();drawArrows();renderEditor();renderCtl();renderSay();
+  board.classList.toggle('amode',Q.amode);
+  $('tArrow').classList.toggle('on',Q.amode);
+  $('tArrow').disabled=Q.mode!=='edit'||Q.dg;
+  $('tView').disabled=Q.mode!=='done';
+  $('tView').textContent=Q.dg?'自由配置にもどす':'エネルギー図';
+  $('palP').querySelectorAll('.hc-chip').forEach(c=>{c.disabled=Q.mode!=='edit'||Q.dg;});
+}
+
+// ---- 盤面の操作(ドラッグ・タップ) ----
+let drag=null;
+function lp(e){const r=inner.getBoundingClientRect();return {x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc};}
+function boxAt(pt){
+  for(let i=Q.boxes.length-1;i>=0;i--){const b=Q.boxes[i],z=boxSize(b);if(Math.abs(pt.x-b.x)<=z.w/2+6&&Math.abs(pt.y-b.y)<=z.h/2+6)return b;}
+  return null;
+}
+board.addEventListener('pointerdown',e=>{
+  if(!Q||Q.anim)return;
+  const hd=e.target.closest('.hc-hd'),bx=e.target.closest('.hc-bx'),lb=e.target.closest('.hc-lab');
+  const pt=lp(e);
+  if(hd&&Q.mode==='edit'){drag={t:'arrow',from:+bx.dataset.id,sx:pt.x,sy:pt.y,moved:false,pid:e.pointerId};}
+  else if(lb){drag={t:'lab',id:+lb.dataset.id,sx:pt.x,sy:pt.y,moved:false};return;}
+  else if(bx){const b=boxById(+bx.dataset.id);drag={t:'box',id:b.id,ox:pt.x-b.x,oy:pt.y-b.y,sx:pt.x,sy:pt.y,moved:false,pid:e.pointerId};}
+  else{drag={t:'bg',sx:pt.x,sy:pt.y,moved:false};return;}
+  try{board.setPointerCapture(e.pointerId);}catch(err){}
+  e.preventDefault();
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const pt=lp(e);
+  if(Math.hypot(pt.x-drag.sx,pt.y-drag.sy)>6/sc)drag.moved=true;
+  if(drag.t==='box'&&drag.moved&&Q.mode!=='calc'&&!Q.dg){
+    const b=boxById(drag.id);b.x=pt.x-drag.ox;b.y=pt.y-drag.oy;clampBox(b);placeBoxes();drawArrows();
+  }else if(drag.t==='arrow'&&drag.moved){
+    const b=boxById(drag.from);drawArrows([b.x,b.y,pt.x,pt.y]);
+  }
+});
+function endDrag(e){
+  if(!drag)return;
+  const d=drag;drag=null;
+  const pt=e?lp(e):{x:d.sx,y:d.sy};
+  if(d.t==='box'){if(!d.moved)tapBox(d.id);}
+  else if(d.t==='arrow'){
+    if(d.moved){const b=boxAt(pt);drawArrows();if(b&&b.id!==d.from)makeArrow(d.from,b.id);}
+    else{Q.amode=true;Q.afrom=d.from;Q.sel=null;renderAll();}
+  }else if(d.t==='lab'){if(!d.moved)tapLabel(d.id);}
+  else if(d.t==='bg'&&!d.moved&&Q.mode==='edit'){
+    if(Q.amode){Q.amode=false;Q.afrom=null;}
+    Q.sel=null;renderAll();
+  }
+}
+board.addEventListener('pointerup',endDrag);
+board.addEventListener('pointercancel',()=>{drag=null;drawArrows();});
+// 箱をドラッグしている間はページがスクロールしないように
+board.addEventListener('touchmove',e=>{if(drag&&drag.t!=='bg'&&drag.t!=='lab')e.preventDefault();},{passive:false});
+board.addEventListener('touchstart',e=>{if(e.target.closest('.hc-bx'))e.preventDefault();},{passive:false});
+
+function tapBox(id){
+  if(Q.dg)return;
+  if(Q.mode==='route'){routeTap(id);return;}
+  if(Q.mode!=='edit')return;
+  CG.sfx.tap();
+  if(Q.amode){
+    if(Q.afrom===null){Q.afrom=id;renderAll();return;}
+    if(Q.afrom===id){Q.afrom=null;renderAll();return;}
+    const a=Q.afrom;Q.amode=false;Q.afrom=null;makeArrow(a,id);return;
+  }
+  Q.sel=Q.sel===id?null:id;renderAll();
+}
+function tapLabel(id){
+  if(Q.mode!=='edit'||Q.dg)return;
+  const ar=Q.arrows.find(a=>a.id===id);if(ar)openSheet(ar);
+}
+$('tArrow').onclick=()=>{
+  if(Q.mode!=='edit')return;
+  CG.sfx.tap();
+  Q.amode=!Q.amode;Q.afrom=Q.amode&&Q.sel!=null?Q.sel:null;Q.sel=null;renderAll();
+};
+function makeArrow(a,b){
+  let ar=Q.arrows.find(x=>x.a===a&&x.b===b);
+  if(!ar){ar={id:++uid,a:a,b:b,lab:null,v:null,miss:0};Q.arrows.push(ar);}
+  Q.sel=null;renderAll();openSheet(ar);
+}
+
+// ---- パレットと箱の編集 ----
+$('pal').addEventListener('click',e=>{
+  const c=e.target.closest('.hc-chip');if(!c||Q.mode!=='edit'||Q.dg)return;
+  CG.sfx.tap();
+  const s=c.dataset.s;
+  let b=Q.sel!=null?boxById(Q.sel):null;
+  if(!b){const p=freeSpot();b={id:++uid,t:[],x:p.x,y:p.y};Q.boxes.push(b);Q.sel=b.id;Q.amode=false;Q.afrom=null;}
+  const t=b.t.find(x=>x.s===s);
+  if(t)t.n=step(t.n,1);else b.t.push({s:s,n:1});
+  boxChanged(b);
+});
+function freeSpot(){
+  // 構造式の箱は横に長いので、たてに離して置く
+  const cand=[[140,60],[140,380],[260,220],[260,60],[260,380],[140,220],[200,140],[200,300]];
+  let best=cand[0],bd=-1;
+  cand.forEach(c=>{let m=1e9;Q.boxes.forEach(b=>{m=Math.min(m,Math.hypot((b.x-c[0])/3,b.y-c[1]));});if(m>bd+1){bd=m;best=c;}});
+  return {x:best[0],y:best[1]};
+}
+function step(n,dir){
+  if(n>0&&n<1)return dir>0?1:n; // 1/2 から上は 1、下はそのまま
+  if(dir<0&&n===1)return .5;
+  return Math.max(.5,Math.min(9,n+dir));
+}
+function boxChanged(b){
+  // 中身が変わったら、つながっている矢印を判定しなおす(点数は動かさない)
+  Q.arrows.forEach(ar=>{if(ar.lab&&(ar.a===b.id||ar.b===b.id))ar.v=judgeAr(ar).ok?'ok':'ng';});
+  renderAll();
+}
+function renderEditor(){
+  const ed=$('bxed'),b=Q.sel!=null?boxById(Q.sel):null;
+  if(!b||Q.mode!=='edit'||Q.dg){ed.innerHTML=Q.mode==='edit'&&!Q.dg?'<p class="hc-small">箱をタップすると、ここで係数を変えたり消したりできる。箱をえらんでいないときにパレットを押すと、新しい箱ができる。</p>':'';return;}
+  let h='<p class="hc-h">えらんだ箱</p>';
+  b.t.forEach((t,i)=>{
+    h+='<div class="hc-row"><button type="button" class="hc-sb" data-a="dn" data-i="'+i+'" aria-label="係数を減らす">−</button><span class="hc-cv">'+(cf(t.n)||'1')+'</span>'
+      +'<button type="button" class="hc-sb" data-a="up" data-i="'+i+'" aria-label="係数を増やす">＋</button><span class="f">'+spH(t.s)+'</span>'
+      +'<button type="button" class="hc-sb del" data-a="rm" data-i="'+i+'" aria-label="取りのぞく">✕</button></div>';
+  });
+  if(!b.t.length)h+='<p class="hc-small">からの箱。パレットの物質を押して入れよう。</p>';
+  h+='<div class="hc-eb"><button type="button" class="hc-tb" data-a="ar">→ ここから矢印</button><button type="button" class="hc-tb" data-a="del">箱を消す</button><button type="button" class="hc-tb" data-a="ok">えらぶのをやめる</button></div>';
+  ed.innerHTML=h;
+}
+$('bxed').addEventListener('click',e=>{
+  const bt=e.target.closest('button');if(!bt)return;
+  const b=boxById(Q.sel);if(!b)return;
+  const a=bt.dataset.a,i=+bt.dataset.i;
+  CG.sfx.tap();
+  if(a==='up'){b.t[i].n=step(b.t[i].n,1);boxChanged(b);}
+  else if(a==='dn'){b.t[i].n=step(b.t[i].n,-1);boxChanged(b);}
+  else if(a==='rm'){b.t.splice(i,1);boxChanged(b);}
+  else if(a==='del'){Q.boxes=Q.boxes.filter(x=>x!==b);Q.arrows=Q.arrows.filter(r=>r.a!==b.id&&r.b!==b.id);Q.sel=null;renderAll();}
+  else if(a==='ar'){Q.amode=true;Q.afrom=b.id;Q.sel=null;renderAll();}
+  else if(a==='ok'){Q.sel=null;renderAll();}
+});
+
+// ---- 矢印の ΔH を組み立てるシート ----
+let ED=null;
+function judgeAr(ar){return judge(Q.P,vecB(boxById(ar.a)),vecB(boxById(ar.b)),ar.lab);}
+function openSheet(ar){
+  ED={ar:ar,co:ar.lab&&ar.lab.co?ar.lab.co.slice():Q.P.items.map(()=>0),x:ar.lab&&ar.lab.x!=null?ar.lab.x:null,msg:null,done:false};
+  $('sheet').hidden=false;drawSheet();
+}
+function closeSheet(){$('sheet').hidden=true;ED=null;renderAll();}
+function bondTally(v){
+  const b=bondsOf(v),ks=Object.keys(b);
+  const atoms=Object.keys(v).every(s=>SP[s].atom);
+  if(!ks.length)return atoms?'なし(ばらばらの原子)':'なし';
+  return ks.map(k=>(BONDS[k]?BONDS[k].n:k)+' ×<b>'+(cf(b[k])||'1')+'</b>').join('、');
+}
+function drawSheet(){
+  const P=Q.P,ar=ED.ar,A=boxById(ar.a),B=boxById(ar.b);
+  let h='<div class="hc-shh"><span>矢印の ΔH</span><button type="button" class="cgvol-x" data-a="close" aria-label="閉じる">✕</button></div>'
+    +'<div class="hc-rx">'+(A.t.length?termsH(A.t):'(から)')+'<span class="ar">→</span>'+(B.t.length?termsH(B.t):'(から)')+'</div>';
+  if(P.struct)h+='<div class="hc-tally">結合の本数　左: '+bondTally(vecB(A))+'<br>　　　　　　右: '+bondTally(vecB(B))+'</div>';
+  h+='<button type="button" class="hc-xb'+(ED.x!=null?' on':'')+'" data-a="x">'+(ED.x==null?'求める反応の矢印なら → <span class="hc-x">x</span> を使う':'<span class="hc-x">'+(ED.x<0?'−':'')+'x</span> を使う中(押すと '+(ED.x<0?'<span class="hc-x">x</span>':'<span class="hc-x">−x</span>')+' / もう1回でやめる)')+'</button>';
+  if(ED.x==null){
+    h+='<p class="hc-h" style="margin:10px 0 0">'+(P.struct?'切る結合は +、できる結合は −。チップを押して足す':'データのチップを押して足す(倍率は −/+ で。逆向きは マイナス)')+'</p>';
+    h+='<div class="hc-items'+(P.struct?' bond':'')+'">'+P.items.map((it,i)=>'<button type="button" class="hc-it" data-a="add" data-i="'+i+'"><span class="pl">＋</span>'
+      +(it.k==='b'?'<span>'+it.nm+'</span> <span class="dv">'+it.v+'</span>':'<span class="eq">'+NUM[it.no]+' '+itemEq(it)+'</span><span class="dv">'+fmtS(it.v)+'</span>')+'</button>').join('')+'</div>';
+    h+='<div class="hc-terms">';
+    ED.co.forEach((c,i)=>{if(!c)return;const it=P.items[i];
+      h+='<div class="hc-row"><span class="f">'+(it.k==='b'?it.nm+' <small>('+it.v+')</small>':NUM[it.no]+' <small>('+fmtS(it.v)+')</small>')+'</span>'
+        +'<span style="font-weight:900">×</span><button type="button" class="hc-sb" data-a="cdn" data-i="'+i+'">−</button><span class="hc-cv">'+(c<0?'(−'+(cf(-c)||'1')+')':(cf(c)||'1'))+'</span>'
+        +'<button type="button" class="hc-sb" data-a="cup" data-i="'+i+'">＋</button><button type="button" class="hc-sb del" data-a="crm" data-i="'+i+'">✕</button></div>';});
+    h+='</div>';
+    const any=ED.co.some(c=>c);
+    h+='<div class="hc-total">ΔH = <span class="num">'+(any?fmtS(val(P,ED.co)):'?')+'</span> kJ</div>';
+  }else h+='<div class="hc-total">ΔH = <span class="hc-x">'+(ED.x<0?'−':'')+'x</span> kJ</div>';
+  if(ED.msg)h+='<div class="hc-msg '+ED.msg.c+'">'+ED.msg.t+'</div>';
+  h+='<div class="hc-shb"><button type="button" class="btn white" data-a="rmar">矢印を消す</button><button type="button" class="btn" data-a="go"'+(ED.done?' disabled':'')+'>決定</button></div>';
+  $('shi').innerHTML=h;
+}
+$('sheet').addEventListener('click',e=>{
+  if(e.target===$('sheet')){closeSheet();return;}
+  const bt=e.target.closest('button');if(!bt||!ED)return;
+  const a=bt.dataset.a,i=+bt.dataset.i;
+  if(a==='close'){closeSheet();return;}
+  CG.sfx.tap();
+  if(a==='x'){ED.x=ED.x==null?1:ED.x===1?-1:null;}
+  else if(a==='add'){ED.co[i]=ED.co[i]?cstep(ED.co[i],1):1;}
+  else if(a==='cup'){ED.co[i]=cstep(ED.co[i],1);}
+  else if(a==='cdn'){ED.co[i]=cstep(ED.co[i],-1);}
+  else if(a==='crm'){ED.co[i]=0;}
+  else if(a==='rmar'){Q.arrows=Q.arrows.filter(r=>r!==ED.ar);closeSheet();return;}
+  else if(a==='go'){submitArrow();return;}
+  ED.msg=null;drawSheet();
+});
+function cstep(c,d){const i=COEFS.indexOf(c);if(i<0)return 1;return COEFS[Math.max(0,Math.min(COEFS.length-1,i+d))];}
+function submitArrow(){
+  const ar=ED.ar,P=Q.P;
+  if(ED.x==null&&!ED.co.some(c=>c)){ // 空のまま決定: ミスにしない
+    ED.msg={c:'ng',t:'ΔH がまだ空っぽ。'+(P.struct?'切る結合・できる結合':'データ')+'のチップを押して組み立てるか、求める反応の矢印なら x を使おう。'};drawSheet();return;
+  }
+  ar.lab=ED.x!=null?{x:ED.x}:{co:ED.co.slice()};
+  const r=judgeAr(ar);
+  if(r.ok){
+    ar.v='ok';ar.pop=true;S.combo++;CG.sfx.ok(S.combo);
+    ED.done=true;ED.msg={c:'ok',t:'正解! '+(r.x?'求める反応の矢印。':'ΔH = '+fmtS(r.v)+' kJ')};drawSheet();
+    setTimeout(()=>{if(ED&&ED.ar===ar)closeSheet();},650);
+  }else{
+    ar.v='ng';ar.miss++;Q.miss++;S.combo=0;CG.sfx.ng();
+    let t=hint(r,P);
+    if(ar.miss>=3&&r.co&&!r.k.startsWith('x'))t+='<br><b>組み立て方:</b> '+r.co.map((c,i)=>c?itemNm(P,i)+'×'+(c<0?'(−'+(cf(-c)||'1')+')':(cf(c)||'1')):'').filter(Boolean).join(' + ');
+    ED.msg={c:'ng',t:t};drawSheet();hud();
+  }
+}
+function hint(r,P){
+  const nm=i=>itemNm(P,i);
+  switch(r.k){
+    case 'same':return '2つの箱の中身が同じ。矢印は、ちがう状態の箱どうしをつなごう。';
+    case 'atoms':{const fc=n=>n?(cf(n)||'1'):'0';return '原子の数が合っていない('+r.bad.map(b=>b[0]+': 左 '+fc(b[1])+' 個・右 '+fc(b[2])+' 個').join('、')+')。矢印の前後で、原子の種類と数は変わらない。箱の物質や係数を見直そう。';}
+    case 'xscale':return '求める反応の '+cf(Math.abs(r.m))+' 倍になっている。<span class="hc-x">x</span> の矢印は、求める反応と<b>同じ係数</b>の箱どうしをつなごう。';
+    case 'needx':return 'これは求める反応そのもの。ΔH はデータで組み立てずに <span class="hc-x">'+(r.m<0?'−x':'x')+'</span> を使おう'+(r.m<0?'(求める反応と逆向きだから −x)。':'。');
+    case 'xsign':return r.m<0?'この矢印は求める反応と<b>逆向き</b>。向きが逆なら ΔH の符号が変わるので <span class="hc-x">−x</span>。':'この矢印は求める反応と同じ向き。ΔH は <span class="hc-x">x</span>。';
+    case 'xmis':return '<span class="hc-x">x</span> を使うのは求める反応の矢印だけ。この矢印は、データから ΔH が計算できる。';
+    case 'state':return r.s2?'状態(または物質)がちがう。'+spH(r.s)+' のデータはない。'+spH(r.s2)+' ではないかな?(液体と気体はエンタルピーがちがう)'
+      :'結合エネルギーは<b>気体</b>の分子の結合を切るときの値。'+spH(r.s)+' には使えない。';
+    case 'unk':return spH(r.s)+' は、このデータでは使えない物質。箱の中身を見直そう。';
+    case 'nodata':return 'この2つの箱は、データの式を何倍かして足すだけではつながらない。箱の中身を見直すか、間にもう1つ箱をはさもう。';
+    case 'nolab':return 'ΔH がまだ空っぽ。'+(P.struct?'切る結合・できる結合':'データ')+'のチップを押して ΔH を組み立てよう。';
+    case 'sign':return '大きさは合っているが<b>符号が逆</b>。向きが逆なら ΔH の符号が変わる。'+(P.struct?'結合を切るのは +(吸熱)、できるのは −(発熱)。':'');
+    case 'flip':return P.struct?nm(r.i)+' の符号が逆。この矢印で'+(r.co[r.i]>0?'<b>切れる</b>結合なら +':'<b>できる</b>結合なら −')+'。':nm(r.i)+' の向きが逆。データの式を<b>逆向き</b>に使うなら ΔH は ×(−1)。';
+    case 'scale':return P.struct?nm(r.i)+' の本数がちがう。箱の構造式の線を数えなおそう(係数の数だけ分子がある)。':nm(r.i)+' の倍率がちがう。<b>係数を2倍したら ΔH も2倍</b>。箱の係数とデータの式の係数をくらべよう。';
+    case 'missing':return '使っていない'+(P.struct?'結合':'データ')+'がある('+nm(r.i)+')。';
+    case 'extra':return nm(r.i)+' はこの矢印には使わない。';
+    default:return '組み合わせをもう一度見直そう。';
+  }
+}
+
+// ---- 経路と x の計算 ----
+function okArrowBetween(a,b){return Q.arrows.find(r=>r.v==='ok'&&((r.a===a&&r.b===b)||(r.a===b&&r.b===a)));}
+function xArrow(){return Q.arrows.find(r=>r.v==='ok'&&r.lab&&r.lab.x!=null);}
+function startEnd(){const xa=xArrow();return xa?{a:xa.a,b:xa.b,xa:xa}:null;}
+function cycleReady(){
+  const st=startEnd();if(!st)return false;
+  // x の矢印を使わずに、はじめ → おわり へ行けるか
+  const seen=new Set([st.a]),q=[st.a];
+  while(q.length){const c=q.shift();Q.arrows.forEach(r=>{if(r.v!=='ok'||r===st.xa)return;const n=r.a===c?r.b:r.b===c?r.a:null;if(n!=null&&!seen.has(n)){seen.add(n);q.push(n);}});}
+  return seen.has(st.b);
+}
+function routeTap(id){
+  const rt=Q.routes[Q.ri],last=rt[rt.length-1],st=startEnd();
+  if(rt.indexOf(id)>=0)return;
+  if(!okArrowBetween(last,id)){CG.sfx.ng();const el=boxEl(id);if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}Q.msg={c:'ng',t:'その箱は、いまの箱と<b>正解の矢印</b>でつながっていない。'};renderSay();return;}
+  CG.sfx.tap();rt.push(id);Q.msg=null;
+  if(id===st.b){
+    if(Q.ri===0){Q.ri=1;Q.routes[1]=[st.a];}
+    else{
+      const k=r=>r.join(',');
+      const hasX=r=>{for(let i=0;i+1<r.length;i++)if(okArrowBetween(r[i],r[i+1])===st.xa)return true;return false;};
+      if(k(Q.routes[0])===k(Q.routes[1])){Q.msg={c:'ng',t:'経路1と同じ道。<b>ちがう道</b>を通ろう。'};Q.routes[1]=[st.a];CG.sfx.ng();}
+      else if(hasX(Q.routes[0])===hasX(Q.routes[1])){Q.msg={c:'ng',t:'片方の経路に <span class="hc-x">x</span> の矢印、もう片方には x のない道を通ろう。'};Q.routes=[[st.a],[]];Q.ri=0;CG.sfx.ng();}
+      else{Q.mode='calc';Q.input='';CG.sfx.ok(2);}
+    }
+  }
+  renderAll();
+}
+function routeSum(r){ // [x の係数, 定数, 式の文字列]
+  let ax=0,b=0;const parts=[];
+  for(let i=0;i+1<r.length;i++){
+    const ar=okArrowBetween(r[i],r[i+1]),fw=ar.a===r[i],sg=fw?1:-1;
+    if(ar.lab.x!=null){ax+=sg*ar.lab.x;parts.push((sg*ar.lab.x<0?'−':'')+'<span class="hc-x">x</span>');}
+    else{const v=val(Q.P,ar.lab.co);b+=sg*v;parts.push(fw?'('+fmtS(v)+')':'−('+fmtS(v)+')');}
+  }
+  return [ax,b,parts.join(' + ').replace(/\+ −/g,'− ')];
+}
+function renderCtl(){
+  const c=$('ctl');let h='';
+  if(Q.mode==='edit'){
+    const ok=cycleReady();
+    h+='<p class="hc-small" style="margin:0 0 8px">'+(ok?'輪ができた! 2つの経路をえらんで <span class="hc-x">x</span> を出そう。':'正解の矢印で輪(サイクル)ができたら、つぎへ進める。')+'</p>'
+      +'<button type="button" class="btn'+(ok?' pop':'')+'" data-a="route"'+(ok?'':' disabled')+'>経路をえらぶ →</button>';
+  }else if(Q.mode==='route'){
+    h+='<div class="hc-route"><span class="r1">経路1</span>'+routeTxt(Q.routes[0])+(Q.ri?'<br><span class="r2">経路2</span>'+routeTxt(Q.routes[1]):'')+'</div>'
+      +'<button type="button" class="btn white" data-a="reroute">経路をえらびなおす</button><button type="button" class="btn white" data-a="back">図をなおす(もどる)</button>';
+  }else if(Q.mode==='calc'||Q.mode==='done'){
+    const s1=routeSum(Q.routes[0]),s2=routeSum(Q.routes[1]);
+    h+='<div class="hc-eq"><span class="hc-route"><span class="r1">経路1</span></span>'+s1[2]+'<br><span class="hc-route"><span class="r2">経路2</span></span>'+s2[2]
+      +'<br>ヘスの法則: 経路1の和 = 経路2の和<br>'+s1[2]+' = '+s2[2]+'</div>';
+    if(Q.mode==='calc'){
+      h+='<div class="hc-ans"><span class="hc-x">x</span> =<span class="v'+(Q.xng?' ng':'')+'" id="xv">'+(Q.input||'&nbsp;')+'</span>kJ</div>'
+        +(Q.msg&&Q.msg.c==='ng'?'<div class="hc-msg ng" style="margin-bottom:8px">'+Q.msg.t+'</div>':'')
+        +'<div class="hc-kp">'+['7','8','9','⌫','4','5','6','±','1','2','3','.','0'].map(k=>'<button type="button" data-k="'+k+'"'+(k==='⌫'||k==='±'?' class="fn"':'')+'>'+(k==='±'?'＋/−':k)+'</button>').join('')
+        +'<button type="button" class="go" data-k="go" style="grid-column:span 3">決定</button></div>';
+    }else{
+      const r=S.res[S.res.length-1];
+      h+='<div class="hc-stamp">正解!</div><div class="hc-stars">'+'★'.repeat(r.st)+'<i>'+'★'.repeat(3-r.st)+'</i></div>'
+        +'<div class="hc-ans"><span class="hc-x">x</span> =<span class="v ok">'+fmtS(Q.P.ans)+'</span>kJ</div>'
+        +'<div class="hc-ex">'+(Q.P.after?Q.P.after(Q.P.ans)+'<br>':'')+Q.P.ex+'</div>'
+        +'<button type="button" class="btn" data-a="next">'+(S.i+1<S.list.length?'次の問題へ':'結果を見る')+'</button>';
+    }
+  }
+  c.innerHTML=h;
+}
+function routeTxt(r){return r.map(id=>{const b=boxById(id);return b?termsH(b.t):'';}).join(' → ')+(r.length&&r[r.length-1]!==startEnd().b?' → …':'');}
+$('ctl').addEventListener('click',e=>{
+  const bt=e.target.closest('button');if(!bt)return;
+  const a=bt.dataset.a,k=bt.dataset.k;
+  if(a==='route'){CG.sfx.tap();const st=startEnd();Q.mode='route';Q.routes=[[st.a],[]];Q.ri=0;Q.sel=null;Q.amode=false;Q.msg=null;renderAll();}
+  else if(a==='reroute'){CG.sfx.tap();const st=startEnd();Q.routes=[[st.a],[]];Q.ri=0;Q.msg=null;renderAll();}
+  else if(a==='back'){CG.sfx.tap();Q.mode='edit';Q.routes=[[],[]];Q.msg=null;renderAll();}
+  else if(a==='next'){CG.sfx.tap();if(Q.dg)Q.dg=false;S.i++;if(S.i<S.list.length){loadQ();window.scrollTo({top:0,behavior:'smooth'});}else finish();}
+  else if(k){keyIn(k);}
+});
+function keyIn(k){
+  Q.xng=false;
+  if(k==='go'){checkX();return;}
+  CG.sfx.tap();
+  let s=Q.input;
+  if(k==='⌫')s=s.slice(0,-1);
+  else if(k==='±')s=s[0]==='−'?s.slice(1):'−'+s;
+  else if(k==='.'){if(s.indexOf('.')<0)s+=(s===''||s==='−'?'0':'')+'.';}
+  else if(s.replace(/[−.]/g,'').length<6)s+=k;
+  Q.input=s;renderCtl();
+}
+function checkX(){
+  const v=parseFloat(Q.input.replace('−','-'));
+  if(!isFinite(v)){CG.sfx.ng();return;}
+  if(same(v,Q.P.ans)){
+    const P=Q.P,m=Q.miss+Q.xmiss;
+    let pts=Math.max(30,100-10*Q.miss-20*Q.xmiss);if(!m)pts+=50;
+    const st=m===0?3:m<=2?2:1;
+    S.score+=pts;S.res.push({p:S.list[S.i],pts:pts,st:st,miss:m});
+    const stars=loadStars();if(!(stars[S.list[S.i]]>=st)){stars[S.list[S.i]]=st;saveStars(stars);}
+    Q.mode='done';Q.msg=null;CG.sfx.fin();hud();
+    renderAll();setTimeout(()=>toggleDiagram(true),500);
+  }else{
+    Q.xmiss++;Q.xng=true;CG.sfx.ng();
+    Q.msg={c:'ng',t:same(v,-Q.P.ans)?'符号が逆。移項するとき、符号に気をつけよう。':'2つの経路の和を等しいとおいた式を、<span class="hc-x">x</span> について解こう。'};
+    hud();renderCtl();Q.msg=null;
+  }
+}
+
+// ---- ゴリラの案内 ----
+function renderSay(){
+  const el=$('say');let t='',c='';
+  const P=Q.P;
+  if(Q.msg){t=Q.msg.t;c=Q.msg.c;}
+  else if(Q.dg)t='同じ箱を、<b>エンタルピーの高さ</b>に並べかえた。下へ向かう矢印は発熱(ΔH &lt; 0)、上へ向かう矢印は吸熱(ΔH &gt; 0)。どの道を通っても、高さの差は同じ。';
+  else if(Q.mode==='done')t='正解! 「エネルギー図」で、箱をエンタルピーの高さに並べて見られる。';
+  else if(Q.mode==='calc')t='2つの経路の ΔH の和は等しい(ヘスの法則)。この式を <span class="hc-x">x</span> について解いて、答えを入れよう。';
+  else if(Q.mode==='route')t=Q.ri===0?'<b>経路1</b>: 「はじめ」の箱から「おわり」の箱まで、正解の矢印でつながった箱を順にタップ。矢印の向きと逆にたどってもよい(そのときは ΔH の符号が逆)。':'<b>経路2</b>: もう1つの道で、「はじめ」から「おわり」まで箱をタップ。';
+  else if(Q.amode)t=Q.afrom==null?'矢印の<b>出発</b>の箱をタップ(反応する前の状態)。':'矢印の<b>行き先</b>の箱をタップ(反応したあとの状態)。';
+  else if(cycleReady())t='輪(サイクル)ができた! 「経路をえらぶ」を押そう。';
+  else{
+    const g=(P.guide||[]).find(s=>!guideDone(s));
+    if(g)t=g.say;
+    else if(!Q.boxes.length)t=P.tip||'パレットの物質を押して箱をつくろう。';
+    else if(!xArrow())t=(P.tip?P.tip+'<br>':'')+'求める反応の矢印(ΔH = <span class="hc-x">x</span>)もわすれずに。';
+    else t=(P.tip?P.tip+'<br>':'')+'x の矢印のほかに、データでつながる<b>もう1本の道</b>をつくろう。';
+  }
+  el.className='hc-say'+(c?' '+c:'');el.innerHTML=t;
+}
+function guideDone(g){
+  const P=Q.P,eqv=(b,i)=>{const d=sub(vecB(b),vecOf(parse(P.sb[i][0])));return !Object.keys(d).length;};
+  if(g.box!=null)return Q.boxes.some(b=>eqv(b,g.box));
+  return Q.arrows.some(r=>{if(r.v!=='ok')return false;const A=boxById(r.a),B=boxById(r.b);
+    return (eqv(A,g.arrow[0])&&eqv(B,g.arrow[1]))||(eqv(A,g.arrow[1])&&eqv(B,g.arrow[0]));});
+}
+
+// ---- エネルギー図(同じ箱を、縦軸エンタルピーの高さへ並べかえる) ----
+function enthalpyMap(){
+  const st=startEnd(),h={[st.a]:0},q=[st.a];
+  while(q.length){const c=q.shift();Q.arrows.forEach(r=>{
+    if(r.v!=='ok')return;const v=r.lab.x!=null?r.lab.x*Q.P.ans:val(Q.P,r.lab.co);
+    if(r.a===c&&!(r.b in h)){h[r.b]=h[c]+v;q.push(r.b);}
+    else if(r.b===c&&!(r.a in h)){h[r.a]=h[c]-v;q.push(r.a);}
+  });}
+  return h;
+}
+function toggleDiagram(on){
+  if(Q.anim)return;
+  on=on==null?!Q.dg:on;if(on===Q.dg)return;
+  const from=Q.boxes.map(b=>({b:b,x:b.x,y:b.y}));
+  if(on){
+    Q.boxes.forEach(b=>{b.fx=b.x;b.fy=b.y;});
+    Q.hmap=enthalpyMap();Q.dg=true;inner.classList.add('hc-dg');renderBoxes();
+    const ids=Q.boxes.filter(b=>b.id in Q.hmap).sort((a,b)=>a.fx-b.fx),n=ids.length;
+    const hs=ids.map(b=>Q.hmap[b.id]),hi=Math.max(...hs),lo=Math.min(...hs),top=50,bot=400;
+    ids.forEach((b,i)=>{b.tx=n===1?W/2:70+(W-130)*i/(n-1);b.ty=hi===lo?H/2:top+(hi-Q.hmap[b.id])/(hi-lo)*(bot-top);});
+    // 重なる箱は、上下の順を変えずに少し離す
+    const lim=b=>{const z=boxSize(b);return [z.h/2+3,H-z.h/2-3];};
+    for(let it=0;it<300;it++){let moved=false;
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const a=ids[i],b=ids[j],za=boxSize(a),zb=boxSize(b);
+        if(Math.abs(a.tx-b.tx)<(za.w+zb.w)/2+4&&Math.abs(a.ty-b.ty)<(za.h+zb.h)/2+6&&(Q.hmap[a.id]>Q.hmap[b.id]||(Q.hmap[a.id]===Q.hmap[b.id]&&i<j))){
+          // a が上(高い)。上へ動ける方を動かす
+          if(a.ty-2>=lim(a)[0])a.ty-=2;else b.ty+=2;
+          moved=true;}}
+      if(!moved)break;}
+    ids.forEach(b=>{const z=boxSize(b);b.tx=Math.max(z.w/2+20,Math.min(W-z.w/2-3,b.tx));b.ty=Math.max(z.h/2+3,Math.min(H-z.h/2-3,b.ty));});
+    Q.boxes.forEach(b=>{if(!(b.id in Q.hmap)){b.tx=b.x;b.ty=b.y;}});
+  }else{
+    Q.dg=false;inner.classList.remove('hc-dg');
+    Q.boxes.forEach(b=>{b.tx=b.fx!=null?b.fx:b.x;b.ty=b.fy!=null?b.fy:b.y;});
+  }
+  renderAll();
+  from.forEach(o=>{o.b.x=o.x;o.b.y=o.y;});
+  const t0=performance.now(),dur=900;Q.anim=true;
+  (function stepA(t){
+    const k=Math.min(1,(t-t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    from.forEach(o=>{o.b.x=o.x+(o.b.tx-o.x)*e;o.b.y=o.y+(o.b.ty-o.y)*e;});
+    placeBoxes();drawArrows();
+    if(k<1)requestAnimationFrame(stepA);else{Q.anim=false;renderAll();}
+  })(t0);
+}
+$('tView').onclick=()=>{CG.sfx.tap();toggleDiagram();};
+
+// ---- 結果 ----
+function finish(){
+  $('play').classList.add('hidden');$('end').classList.remove('hidden');window.scrollTo(0,0);
+  const sc=S.score,max=S.list.length*150;
+  CG.countUp($('fScore'),sc);
+  const rk=sc>=max*.85?'S':sc>=max*.65?'A':sc>=max*.45?'B':'C';
+  const el=$('fRank');el.textContent=rk;el.className='rank'+(rk==='A'?' r-a':rk==='B'?' r-b':rk==='C'?' r-c':'');
+  let bl='';
+  if(!S.single){const b=CG.best(KEY,sc);
+    if(b.ok){if(b.first)bl='<span>はじめての記録</span>';else if(b.isNew)bl='<span class="new">自己ベスト更新!</span> <span>これまで '+CG.fmt(b.prev)+'点</span>';else bl='<span>自己ベスト '+CG.fmt(b.prev)+'点</span>';}
+  }else bl='<span>練習(記録は残らない)</span>';
+  $('fBest').innerHTML=bl;
+  $('fList').innerHTML=S.res.map(r=>'<div><span class="n">'+(r.p+1)+'</span><span class="t">'+PROBS[r.p].nm+'</span><span class="s">'+'★'.repeat(r.st)+'<i>'+'★'.repeat(3-r.st)+'</i></span><span class="p">+'+r.pts+'</span></div>').join('');
+  const say=rk==='S'?'見事。どんな反応も「共通の箱」を見つければ輪になる。単体の箱、燃えたあとの箱、原子の箱。この3つを覚えておけ。'
+    :rk==='A'?'いい腕だ。逆向きなら符号を変える、係数を2倍なら ΔH も2倍。ここを落とさなければ満点だ。'
+    :rk==='B'?'迷ったら、まず<b>共通の箱</b>(単体・燃えたあと・原子)をつくれ。輪はそこから自然にできる。'
+    :'1問ずつでいい。箱を置いて、矢印をかいて、データを当てはめる。この手順を体に入れよう。';
+  $('fSay').innerHTML=CG.mascot(say);
+  CG.sfx.fin();
+}
+
+// ---- スタート画面 ----
+function renderStart(){
+  const st=loadStars();
+  $('plist').innerHTML=PROBS.map((p,i)=>{const s=st[i]||0;return '<button type="button" class="hc-pi" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+p.nm
+    +'<span class="s">'+'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i></span></span></button>';}).join('');
+}
+$('plist').addEventListener('click',e=>{const b=e.target.closest('.hc-pi');if(b){CG.sfx.tap();startRun(+b.dataset.i);}});
+$('bStart').onclick=()=>{CG.sfx.tap();startRun(null);};
+$('bAgain').onclick=()=>{CG.sfx.tap();renderStart();$('end').classList.add('hidden');$('start').classList.remove('hidden');window.scrollTo(0,0);};
+document.querySelector('.top').appendChild(CG.soundButton());
+renderStart();
+</script>
+</body>
+</html>
