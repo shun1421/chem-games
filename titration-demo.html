@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>滴定曲線ラボ | 化学ゲームラボ</title>
+<link rel="stylesheet" href="common.css">
+<style>
+main.game.td{max-width:1240px}
+.td-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.td-grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start}}
+.td-lab,.td-gr{padding:10px 10px 12px;min-width:0}
+
+/* ===== 上の帯 ===== */
+.td-clsbtn{flex:none;border:2px solid var(--navy);box-shadow:0 3px 0 var(--navy);background:#fff;color:var(--navy);
+ border-radius:10px;padding:5px 9px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap}
+.td-clsbtn:active{transform:translateY(3px);box-shadow:0 0 0 var(--navy)}
+.td-clsbtn b{display:inline-block;margin-left:5px;padding:0 6px;border-radius:6px;background:#e9e6f7;color:var(--mut)}
+.td-clsbtn.on{background:var(--yellow)}
+.td-clsbtn.on b{background:var(--navy);color:var(--yellow)}
+@media(max-width:430px){.top .chip{display:none}}
+
+/* ===== 装置(左) ===== */
+.td-svgbox{position:relative;height:clamp(360px,66vh,640px);border:2px solid var(--navy);border-radius:16px;overflow:hidden;
+ background:linear-gradient(180deg,#f7f6ff 0%,#eef0fa 72%,#e7e9f4 100%)}
+@media(max-width:899px){.td-svgbox{height:auto;aspect-ratio:404/566;max-height:78vh}}
+#lab{display:block;width:100%;height:100%;touch-action:manipulation}
+.td-ov{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;background:rgba(255,255,255,.94);border:2px solid var(--navy);
+ border-radius:12px;padding:3px 10px 4px;font-size:11.5px;font-weight:900;color:var(--mut);line-height:1.3;box-shadow:0 3px 0 var(--navy);pointer-events:none}
+.td-ov b{font-family:var(--numf);font-size:21px;color:var(--navy)}
+@media(min-width:900px){.td-ov{display:none}}
+.td-cap{position:absolute;left:8px;right:8px;top:48px;background:var(--yellow);border:2px solid var(--navy);border-radius:12px;
+ box-shadow:0 3px 0 var(--navy);padding:6px 10px;font-size:13.5px;font-weight:900;line-height:1.5;text-align:center}
+.td-skip{position:absolute;right:8px;top:8px;border:2px solid var(--navy);border-radius:10px;background:#fff;box-shadow:0 3px 0 var(--navy);
+ padding:5px 10px;font-size:12.5px;font-weight:900;color:var(--navy);cursor:pointer}
+.td-skip:active{transform:translateY(3px);box-shadow:0 0 0 var(--navy)}
+
+/* ===== 操作(装置の下) ===== */
+.td-dock{margin-top:10px}
+.td-dock .mascot{margin:0 0 6px}
+.td-dock .mascot img{flex-basis:64px;width:64px;height:64px}
+.td-dock .bubble{min-height:0;margin-bottom:8px;font-size:13px;padding:8px 12px}
+.td-step{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;margin:4px 0 6px}
+.td-sn{flex:0 0 26px;height:26px;border-radius:50%;background:var(--u);color:#fff;border:2px solid var(--navy);display:flex;align-items:center;
+ justify-content:center;font-family:var(--numf);font-size:15px}
+.td-lb{font-size:11px;font-weight:900;color:var(--mut);margin:7px 0 4px;letter-spacing:.08em}
+.td-chips{display:flex;flex-wrap:wrap;gap:7px}
+.td-chip{border:2px solid var(--navy);background:#fff;border-radius:12px;box-shadow:0 3px 0 var(--navy);padding:5px 10px 6px;font-size:13.5px;
+ font-weight:900;color:var(--navy);cursor:pointer;line-height:1.3;text-align:center;font-family:inherit}
+.td-chip small{display:block;font-size:11px;font-weight:700;color:var(--mut)}
+.td-chip.on{background:var(--yellow)}
+.td-chip.on small{color:var(--navy)}
+.td-chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.td-chip.ng{background:#efedf7;color:#a9a5c6;border-color:#a9a5c6;box-shadow:0 3px 0 #a9a5c6;text-decoration:line-through}
+.td-chip.ng small{color:#b9b5d3}
+.td-chip .sw{display:block;height:8px;margin:4px auto 0;width:100%;min-width:64px;border:1.5px solid var(--navy);border-radius:99px}
+.td-why{font-size:12px;font-weight:800;color:#b0106e;min-height:1.3em;margin:6px 0 0;line-height:1.6}
+.td-sum{font-size:13px;font-weight:800;background:#f3f1ff;border-radius:12px;padding:6px 10px;line-height:1.6}
+.td-pred{font-size:12.5px;font-weight:800;color:var(--mut);margin-top:8px}
+.td-pred b{font-family:var(--numf);font-size:17px;color:var(--navy)}
+.td-2b{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:12px}
+.td-2b .btn{padding:12px 6px;font-size:15px;letter-spacing:.04em}
+.td-2b .btn+.btn{margin-top:0}
+.td-dock>.btn{margin-top:12px}
+
+.td-drops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.td-db{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;padding:6px 2px;border:3px solid var(--navy);border-radius:14px;
+ background:#fff;color:var(--navy);box-shadow:0 5px 0 var(--navy);cursor:pointer;font-family:inherit;touch-action:manipulation;
+ user-select:none;-webkit-user-select:none;line-height:1.15}
+.td-db b{font-size:19px;font-weight:900;font-family:var(--numf)}
+.td-db small{font-size:11px;font-weight:900;color:var(--mut)}
+.td-db.pr{transform:translateY(4px);box-shadow:0 1px 0 var(--navy);background:#fff6c4}
+.td-db.go{background:var(--pink);color:#fff}
+.td-db.go small{color:#fff}
+.td-db.stop{background:var(--navy);color:var(--yellow)}
+.td-db.stop small{color:#fff}
+.td-db:disabled{opacity:.4;cursor:default}
+.td-flow{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;font-size:12.5px;font-weight:900}
+.td-flow .lb2{color:var(--mut)}
+.td-rng{flex:1 1 120px;min-width:110px;accent-color:#ff4f8b;height:28px}
+.td-rv{font-family:var(--numf);font-size:15px;min-width:86px}
+.td-tg{border:2px solid var(--navy);border-radius:10px;background:#fff;box-shadow:0 3px 0 var(--navy);padding:5px 10px;font-size:12.5px;font-weight:900;
+ color:var(--navy);cursor:pointer;font-family:inherit;white-space:nowrap}
+.td-tg.on{background:var(--ok);color:#fff}
+.td-tg:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.td-msg{margin-top:10px;background:#fff6c4;border:2px solid var(--navy);border-radius:12px;padding:7px 10px;font-size:13px;font-weight:800;line-height:1.6}
+.td-msg button{margin-left:4px}
+.td-again{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.td-sb{border:2px solid var(--navy);border-radius:12px;background:#fff;box-shadow:0 3px 0 var(--navy);padding:6px 4px;font-size:13px;font-weight:900;
+ color:var(--navy);cursor:pointer;font-family:inherit;line-height:1.25}
+.td-sb small{display:block;font-size:10.5px;color:var(--mut)}
+.td-sb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+
+/* ===== グラフ(右) ===== */
+.td-ghd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.td-tabs{display:flex;border:2px solid var(--navy);border-radius:12px;overflow:hidden;box-shadow:0 3px 0 var(--navy)}
+.td-tabs button{border:0;background:#fff;padding:7px 12px;font-weight:900;font-size:13px;cursor:pointer;color:var(--navy);font-family:inherit}
+.td-tabs button+button{border-left:2px solid var(--navy)}
+.td-tabs button.on{background:var(--u);color:#fff}
+.td-rd{display:flex;gap:14px;align-items:baseline;font-weight:900;font-size:12px;color:var(--mut)}
+.td-rd b{font-family:var(--numf);font-size:26px;color:var(--navy)}
+.td-pair{font-size:12.5px;font-weight:800;margin:8px 2px 6px;line-height:1.55}
+.td-pair .ar{color:var(--mut)}
+.td-cvbox{position:relative;height:clamp(300px,54vh,540px);border:2px solid var(--navy);border-radius:14px;background:#fff;overflow:hidden}
+#gcv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.td-opts{display:flex;flex-wrap:wrap;gap:7px 8px;margin-top:10px;align-items:center}
+.td-ck{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--navy);border-radius:10px;padding:4px 9px;font-size:12.5px;font-weight:800;
+ background:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;line-height:1.3}
+.td-ck input{width:17px;height:17px;margin:0;accent-color:#1c1740;flex:none}
+.td-ck i{flex:none;display:inline-block;width:20px;height:0;border-top:4px solid}
+.td-ck i.d{border-top-style:dashed}
+.td-ck i.o{border-top-style:dotted}
+.td-ck .v{font-family:var(--numf);font-size:13px;color:var(--mut);white-space:nowrap}
+.td-ck.off{opacity:.55}
+.td-seg{display:inline-flex;align-items:center;gap:0;border:2px solid var(--navy);border-radius:10px;overflow:hidden;font-size:12.5px;font-weight:900}
+.td-seg span{padding:4px 8px;color:var(--mut);background:#f3f1ff}
+.td-seg button{border:0;border-left:2px solid var(--navy);background:#fff;padding:5px 10px;font-weight:900;font-size:12.5px;cursor:pointer;color:var(--navy);font-family:inherit}
+.td-seg button.on{background:var(--yellow)}
+.td-prev{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;background:#f3f1ff;border-radius:10px;padding:3px 9px}
+.td-prev i{display:inline-block;width:20px;border-top:3px dashed}
+.td-clr{border:0;background:none;text-decoration:underline;font-size:12px;font-weight:800;color:var(--mut);cursor:pointer;font-family:inherit}
+.td-note{font-size:11.5px;font-weight:700;color:var(--mut);margin-top:8px;line-height:1.6}
+
+/* ===== 教室表示(body.cls) ===== */
+body.cls .top{margin-bottom:8px}
+body.cls main.game.td{max-width:none;padding:0 12px 8px}
+body.cls .td-dock .mascot,body.cls .td-note{display:none}
+body.cls .td-rd{font-size:16px}
+body.cls .td-rd b{font-size:40px}
+body.cls .td-pair{font-size:16px;margin:6px 2px 4px}
+body.cls .td-tabs button{font-size:16px;padding:8px 16px}
+body.cls .td-chip{font-size:16px}
+body.cls .td-db b{font-size:24px}
+body.cls .td-db small{font-size:13px}
+body.cls .td-ck{font-size:15px}
+body.cls .td-ck .v{font-size:16px}
+body.cls .td-flow{font-size:14px}
+body.cls .td-sb{font-size:14px}
+body.cls .td-cap{font-size:18px}
+body.cls .td-step{font-size:17px}
+@media(min-width:760px){
+ body.cls .td-grid{grid-template-columns:minmax(0,.74fr) minmax(0,1.26fr);height:calc(100vh - 80px);height:calc(100dvh - 80px);min-height:520px;align-items:stretch}
+ body.cls .td-lab,body.cls .td-gr{display:flex;flex-direction:column;min-height:0;padding:8px}
+ body.cls .td-svgbox{flex:1 1 0;height:auto;min-height:0;aspect-ratio:auto;max-height:none}
+ body.cls .td-cvbox{flex:1 1 0;height:auto;min-height:0}
+ body.cls .td-dock{flex:none;margin-top:8px}
+ body.cls .td-ov{display:none}
+ body.cls .td-again{margin-top:8px}
+ body.cls .td-flow{margin-top:8px}
+}
+@media(max-width:400px){
+ .td-db b{font-size:17px}
+ .td-chip{padding:5px 8px 6px;font-size:13px}
+ .td-again .td-sb{font-size:12px}
+ .td-rd b{font-size:22px}
+}
+</style>
+</head>
+<body data-u="rose" data-game="titration-demo">
+<header class="top"><a class="back" href="index.html" aria-label="一覧へ">‹</a><div class="ttl">滴定曲線ラボ</div><span class="chip">中和滴定</span>
+<button type="button" class="td-clsbtn" id="clsBtn" aria-pressed="false" title="プロジェクターやテレビに映すときの大きな表示">教室表示<b>切</b></button></header>
+<main class="game td">
+<div class="td-grid">
+  <section class="panel td-lab">
+    <div class="td-svgbox" id="svgbox">
+      <svg id="lab" viewBox="14 10 404 566" preserveAspectRatio="xMidYMid meet" role="img" aria-label="中和滴定の装置"></svg>
+      <div class="td-ov hidden" id="ov" aria-live="off"><span>滴下量 <b id="ovV">0.00</b> mL</span><span>pH <b id="ovP">—</b></span></div>
+      <div class="td-cap hidden" id="cap"></div>
+      <button type="button" class="td-skip hidden" id="skip">スキップ ▶▶</button>
+    </div>
+    <div class="td-dock" id="dock"></div>
+  </section>
+  <section class="panel td-gr">
+    <div class="td-ghd">
+      <div class="td-tabs" id="tabs"><button type="button" data-m="ph" class="on">pH</button><button type="button" data-m="ion">イオンの物質量</button></div>
+      <div class="td-rd"><span>滴下量 <b id="rdV">0.00</b> mL</span><span>pH <b id="rdP">—</b></span></div>
+    </div>
+    <div class="td-pair" id="pair"></div>
+    <div class="td-cvbox" id="cvbox"><canvas id="gcv"></canvas></div>
+    <div class="td-opts" id="optPh">
+      <label class="td-ck"><input type="checkbox" data-o="mark">中和点・半中和点</label>
+      <label class="td-ck"><input type="checkbox" data-o="band">指示薬の変色域</label>
+      <label class="td-ck"><input type="checkbox" data-o="keep">前の曲線を残す</label>
+      <span id="prevList" class="td-opts" style="margin:0"></span>
+    </div>
+    <div class="hidden" id="optIon">
+      <div class="td-opts" id="ionChecks"></div>
+      <div class="td-opts">
+        <div class="td-seg" id="yseg"><span>縦軸</span><button type="button" data-y="lin">ふつうの目盛り</button><button type="button" data-y="log">対数目盛り</button></div>
+        <label class="td-ck"><input type="checkbox" data-o="mark">中和点</label>
+      </div>
+    </div>
+    <p class="td-note" id="note">pH は電荷のつり合いと電離平衡(水の電離をふくむ)から計算した値(25 ℃)。イオンの物質量はコニカルビーカー内の全量。</p>
+  </section>
+</div>
+</main>
+
+<script src="common.js"></script>
+<script>
+'use strict';
+/*PURE-BEGIN*/
+// ================= 化学(pH とイオンの量の計算) =================
+const KW=1.0e-14;              // 水のイオン積 (mol/L)^2, 25℃
+const KA_AC=2.7e-5;            // 酢酸の電離定数 Ka(25℃。titration.html と同じ)
+const KB_NH3=2.3e-5;           // アンモニアの電離定数 Kb(25℃。titration.html と同じ)
+const KA1_OX=5.4e-2;           // シュウ酸の第1電離定数(25℃。titration.html と同じ)
+const KA2_OX=5.4e-5;           // シュウ酸の第2電離定数(25℃。titration.html と同じ)
+const VA=10.0;                 // コニカルビーカーに入れる溶液(ホールピペット) mL
+// n=価数。硫酸は高校の扱いどおり2段階とも完全に電離。シュウ酸は2段階の電離平衡で計算する
+const SOL={
+  HCl:  {nm:'塩酸',f:'HCl',acid:true,n:1,weak:false},
+  AcOH: {nm:'酢酸',f:'CH<sub>3</sub>COOH',acid:true,n:1,weak:true},
+  H2SO4:{nm:'硫酸',f:'H<sub>2</sub>SO<sub>4</sub>',acid:true,n:2,weak:false},
+  Ox:   {nm:'シュウ酸',f:'(COOH)<sub>2</sub>',acid:true,n:2,weak:true},
+  NaOH: {nm:'水酸化ナトリウム水溶液',sh:'水酸化ナトリウム',f:'NaOH',acid:false,n:1,weak:false},
+  NH3:  {nm:'アンモニア水',sh:'アンモニア水',f:'NH<sub>3</sub>',acid:false,n:1,weak:true},
+  BaOH2:{nm:'水酸化バリウム水溶液',sh:'水酸化バリウム',f:'Ba(OH)<sub>2</sub>',acid:false,n:2,weak:false}
+};
+const ACIDS=['HCl','AcOH','H2SO4','Ox'],BASES=['NaOH','NH3','BaOH2'];
+const CONCS=[0.010,0.020,0.050,0.10,0.20];
+// えらべない組とその理由('' ならえらべる)
+function pairReason(acid,base){
+  if(SOL[acid].weak&&SOL[base].weak)return '弱酸と弱塩基の組み合わせは、中和点の前後で pH が大きく変わらず、指示薬で終点を決められないので、高校では扱いません。';
+  if(acid==='Ox'&&base==='BaOH2')return 'シュウ酸と水酸化バリウムでは、水に溶けにくいシュウ酸バリウムが沈殿するので、ここでは扱いません。';
+  return '';
+}
+// bk=コニカルビーカー側, bu=ビュレット側
+function makePair(bk,cbk,bu,cbu){
+  const aIn=SOL[bk].acid,acid=aIn?bk:bu,base=aIn?bu:bk;
+  return {bk:bk,cbk:cbk,bu:bu,cbu:cbu,aIn:aIn,acid:acid,base:base,ppt:acid==='H2SO4'&&base==='BaOH2'};
+}
+// 中和点の滴下量 mL(価数 × 濃度 × 体積 がつり合う)
+function veqOf(P){return SOL[P.bk].n*P.cbk*VA/(SOL[P.bu].n*P.cbu);}
+// 滴下量 vb mL のときの、酸と塩基の全濃度 mol/L(混ぜてうすまったあと)
+function totals(P,vb){
+  const vt=VA+vb,x=P.cbk*VA/vt,y=P.cbu*vb/vt;
+  return P.aIn?{A:x,B:y,vt:vt}:{A:y,B:x,vt:vt};
+}
+// [H+]=h のときの各粒子の濃度 mol/L と、電荷のつり合いのずれ g
+//   g = [H+] + (陽イオンの電荷) − [OH-] − (陰イオンの電荷)。h について単調に増えるので g=0 は二分法で1つに決まる
+//   硫酸と水酸化バリウムの組は BaSO4 が沈殿する(溶解度は無視)。Ba2+ と SO4 2- が同じ量だけ減るので pH は変わらない
+function species(P,h,A,B){
+  const s={H:h,OH:KW/h},p=P.ppt?Math.min(A,B):0;
+  let neg=0,pos=0;
+  if(P.acid==='HCl'){s.Cl=A;neg=A;}
+  else if(P.acid==='AcOH'){s.Ac=A*KA_AC/(KA_AC+h);s.HAc=A*h/(KA_AC+h);neg=s.Ac;}
+  else if(P.acid==='H2SO4'){s.SO4=A-p;s.BaSO4=p;neg=2*(A-p);}
+  else{const d=h*h+KA1_OX*h+KA1_OX*KA2_OX;s.H2Ox=A*h*h/d;s.HOx=A*KA1_OX*h/d;s.Ox=A*KA1_OX*KA2_OX/d;neg=s.HOx+2*s.Ox;}
+  if(P.base==='NaOH'){s.Na=B;pos=B;}
+  else if(P.base==='NH3'){const k=KW/KB_NH3;s.NH4=B*h/(h+k);s.NH3=B*k/(h+k);pos=s.NH4;}
+  else{s.Ba=B-p;pos=2*(B-p);}
+  s.g=h+pos-s.OH-neg;
+  return s;
+}
+// 滴下量 vb のときの平衡。pH と各粒子の濃度、全体積 vt(mL)
+function solve(P,vb){
+  const t=totals(P,vb);
+  let lo=-15.5,hi=1.5;                    // log10[H+] の範囲
+  for(let i=0;i<56;i++){
+    const m=(lo+hi)/2;
+    if(species(P,Math.pow(10,m),t.A,t.B).g>0)hi=m;else lo=m;
+  }
+  const h=Math.pow(10,(lo+hi)/2),s=species(P,h,t.A,t.B);
+  s.pH=-Math.log10(h);s.vt=t.vt;
+  return s;
+}
+function phOf(P,vb){return solve(P,vb).pH;}
+// グラフに出す粒子。g=チェックボックスのまとまり, k=solve の結果の名前, st=線の種類(s 実線/d 破線/o 点線)
+function ionList(P){
+  const L=[{g:'H',k:'H',t:'H⁺',h:'H<sup>+</sup>',st:'s'},{g:'OH',k:'OH',t:'OH⁻',h:'OH<sup>−</sup>',st:'s'}];
+  const A={HCl:[['Cl','Cl⁻','Cl<sup>−</sup>','s']],
+           AcOH:[['Ac','CH₃COO⁻','CH<sub>3</sub>COO<sup>−</sup>','s']],
+           H2SO4:[['SO4','SO₄²⁻','SO<sub>4</sub><sup>2−</sup>','s']],
+           Ox:[['Ox','C₂O₄²⁻','C<sub>2</sub>O<sub>4</sub><sup>2−</sup>','s'],['HOx','HC₂O₄⁻','HC<sub>2</sub>O<sub>4</sub><sup>−</sup>','d']]}[P.acid];
+  A.forEach(a=>L.push({g:'an',k:a[0],t:a[1],h:a[2],st:a[3]}));
+  const B={NaOH:['Na','Na⁺','Na<sup>+</sup>'],NH3:['NH4','NH₄⁺','NH<sub>4</sub><sup>+</sup>'],BaOH2:['Ba','Ba²⁺','Ba<sup>2+</sup>']}[P.base];
+  L.push({g:'cat',k:B[0],t:B[1],h:B[2],st:'s'});
+  if(P.acid==='AcOH')L.push({g:'mol',k:'HAc',t:'CH₃COOH',h:'CH<sub>3</sub>COOH',st:'d'});
+  if(P.acid==='Ox')L.push({g:'mol',k:'H2Ox',t:'(COOH)₂',h:'(COOH)<sub>2</sub>',st:'d'});
+  if(P.base==='NH3')L.push({g:'mol',k:'NH3',t:'NH₃',h:'NH<sub>3</sub>',st:'d'});
+  if(P.ppt)L.push({g:'ppt',k:'BaSO4',t:'BaSO₄(沈殿)',h:'BaSO<sub>4</sub>(沈殿)',st:'o'});
+  return L;
+}
+/*PURE-END*/
+// ================= ここまで純粋な計算(node で確かめられる) =================
+
+const $=CG.$;
+// ================= 調整値(ここの数字を変えて調整する) =================
+const DROP_ML=0.05;            // 【1滴の体積】mL
+const RATE_DEF=0.5;            // 【連続滴下の速さ】はじめの値 mL/秒
+const RATE_MIN=0.05,RATE_MAX=2.0; // 【連続滴下の速さ】スライダーの範囲 mL/秒
+const RATE_01=0.6;             // 【0.1 mL ボタンで流す速さ】mL/秒
+const RATE_1=2.0;              // 【1 mL ボタンで流す速さ】mL/秒
+const FALL_S=0.2;              // 【しずくが落ちる時間】秒(ビュレットの先から液面まで)
+const STREAM_AT=0.8;           // 【この速さ以上は糸のように流れる】mL/秒
+const MIX_TAU_STIR=0.28;       // 【かき混ぜたときの混ざりやすさ】秒。小さいほど早く混ざる(落ちた所の色が早く消える)
+const MIX_TAU_STILL=4.0;       // 【かき混ぜないときの混ざりやすさ】秒
+const BLOB_MAX=36;             // 【落ちた所の色の最大数】
+const STIR_W=8;                // 【回転子の回る速さ】rad/秒
+const BUR_CAP=25;              // 【ビュレットの容量】mL
+const VEQ_MIN=2.0,VEQ_MAX=25.0;// 【えらべる中和点の範囲】mL(この外になる濃度はえらべない)
+const XMAX_CAP=50;             // 【グラフの横軸の最大】mL
+const PREV_MAX=3;              // 【残しておく前の曲線】本
+const PREV_MIN_ML=1.0;         // 【前の曲線として残す最小の滴下量】mL
+const COCK_DEG_S=1100;         // 【コックが回る速さ】度/秒
+const ARRANGE_S=0.8;           // 【スタンド・ビュレット・スターラーが出てくる時間】秒
+const FILL_S=0.5;              // 【ビュレットに液が入る時間】秒
+const IND_DROPS=[0.25,0.5,0.75]; // 【指示薬を落とす時刻】秒
+const IND_S=1.25;              // 【指示薬を入れる場面の長さ】秒
+// 【ホールピペットの動き】[名前, 秒, 説明]
+const PIP=[
+  ['down',0.6,'安全ピペッターをつけたホールピペットの先を、溶液に入れる'],
+  ['suck',1.1,'S を押して、標線より少し上まで吸い上げる'],
+  ['up',0.4,'E を押して液を少しずつ出し、液面の底を標線に合わせる'],
+  ['adjust',0.7,'E を押して液を少しずつ出し、液面の底を標線に合わせる'],
+  ['move',0.55,'コニカルビーカーに移す'],
+  ['lower',0.35,'コニカルビーカーに移す'],
+  ['drain',1.3,'E を押して 10.0 mL をコニカルビーカーに移す'],
+  ['leave',0.45,'E を押して 10.0 mL をコニカルビーカーに移す']
+];
+const PIP_T=PIP.reduce((a,p)=>a+p[1],0);
+
+// ================= 指示薬 =================
+// 色は [r,g,b,不透明度]。変色域は教科書の値
+const C_CLR=[214,234,250,.42];
+const IND={
+  PP:{nm:'フェノールフタレイン',lo:8.0,hi:9.8,cs:'無色 → 赤',st:[[8.0,C_CLR],[8.9,[255,168,214,.62]],[9.8,[232,40,140,.8]],[11.5,[196,16,112,.86]]]},
+  MO:{nm:'メチルオレンジ',lo:3.1,hi:4.4,cs:'赤 → 黄',st:[[3.1,[230,45,55,.82]],[3.75,[255,128,40,.8]],[4.4,[255,200,45,.78]]]},
+  MR:{nm:'メチルレッド',lo:4.2,hi:6.2,cs:'赤 → 黄',st:[[4.2,[226,40,70,.82]],[5.2,[255,130,50,.8]],[6.2,[255,210,60,.78]]]},
+  BTB:{nm:'ブロモチモールブルー(BTB)',sh:'BTB',lo:6.0,hi:7.6,cs:'黄 → 青',st:[[6.0,[240,205,40,.8]],[6.8,[70,175,95,.8]],[7.6,[40,95,215,.82]]]},
+  NONE:{nm:'指示薬なし',sh:'なし',st:[[0,C_CLR]]}
+};
+const IND_KEYS=['PP','MO','MR','BTB','NONE'];
+function clamp(x,a,b){return x<a?a:x>b?b:x;}
+function clamp01(x){return clamp(x,0,1);}
+function lerp4(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,a[3]+(b[3]-a[3])*t];}
+function indColor(ind,pH){
+  const st=IND[ind].st;
+  if(pH<=st[0][0])return st[0][1];
+  for(let i=1;i<st.length;i++)if(pH<=st[i][0])return lerp4(st[i-1][1],st[i][1],(pH-st[i-1][0])/(st[i][0]-st[i-1][0]));
+  return st[st.length-1][1];
+}
+function rgba(c,k){return 'rgba('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+','+(c[3]*(k==null?1:k)).toFixed(3)+')';}
+function swatchCss(ind){
+  if(ind==='NONE')return 'background:#eef5fc';
+  const lo=IND[ind].lo-1,hi=IND[ind].hi+1,parts=[];
+  for(let i=0;i<=6;i++){const p=lo+(hi-lo)*i/6,c=indColor(ind,p);parts.push('rgb('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+') '+(i/6*100).toFixed(0)+'%');}
+  return 'background:linear-gradient(90deg,'+parts.join(',')+')';
+}
+
+// ================= 状態 =================
+const S={
+  phase:'pick1',            // pick1 → pipette → arrange → pick2 → indicator → run
+  pt:0,                     // その場面に入ってからの時間
+  bk:'HCl',cbk:0.10,bu:'NaOH',cbu:0.10,ind:'PP',
+  P:null,veq:0,xmax:20,xlim:20,curve:null,cur:null,
+  nEm:0,nLand:0,nBase:0,    // 出た滴・液面に届いた滴・補充したときの滴の数(1滴 = DROP_ML)
+  queue:0,qRate:0,cont:false,rate:RATE_DEF,acc:0,stopWhy:'',
+  drops:[],blobs:[],splash:[],
+  stir:true,stirA:0,stirW:0,cockA:0,cockHold:0,
+  burFill:0,flaskVol:0,indAmt:0,
+  prev:[],mode:'ph',vis:{H:true,OH:true,an:true,cat:true,mol:false,ppt:true},logY:false,mark:true,band:true,keep:true,cls:false,
+  gDirty:true
+};
+const emitted=()=>Math.round(S.nEm*DROP_ML*100)/100;
+const landed=()=>Math.round(S.nLand*DROP_ML*100)/100;
+const reading=()=>Math.round((S.nEm-S.nBase)*DROP_ML*100)/100;
+
+// ---- 設定の記憶(消えても困らないもの。保存できない環境では何もしない) ----
+const OPT_KEY='titration-demo:opt';
+(function loadOpt(){
+  let o=null;try{o=JSON.parse(CG.load(OPT_KEY)||'null');}catch(e){o=null;}
+  if(!o||typeof o!=='object')return;
+  if(SOL[o.bk])S.bk=o.bk;if(SOL[o.bu])S.bu=o.bu;
+  if(CONCS.indexOf(o.cbk)>=0)S.cbk=o.cbk;if(CONCS.indexOf(o.cbu)>=0)S.cbu=o.cbu;
+  if(IND[o.ind])S.ind=o.ind;
+  if(o.mode==='ph'||o.mode==='ion')S.mode=o.mode;
+  if(o.vis&&typeof o.vis==='object')for(const k in S.vis)if(typeof o.vis[k]==='boolean')S.vis[k]=o.vis[k];
+  ['logY','mark','band','keep','cls','stir'].forEach(k=>{if(typeof o[k]==='boolean')S[k]=o[k];});
+  if(typeof o.rate==='number'&&o.rate>=RATE_MIN&&o.rate<=RATE_MAX)S.rate=o.rate;
+})();
+function saveOpt(){
+  CG.save(OPT_KEY,JSON.stringify({bk:S.bk,cbk:S.cbk,bu:S.bu,cbu:S.cbu,ind:S.ind,mode:S.mode,vis:S.vis,logY:S.logY,mark:S.mark,
+    band:S.band,keep:S.keep,cls:S.cls,stir:S.stir,rate:S.rate}));
+}
+CG.save('titration-demo:seen','1');   // 一覧の「使った」の印だけ
+
+// ================= 音(しずくの音。音の ON/OFF は CG に従う) =================
+let AC=null,lastDrip=0;
+function au(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}
+  if(AC&&AC.state==='suspended'){try{AC.resume();}catch(e){}}
+  return AC;
+}
+function drip(){
+  if(CG.isMuted()||!AC)return;
+  const now=performance.now();if(now-lastDrip<70)return;lastDrip=now;
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=900+Math.random()*250;
+  o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.6,t+0.05);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.09,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+0.08);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.1);
+}
+document.querySelector('.top').appendChild(CG.soundButton());
+
+// ================= 組と曲線 =================
+function cStr(c){return c<0.1?c.toFixed(3):c.toFixed(2);}
+function niceX(veq){return Math.min(XMAX_CAP,Math.max(10,Math.ceil(veq*2/5)*5));}
+function setPair(){
+  S.P=makePair(S.bk,S.cbk,S.bu,S.cbu);
+  S.veq=veqOf(S.P);
+  S.xlim=niceX(S.veq);
+  S.ions=ionList(S.P);
+  S.curve=buildCurve(S.P,S.xlim);
+  fitX();
+  S.cur=solve(S.P,landed());
+  buildIonChecks();
+  S.gDirty=true;
+}
+function fitX(){
+  let x=S.xlim;
+  S.prev.forEach(p=>{x=Math.max(x,Math.ceil(p.xs[p.xs.length-1]/5)*5);});
+  S.xmax=Math.min(XMAX_CAP,x);
+}
+function buildCurve(P,xmax){
+  const veq=veqOf(P),xs=[];
+  const N=500;for(let i=0;i<=N;i++)xs.push(xmax*i/N);
+  for(let x=Math.max(0,veq-0.8);x<=Math.min(xmax,veq+0.8);x+=0.004)xs.push(x);
+  xs.sort((a,b)=>a-b);
+  const u=[];xs.forEach(x=>{if(!u.length||x-u[u.length-1]>1e-7)u.push(x);});
+  const keys=ionList(P).map(o=>o.k),ph=[],amt={};
+  keys.forEach(k=>amt[k]=[]);
+  for(const x of u){const s=solve(P,x);ph.push(s.pH);keys.forEach(k=>amt[k].push((s[k]||0)*s.vt));}   // mol/L × mL = mmol
+  return {xs:u,ph:ph,amt:amt};
+}
+function upper(xs,v){let lo=0,hi=xs.length;while(lo<hi){const m=(lo+hi)>>1;if(xs[m]<=v+1e-9)lo=m+1;else hi=m;}return lo;}
+
+// ================= 装置の絵(SVG) =================
+const NAVY='#1c1740',GL='#3d4b63';
+const NUMF='Bahnschrift,DIN Alternate,Roboto Condensed,Arial Narrow,sans-serif';
+const JPF='Hiragino Kaku Gothic ProN,Hiragino Sans,Yu Gothic UI,Yu Gothic,Meiryo,sans-serif';
+const BX=240,Y0=50,PXML=10,YB=318,TIP_Y=404;     // ビュレット: 0 mL の目盛りの y、1 mL の長さ、管の下端、先端
+const FX=240,FY=488,E=0.156;                    // コニカルビーカーの底の中心と、楕円のつぶれぐあい
+const RGX=110,RGY=558;                          // 試薬のビーカー
+const MX=352,MR=50,MZ=60;                       // 拡大鏡: 中心 x、半径、1 mL の長さ
+const DRP_X=262,DRP_Y=356;                      // 指示薬のスポイトの先
+// コニカルビーカー(内側)の半径と、液量 → 液の高さ
+const FL_R0=62.5,FL_RT=30.5,FL_H=108;
+function flR(h){return FL_R0-(FL_R0-FL_RT)*h/FL_H;}
+const FL_TAB=(function(){const a=[0];let v=0;for(let i=1;i<=FL_H*4;i++){const h=(i-.5)/4;v+=Math.PI*flR(h)*flR(h)*0.25;a.push(v);}return a;})();
+const FL_K=100/FL_TAB[88*4];                    // 【100 mL の目盛りの高さ】88(絵の単位)
+function hOfVol(ml){
+  const v=ml/FL_K;if(v<=0)return 0;
+  let i=1;while(i<FL_TAB.length&&FL_TAB[i]<v)i++;
+  if(i>=FL_TAB.length)return FL_H;
+  return (i-1+(v-FL_TAB[i-1])/(FL_TAB[i]-FL_TAB[i-1]))/4;
+}
+const PIP_PATH='M-1 0 L-2.6 -16 L-2.6 -112 C-2.6 -121 -11 -122 -11 -132 L-11 -164 C-11 -174 -2.6 -175 -2.6 -184 L-2.6 -290 L2.6 -290 L2.6 -184 C2.6 -175 11 -174 11 -164 L11 -132 C11 -122 2.6 -121 2.6 -112 L2.6 -16 L1 0 Z';
+const PIP_MARK=-232;
+
+function buildLab(){
+  const sil='M-32 -116 L-32 -108 L-64 0 A64 10 0 0 0 64 0 L32 -108 L32 -116';
+  let s='<defs>'
+   +'<linearGradient id="gGlass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".16" stop-color="#dcecfa" stop-opacity=".25"/>'
+   +'<stop offset=".55" stop-color="#eef6ff" stop-opacity=".1"/><stop offset=".84" stop-color="#c9ddf2" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></linearGradient>'
+   +'<linearGradient id="gMetal" x1="0" x2="1"><stop offset="0" stop-color="#6f7780"/><stop offset=".35" stop-color="#eef1f4"/><stop offset=".62" stop-color="#a6aeb7"/><stop offset="1" stop-color="#666e78"/></linearGradient>'
+   +'<linearGradient id="gMetalV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#a6aeb7"/><stop offset="1" stop-color="#5f6770"/></linearGradient>'
+   +'<linearGradient id="gIron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#565f6e"/><stop offset="1" stop-color="#232832"/></linearGradient>'
+   +'<linearGradient id="gStirB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset="1" stop-color="#c9d0d8"/></linearGradient>'
+   +'<linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc3"/><stop offset="1" stop-color="#cdbb98"/></linearGradient>'
+   +'<radialGradient id="gRub" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8f73"/><stop offset=".5" stop-color="#d8392a"/><stop offset="1" stop-color="#8e1e14"/></radialGradient>'
+   +'<linearGradient id="gLiqShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".13"/><stop offset=".25" stop-color="#fff" stop-opacity=".12"/>'
+   +'<stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>'
+   +'<radialGradient id="gKnob" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8d96a0"/></radialGradient>'
+   +'<clipPath id="cpMag"><circle cx="0" cy="0" r="'+MR+'"/></clipPath>'
+   +'<clipPath id="cpPip"><path d="'+PIP_PATH+'"/></clipPath>'
+   +'<clipPath id="cpSurf"><ellipse id="cpSurfE" cx="0" cy="0" rx="1" ry="1"/></clipPath>'
+   +'</defs>';
+  // 実験台
+  s+='<rect x="-40" y="560" width="520" height="40" fill="url(#gBench)"/><line x1="-40" y1="560.5" x2="480" y2="560.5" stroke="#b09d78" stroke-width="2"/>';
+  // ---- スタンドとビュレット ----
+  s+='<g id="gStand">';
+  s+='<rect x="22" y="545" width="336" height="15" rx="3" fill="url(#gIron)" stroke="'+NAVY+'" stroke-width="1.5"/><line x1="26" y1="547.5" x2="354" y2="547.5" stroke="#8b94a3" stroke-width="1.2"/>';
+  s+='<rect x="44" y="532" width="26" height="14" rx="3" fill="url(#gIron)" stroke="'+NAVY+'" stroke-width="1.2"/>';
+  s+='<rect x="52" y="30" width="10" height="504" fill="url(#gMetal)" stroke="#3a4048" stroke-width="1"/><rect x="50.5" y="26" width="13" height="7" rx="2" fill="#4f5762"/>';
+  // ビュレット(管)
+  s+='<rect x="232" y="22" width="16" height="'+(YB-22)+'" fill="url(#gGlass)"/>';
+  s+='<g id="gBurLiq"></g>';
+  // 目盛り(0.5 mL ごと、1 mL ごとに数字)
+  let tk='';
+  for(let i=0;i<=BUR_CAP*2;i++){
+    const m=i/2,y=Y0+m*PXML,big=i%2===0,five=i%10===0;
+    tk+='<line x1="232" y1="'+y+'" x2="'+(232+(five?10:big?7:4))+'" y2="'+y+'" stroke="'+NAVY+'" stroke-width="'+(big?1.1:.7)+'"/>';
+    if(big)tk+='<text x="229" y="'+(y+2.6)+'" text-anchor="end" font-size="'+(five?9:7)+'" font-weight="'+(five?800:600)+'" fill="'+NAVY+'" font-family="'+NUMF+'">'+m+'</text>';
+  }
+  s+=tk;
+  s+='<path d="M232 22 L232 '+YB+' L237.4 330 L237.4 338 M248 22 L248 '+YB+' L242.6 330 L242.6 338" fill="none" stroke="'+GL+'" stroke-width="1.5"/>';
+  s+='<ellipse cx="240" cy="22" rx="8.6" ry="2.2" fill="none" stroke="'+GL+'" stroke-width="1.4"/>';
+  s+='<rect x="234" y="26" width="2.4" height="'+(YB-30)+'" fill="#fff" opacity=".7"/>';
+  // 先の細い管
+  s+='<path d="M238.6 350 L238.6 392 L239.4 '+TIP_Y+' L240.6 '+TIP_Y+' L241.4 392 L241.4 350 Z" fill="url(#gGlass)" stroke="'+GL+'" stroke-width="1.2"/>';
+  // コック(胴)
+  s+='<rect x="222" y="337" width="36" height="14" rx="6" fill="#f2f5f8" stroke="'+GL+'" stroke-width="1.5"/><rect x="224" y="339" width="32" height="3" rx="1.5" fill="#fff"/>';
+  s+='<g id="gCock"></g>';
+  // クランプ
+  s+='<rect x="45" y="146" width="24" height="20" rx="3" fill="url(#gIron)" stroke="'+NAVY+'" stroke-width="1.2"/><circle cx="40" cy="156" r="5.5" fill="url(#gKnob)" stroke="'+NAVY+'" stroke-width="1"/>';
+  s+='<rect x="69" y="152" width="152" height="7" fill="url(#gMetalV)" stroke="#4a525c" stroke-width=".8"/>';
+  s+='<rect x="219" y="147" width="10" height="17" rx="2" fill="#3a3f48"/><rect x="251" y="147" width="10" height="17" rx="2" fill="#3a3f48"/>';
+  s+='<rect x="228" y="148" width="4.5" height="15" fill="#555"/><rect x="247.5" y="148" width="4.5" height="15" fill="#555"/>';
+  s+='<circle cx="266" cy="155.5" r="5" fill="url(#gKnob)" stroke="'+NAVY+'" stroke-width="1"/>';
+  // ビュレットの名札
+  s+='<path d="M224 34 L232 40" stroke="#9aa" stroke-width="1"/>';
+  s+='<g id="gTag"><rect x="128" y="20" width="96" height="30" rx="5" fill="#fff" stroke="'+NAVY+'" stroke-width="1.5"/>'
+    +'<text id="tag1" x="176" y="32" text-anchor="middle" font-size="9.5" font-weight="800" fill="'+NAVY+'" font-family="'+JPF+'"></text>'
+    +'<text id="tag2" x="176" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="'+NAVY+'" font-family="'+NUMF+'"></text></g>';
+  s+='</g>';
+  // ---- スターラー ----
+  s+='<g id="gStir">'
+    +'<rect x="140" y="480" width="200" height="66" rx="7" fill="url(#gStirB)" stroke="'+NAVY+'" stroke-width="1.6"/>'
+    +'<rect x="146" y="482" width="188" height="12" rx="4" fill="#f6f7f9" stroke="#aab3bd" stroke-width="1"/>'
+    +'<rect x="150" y="502" width="180" height="34" rx="5" fill="#2b3140"/>'
+    +'<circle id="stLed" cx="168" cy="519" r="4.2" fill="#3c4458"/>'
+    +'<text x="180" y="522.5" font-size="9" font-weight="800" fill="#c9cfe0" font-family="'+NUMF+'" letter-spacing="1">STIRRER</text>'
+    +'<circle cx="303" cy="519" r="11.5" fill="url(#gKnob)" stroke="#11141b" stroke-width="1.2"/><line id="stKnob" x1="303" y1="519" x2="303" y2="509.5" stroke="'+NAVY+'" stroke-width="2.4" stroke-linecap="round"/>'
+    +'</g>';
+  // ---- 試薬のビーカー(ホールピペットではかりとる場面だけ) ----
+  s+='<g id="gRgt" transform="translate('+RGX+','+RGY+')">'
+    +'<path d="M-36 -88 L-36 0 A36 5.6 0 0 0 36 0 L36 -88" fill="rgba(225,238,252,.35)"/>'
+    +'<g id="gRgtLiq"></g>'
+    +'<path d="M-36 -88 L-36 0 A36 5.6 0 0 0 36 0 L36 -88" fill="none" stroke="'+GL+'" stroke-width="1.6"/>'
+    +'<ellipse cx="0" cy="-88" rx="36" ry="5.6" fill="none" stroke="'+GL+'" stroke-width="1.6"/>'
+    +'<path d="M-36 -88 Q-42 -92 -44 -96" fill="none" stroke="'+GL+'" stroke-width="1.6"/>'
+    +'<rect x="-31" y="-84" width="4" height="78" fill="#fff" opacity=".7"/>'
+    +'<rect x="-25" y="-36" width="50" height="28" rx="4" fill="#fff" stroke="'+NAVY+'" stroke-width="1.2"/>'
+    +'<text id="rg1" x="0" y="-24.5" text-anchor="middle" font-size="9" font-weight="800" fill="'+NAVY+'" font-family="'+JPF+'"></text>'
+    +'<text id="rg2" x="0" y="-12.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="'+NAVY+'" font-family="'+NUMF+'"></text>'
+    +'</g>';
+  // ---- コニカルビーカー ----
+  let marks='';
+  [[50,'50'],[100,'100']].forEach(m=>{
+    const h=hOfVol(m[0]),r=flR(h)+1.5,y=-h;
+    marks+='<path d="M'+(-r*0.92).toFixed(1)+' '+(y+r*E*0.39).toFixed(1)+' Q'+(-r*0.8).toFixed(1)+' '+(y+r*E*0.6).toFixed(1)+' '+(-r*0.62).toFixed(1)+' '+(y+r*E*0.78).toFixed(1)+'" fill="none" stroke="#5d6f8c" stroke-width="1.3"/>'
+      +'<text x="'+(-r*0.58).toFixed(1)+'" y="'+(y+r*E*0.78+3).toFixed(1)+'" font-size="8" font-weight="700" fill="#5d6f8c" font-family="'+NUMF+'">'+m[1]+'</text>';
+  });
+  s+='<g id="gFlask" transform="translate('+FX+','+FY+')">'
+    +'<path d="'+sil+' Z" fill="rgba(222,236,252,.32)"/>'
+    +'<path d="M-62.5 -0.5 A62.5 9.75 0 0 1 62.5 -0.5" fill="none" stroke="'+GL+'" stroke-opacity=".35" stroke-width="1"/>'
+    +'<path d="M-32 -116 A32 5 0 0 1 32 -116" fill="none" stroke="'+GL+'" stroke-opacity=".45" stroke-width="1.2"/>'
+    +'<g id="gFlDyn"></g>'
+    +'<path d="'+sil+' Z" fill="url(#gGlass)" opacity=".55"/>'
+    +'<path d="M-52 -12 L-29 -100 L-25.5 -100 L-46 -12 Z" fill="#fff" opacity=".55"/><path d="M48 -14 L35 -64 L37 -64 L51 -14 Z" fill="#fff" opacity=".35"/>'
+    +marks
+    +'<text x="18" y="-30" font-size="7.5" font-weight="700" fill="#5d6f8c" font-family="'+NUMF+'">100 mL</text>'
+    +'<path d="'+sil+'" fill="none" stroke="'+GL+'" stroke-width="1.8" stroke-linejoin="round"/>'
+    +'<path d="M-32 -116 A32 5 0 0 0 32 -116" fill="none" stroke="'+GL+'" stroke-width="1.6"/>'
+    +'<ellipse cx="0" cy="-117" rx="34.5" ry="5.6" fill="none" stroke="'+GL+'" stroke-width="2"/>'
+    +'<path d="M-33 -119 Q-40 -122 -43 -127 Q-37 -124 -31 -123" fill="#eef5fc" stroke="'+GL+'" stroke-width="1.4"/>'
+    +'</g>';
+  s+='<g id="gMag"></g><g id="gDrops"></g><g id="gDropper"></g><g id="gPip"></g>';
+  $('lab').innerHTML=s;
+}
+buildLab();
+const elStand=$('gStand'),elStir=$('gStir'),elRgt=$('gRgt'),elFlask=$('gFlask'),elFlDyn=$('gFlDyn'),elBurLiq=$('gBurLiq'),
+  elCock=$('gCock'),elMag=$('gMag'),elDrops=$('gDrops'),elDropper=$('gDropper'),elPip=$('gPip'),elRgtLiq=$('gRgtLiq'),
+  elLed=$('stLed'),elKnob=$('stKnob'),elSurfE=$('cpSurfE');
+const TINT=[150,200,246,.5];     // 無色の溶液(ビュレット・ホールピペットの中)
+
+function ease(k){k=clamp01(k);return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;}
+function easeOut(k){k=clamp01(k);return 1-Math.pow(1-k,3);}
+function f1(x){return x.toFixed(1);}
+
+// ホールピペットの位置と液面(場面の時刻 t から決める)
+function pipState(t){
+  let i=0,t0=0;
+  while(i<PIP.length-1&&t>=t0+PIP[i][1]){t0+=PIP[i][1];i++;}
+  const nm=PIP[i][0],k=clamp01((t-t0)/PIP[i][1]),e=ease(k);
+  const o={x:RGX,y:400,lv:0,a:1,sq:0,valve:'',cap:PIP[i][2],rgt:0,fl:0};
+  if(nm==='down'){o.y=400+(548-400)*e;o.sq=1;o.valve='A';}
+  else if(nm==='suck'){o.y=548;o.lv=-246*easeOut(k);o.sq=1-k;o.valve='S';o.rgt=k;}
+  else if(nm==='up'){o.y=548-(548-440)*e;o.lv=-246;o.rgt=1;}
+  else if(nm==='adjust'){o.y=440;o.lv=-246+(246+PIP_MARK)*e;o.valve='E';o.rgt=1;}
+  else if(nm==='move'){o.x=RGX+(FX-RGX)*e;o.y=440;o.lv=PIP_MARK;o.rgt=1;}
+  else if(nm==='lower'){o.x=FX;o.y=440+75*e;o.lv=PIP_MARK;o.rgt=1;}
+  else if(nm==='drain'){o.x=FX;o.y=515;o.lv=PIP_MARK*(1-k)-2*k;o.valve='E';o.rgt=1;o.fl=k;}
+  else{o.x=FX;o.y=515-140*e;o.lv=-2;o.a=1-k;o.rgt=1;o.fl=1;}
+  return o;
+}
+function pipSvg(o){
+  let s='<g transform="translate('+f1(o.x)+','+f1(o.y)+')" opacity="'+o.a.toFixed(2)+'">';
+  s+='<path d="'+PIP_PATH+'" fill="rgba(225,238,252,.45)"/>';
+  if(o.lv<-0.5)s+='<rect x="-12" y="'+f1(o.lv)+'" width="24" height="'+f1(-o.lv)+'" fill="'+rgba(TINT,1.3)+'" clip-path="url(#cpPip)"/>';
+  if(o.lv<-20&&(o.lv<-184||o.lv>-112))s+='<path d="M-2.6 '+f1(o.lv-1.6)+' Q0 '+f1(o.lv+1.4)+' 2.6 '+f1(o.lv-1.6)+'" fill="none" stroke="'+GL+'" stroke-width=".9"/>';
+  s+='<path d="'+PIP_PATH+'" fill="none" stroke="'+GL+'" stroke-width="1.3"/>';
+  s+='<path d="M-1.4 -200 L-1.4 -284 M-7.5 -135 L-7.5 -160" stroke="#fff" stroke-width="1.4" opacity=".8"/>';
+  s+='<line x1="-4.5" y1="'+PIP_MARK+'" x2="4.5" y2="'+PIP_MARK+'" stroke="'+NAVY+'" stroke-width="1.3"/>';
+  s+='<text x="-14" y="'+(PIP_MARK+3)+'" text-anchor="end" font-size="8" font-weight="800" fill="'+NAVY+'" font-family="'+JPF+'">標線</text>';
+  s+='<text x="0" y="-146" text-anchor="middle" font-size="6.5" font-weight="700" fill="#5d6f8c" font-family="'+NUMF+'">10 mL</text>';
+  // 安全ピペッター(A: 空気を出す / S: 吸う / E: 出す)
+  const hl=v=>o.valve===v?'<circle r="8.5" fill="#ffcc00" stroke="'+NAVY+'" stroke-width="1.2"/>':'';
+  s+='<rect x="-4.6" y="-304" width="9.2" height="18" rx="2" fill="#7a1e14"/>';
+  s+='<rect x="-7.5" y="-322" width="15" height="19" rx="3" fill="url(#gRub)" stroke="#6e150c" stroke-width="1"/>';
+  s+='<path d="M7 -314 L20 -310 L20 -303 L7 -307 Z" fill="url(#gRub)" stroke="#6e150c" stroke-width="1"/><circle cx="24" cy="-306.5" r="5.5" fill="url(#gRub)" stroke="#6e150c" stroke-width="1"/>';
+  s+='<ellipse cx="0" cy="-342" rx="'+f1(21-6.5*o.sq)+'" ry="21" fill="url(#gRub)" stroke="#6e150c" stroke-width="1.4"/>';
+  s+='<rect x="-6" y="-372" width="12" height="10" rx="3" fill="url(#gRub)" stroke="#6e150c" stroke-width="1"/>';
+  s+='<g transform="translate(0,-380)">'+hl('A')+'<text y="3.2" text-anchor="middle" font-size="9" font-weight="900" fill="'+(o.valve==='A'?NAVY:'#fff')+'" font-family="'+NUMF+'">A</text></g>';
+  s+='<g transform="translate(-16,-312)">'+hl('S')+'<text y="3.2" text-anchor="middle" font-size="9" font-weight="900" fill="'+NAVY+'" font-family="'+NUMF+'">S</text></g>';
+  s+='<g transform="translate(36,-306)">'+hl('E')+'<text y="3.2" text-anchor="middle" font-size="9" font-weight="900" fill="'+NAVY+'" font-family="'+NUMF+'">E</text></g>';
+  return s+'</g>';
+}
+
+// 拡大鏡(ビュレットの液面の目盛りを読む)
+function magSvg(rd){
+  const ty=Y0+rd*PXML,my=clamp(ty,118,292);
+  let s='<rect x="228.5" y="'+f1(ty-7)+'" width="23" height="14" rx="3" fill="none" stroke="'+NAVY+'" stroke-width="1.4"/>'
+   +'<line x1="251.5" y1="'+f1(ty-7)+'" x2="'+f1(MX-MR*.72)+'" y2="'+f1(my-MR*.7)+'" stroke="'+NAVY+'" stroke-width="1.1" stroke-dasharray="3 2"/>'
+   +'<line x1="251.5" y1="'+f1(ty+7)+'" x2="'+f1(MX-MR*.72)+'" y2="'+f1(my+MR*.7)+'" stroke="'+NAVY+'" stroke-width="1.1" stroke-dasharray="3 2"/>'
+   +'<circle cx="'+MX+'" cy="'+f1(my)+'" r="'+(MR+4)+'" fill="'+NAVY+'"/>'
+   +'<g transform="translate('+MX+','+f1(my)+')"><g clip-path="url(#cpMag)">'
+   +'<rect x="-60" y="-60" width="120" height="120" fill="#f8f9fd"/>'
+   +'<rect x="-22" y="-60" width="44" height="120" fill="#eaf3fc"/>'
+   +'<path d="M-22 -7 Q0 7 22 -7 L22 60 L-22 60 Z" fill="'+rgba(TINT,1.2)+'"/>'
+   +'<path d="M-22 -7 Q0 7 22 -7" fill="none" stroke="'+GL+'" stroke-width="1.6"/>';
+  const a=Math.floor((rd-0.95)*10),b=Math.ceil((rd+0.95)*10);
+  for(let i=a;i<=b;i++){
+    if(i<0||i>BUR_CAP*10)continue;
+    const y=(i/10-rd)*MZ,big=i%10===0,half=i%5===0;
+    s+='<line x1="-22" y1="'+f1(y)+'" x2="'+(-22+(big?20:half?13:8))+'" y2="'+f1(y)+'" stroke="'+NAVY+'" stroke-width="'+(big?1.8:1.1)+'"/>';
+    if(big)s+='<text x="-26" y="'+f1(y+4.5)+'" text-anchor="end" font-size="13" font-weight="800" fill="'+NAVY+'" font-family="'+NUMF+'">'+(i/10)+'</text>';
+  }
+  s+='<line x1="-22" y1="-60" x2="-22" y2="60" stroke="'+GL+'" stroke-width="1.6"/><line x1="22" y1="-60" x2="22" y2="60" stroke="'+GL+'" stroke-width="1.6"/>'
+   +'<path d="M36 0 L46 -5 L46 5 Z" fill="#ff4f8b" stroke="'+NAVY+'" stroke-width="1"/>'
+   +'</g><circle r="'+(MR-3)+'" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/></g>'
+   +'<rect x="'+(MX-46)+'" y="'+f1(my+MR+8)+'" width="92" height="22" rx="7" fill="#fff" stroke="'+NAVY+'" stroke-width="2"/>'
+   +'<text x="'+MX+'" y="'+f1(my+MR+24)+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+NAVY+'" font-family="'+NUMF+'">'+rd.toFixed(2)+' mL</text>';
+  return s;
+}
+// しずくの形
+function dropPath(x,y,r){
+  return 'M'+f1(x)+' '+f1(y-r*1.8)+' C'+f1(x+r*.9)+' '+f1(y-r*.3)+' '+f1(x+r)+' '+f1(y+r)+' '+f1(x)+' '+f1(y+r)
+   +' C'+f1(x-r)+' '+f1(y+r)+' '+f1(x-r*.9)+' '+f1(y-r*.3)+' '+f1(x)+' '+f1(y-r*1.8)+'Z';
+}
+
+// いまのコニカルビーカーの液の量 mL
+function flaskVolNow(){return S.phase==='pick1'||S.phase==='pipette'||S.phase==='arrange'?S.flaskVol:VA+landed();}
+function surfH(){return hOfVol(flaskVolNow());}
+
+function render(){
+  const ph=S.phase;
+  let standA=1,standDy=0,flDy=0,rgtA=0;
+  if(ph==='pick1'||ph==='pipette'){standA=0;flDy=70;rgtA=1;}
+  else if(ph==='arrange'){const e=ease(S.pt/ARRANGE_S);standA=e;standDy=-26*(1-e);flDy=70*(1-e);rgtA=1-e;}
+  elStand.setAttribute('opacity',standA.toFixed(2));elStand.setAttribute('transform','translate(0,'+f1(standDy)+')');
+  elStir.setAttribute('opacity',standA.toFixed(2));
+  elRgt.setAttribute('opacity',rgtA.toFixed(2));elRgt.style.display=rgtA>0?'':'none';
+  elFlask.setAttribute('transform','translate('+FX+','+f1(FY+flDy)+')');
+  // 試薬のビーカーの液
+  if(rgtA>0){
+    const pv=ph==='pipette'?pipState(S.pt):null,dh=pv?pv.rgt*8:(ph==='pick1'?0:8),ly=-44+dh;
+    elRgtLiq.innerHTML='<path d="M-34.5 '+ly+' L-34.5 -0.5 A34.5 5.2 0 0 0 34.5 -0.5 L34.5 '+ly+' A34.5 5.2 0 0 0 -34.5 '+ly+' Z" fill="'+rgba(TINT)+'"/>'
+      +'<ellipse cx="0" cy="'+ly+'" rx="34.5" ry="5.2" fill="'+rgba(TINT,.7)+'" stroke="'+GL+'" stroke-opacity=".5" stroke-width=".8"/>';
+  }
+  // ホールピペット
+  elPip.innerHTML=ph==='pipette'?pipSvg(pipState(S.pt)):'';
+  // ビュレットの液
+  if(standA>0){
+    let ty;
+    if(S.burFill<=0)ty=null;
+    else if(S.burFill<1)ty=YB-(YB-Y0)*S.burFill;
+    else ty=Y0+reading()*PXML;
+    let b='';
+    if(ty!==null){
+      const full=S.burFill>=1;
+      b='<path d="M233.6 '+f1(ty-2.4)+' Q240 '+f1(ty+2.4)+' 246.4 '+f1(ty-2.4)+' L246.4 '+YB+' L241.6 330 L241.6 338 L238.4 338 L238.4 330 L233.6 '+YB+' Z" fill="'+rgba(TINT)+'"/>'
+       +'<path d="M233.6 '+f1(ty-2.4)+' Q240 '+f1(ty+2.4)+' 246.4 '+f1(ty-2.4)+'" fill="none" stroke="'+GL+'" stroke-width="1.3"/>';
+      if(full)b+='<path d="M239.4 350 L239.4 392 L239.9 '+(TIP_Y-1)+' L240.1 '+(TIP_Y-1)+' L240.6 392 L240.6 350 Z" fill="'+rgba(TINT,1.3)+'"/>';
+    }
+    elBurLiq.innerHTML=b;
+    // コックのつまみ(閉: 横 / 開: 縦)
+    elCock.innerHTML='<g transform="translate(240,344) rotate('+f1(S.cockA)+')"><rect x="-21" y="-4.5" width="42" height="9" rx="4.5" fill="#cfe0f5" stroke="'+NAVY+'" stroke-width="1.6"/>'
+      +'<rect x="-18" y="-2.6" width="14" height="2" rx="1" fill="#fff" opacity=".8"/></g><circle cx="240" cy="344" r="5.5" fill="#fff" stroke="'+NAVY+'" stroke-width="1.6"/>';
+    elMag.innerHTML=S.burFill>=1?magSvg(reading()):'';
+    elMag.setAttribute('opacity',standA.toFixed(2));elMag.setAttribute('transform','translate(0,'+f1(standDy)+')');
+  }else{elMag.innerHTML='';}
+  // スターラー
+  const spin=S.stirW>0.3;
+  elLed.setAttribute('fill',S.stir&&(ph==='indicator'||ph==='run')?'#3dff8a':'#3c4458');
+  const ka=S.stir&&(ph==='indicator'||ph==='run')?40:-30;
+  elKnob.setAttribute('transform','rotate('+ka+' 303 519)');
+  // コニカルビーカーの中
+  elFlDyn.innerHTML=flaskSvg(spin);
+  // しずく
+  let d='';
+  const sy=FY+flDy-surfH();
+  const streaming=(S.cont&&S.rate>=STREAM_AT||S.queue>0&&S.qRate>=STREAM_AT)&&ph==='run';
+  if(streaming)d+='<path d="M239.2 '+TIP_Y+' Q240 '+f1((TIP_Y+sy)/2)+' 239.4 '+f1(sy)+' L240.8 '+f1(sy)+' Q240.2 '+f1((TIP_Y+sy)/2)+' 240.8 '+TIP_Y+' Z" fill="'+rgba(TINT,1.4)+'" stroke="'+GL+'" stroke-width=".6"/>';
+  for(const q of S.drops){
+    if(streaming&&!q.ind)continue;
+    const k=q.t/FALL_S,x0=q.ind?DRP_X:BX,y0=q.ind?DRP_Y+3:TIP_Y+3,y=y0+(sy-y0)*k*k;
+    d+='<path d="'+dropPath(x0+q.x,y,q.ind?2.6:3)+'" fill="'+(q.ind?'#f1f4fb':rgba(TINT,1.5))+'" stroke="'+GL+'" stroke-width=".9"/>';
+  }
+  if(S.cockHold>0&&!streaming&&ph==='run')d+='<path d="'+dropPath(BX,TIP_Y+2.5,1.8)+'" fill="'+rgba(TINT,1.5)+'" stroke="'+GL+'" stroke-width=".7"/>';
+  elDrops.innerHTML=d;
+  // 指示薬のスポイト
+  if(ph==='indicator'&&S.ind!=='NONE'){
+    const a=S.pt<0.15?S.pt/0.15:S.pt>IND_S-0.25?Math.max(0,(IND_S-S.pt)/0.25):1;
+    elDropper.innerHTML='<g opacity="'+a.toFixed(2)+'" transform="translate('+DRP_X+','+DRP_Y+')">'
+      +'<path d="M-0.8 0 L-2.6 -12 L-2.6 -58 L2.6 -58 L2.6 -12 L0.8 0 Z" fill="rgba(225,238,252,.6)" stroke="'+GL+'" stroke-width="1.1"/>'
+      +'<path d="M-4.5 -58 L-4.5 -72 Q-4.5 -82 0 -82 Q4.5 -82 4.5 -72 L4.5 -58 Z" fill="url(#gRub)" stroke="#6e150c" stroke-width="1"/></g>';
+  }else elDropper.innerHTML='';
+}
+// コニカルビーカーの中身(液・回転子・落ちた所の色・しぶき)
+function flaskSvg(spin){
+  const vol=flaskVolNow(),ph=S.phase;
+  let s='';
+  // 回転子(セッティングのあとから)
+  const barOn=!(ph==='pick1'||ph==='pipette')&&!(ph==='arrange'&&S.pt<ARRANGE_S*0.6);
+  if(barOn){
+    const L=15,c=Math.cos(S.stirA),sn=Math.sin(S.stirA),x=L*c,y=L*sn*E*1.6;
+    s+='<line x1="'+f1(-x)+'" y1="'+f1(-4-y)+'" x2="'+f1(x)+'" y2="'+f1(-4+y)+'" stroke="'+NAVY+'" stroke-width="8" stroke-linecap="round"/>'
+      +'<line x1="'+f1(-x)+'" y1="'+f1(-4-y)+'" x2="'+f1(x)+'" y2="'+f1(-4+y)+'" stroke="#fbfbfd" stroke-width="5.4" stroke-linecap="round"/>';
+  }
+  if(vol<=0.01)return s;
+  const h=hOfVol(vol),rs=flR(h)-0.5,ys=-h,ry=rs*E;
+  // 液の色(混ざりきった部分の pH で決める)
+  const col=bulkColor();
+  const body='M'+f1(-rs)+' '+f1(ys)+' A'+f1(rs)+' '+f1(ry)+' 0 0 1 '+f1(rs)+' '+f1(ys)+' L62.5 -0.5 A62.5 9.75 0 0 1 -62.5 -0.5 Z';
+  s+='<path d="'+body+'" fill="'+rgba(col)+'"/>';
+  // BaSO4 の白いにごり
+  const tb=turbidity();
+  if(tb>0.002)s+='<path d="'+body+'" fill="rgba(255,255,255,'+tb.toFixed(3)+')"/>';
+  s+='<path d="'+body+'" fill="url(#gLiqShade)"/>';
+  // 液面(上から見た楕円)
+  const sc=lerp4(col,[255,255,255,col[3]],0.18);
+  s+='<ellipse cx="0" cy="'+f1(ys)+'" rx="'+f1(rs)+'" ry="'+f1(ry)+'" fill="'+rgba(sc)+'" stroke="'+GL+'" stroke-opacity=".45" stroke-width=".9"/>';
+  if(spin&&S.stir)s+='<ellipse cx="0" cy="'+f1(ys+ry*0.12)+'" rx="'+f1(rs*0.22)+'" ry="'+f1(ry*0.3)+'" fill="rgba(28,23,64,.07)"/>';
+  // 落ちた所の色(液面の楕円の中だけ)
+  elSurfE.setAttribute('cy',f1(ys));elSurfE.setAttribute('rx',f1(rs));elSurfE.setAttribute('ry',f1(ry));
+  if(S.blobs.length){
+    let b='';
+    for(const q of S.blobs){
+      if(!q.col)continue;
+      const r=rs*(0.1+0.9*Math.sqrt(q.phi)),x=Math.cos(q.ang)*q.rho*rs,y=ys+Math.sin(q.ang)*q.rho*ry;
+      b+='<ellipse cx="'+f1(x)+'" cy="'+f1(y)+'" rx="'+f1(r*1.15)+'" ry="'+f1(r*E*1.15+1)+'" fill="'+rgba(q.col,.45)+'"/>'
+        +'<ellipse cx="'+f1(x)+'" cy="'+f1(y)+'" rx="'+f1(r*0.7)+'" ry="'+f1(r*E*0.7+.8)+'" fill="'+rgba(q.col,.85)+'"/>';
+    }
+    if(b)s+='<g clip-path="url(#cpSurf)">'+b+'</g>';
+  }
+  for(const q of S.splash){
+    const k=q.t/0.3;
+    s+='<ellipse cx="'+f1(q.x)+'" cy="'+f1(ys)+'" rx="'+f1(3+k*13)+'" ry="'+f1(1+k*2.6)+'" fill="none" stroke="'+GL+'" stroke-opacity="'+(0.6*(1-k)).toFixed(2)+'" stroke-width="1"/>';
+  }
+  return s;
+}
+function bulkColor(){
+  if(!S.P||S.indAmt<=0)return C_CLR;
+  let x=landed();
+  for(const q of S.blobs)x-=q.v*(1-q.phi);    // まだ混ざりきっていない滴の分を引く
+  const c=indColor(S.ind,phOf(S.P,Math.max(0,x)));
+  return lerp4(C_CLR,c,S.indAmt);
+}
+function turbidity(){
+  if(!S.P||!S.P.ppt||!S.cur)return 0;
+  const p=(S.cur.BaSO4||0)*S.cur.vt,all=(S.P.aIn?S.cbk*VA:S.cbu*S.veq);
+  return Math.min(0.62,0.7*p/Math.max(all,1e-6));
+}
+
+// ================= 進行 =================
+let last=performance.now();
+function loop(t){
+  let dt=(t-last)/1000;last=t;
+  if(!(dt>0))dt=0;if(dt>0.05)dt=0.05;
+  step(dt);render();
+  if(S.gDirty){S.gDirty=false;drawGraph();}
+  requestAnimationFrame(loop);
+}
+function step(dt){
+  S.pt+=dt;
+  const ph=S.phase;
+  if(ph==='pipette'){
+    S.flaskVol=VA*pipState(S.pt).fl;
+    if(S.pt>=PIP_T)toArrange();
+  }else if(ph==='arrange'){
+    if(S.pt>=ARRANGE_S){S.phase='pick2';S.pt=0;S.burFill=0;renderDock();S.gDirty=true;}
+  }else if(ph==='pick2'){
+    if(S.burFill<1)S.burFill=Math.min(1,S.burFill+dt/FILL_S);
+  }else if(ph==='indicator'){
+    if(S.ind!=='NONE'){
+      IND_DROPS.forEach((tt,i)=>{if(S.pt-dt<tt&&S.pt>=tt)S.drops.push({t:0,v:0,x:(Math.random()-.5)*2,ind:true});});
+    }else S.indAmt=1;
+    if(S.pt>=IND_S){S.indAmt=1;toRun();}
+  }
+  // スターラー
+  const want=S.stir&&(ph==='indicator'||ph==='run')?STIR_W:0;
+  S.stirW+=(want-S.stirW)*Math.min(1,dt*4);
+  S.stirA+=S.stirW*dt;
+  // 流す
+  if(ph==='run')flow(dt);
+  if(S.cockHold>0)S.cockHold-=dt;
+  const open=ph==='run'&&(S.cont||S.queue>1e-9||S.cockHold>0);
+  const ta=open?90:0;
+  if(S.cockA<ta)S.cockA=Math.min(ta,S.cockA+COCK_DEG_S*dt);else if(S.cockA>ta)S.cockA=Math.max(ta,S.cockA-COCK_DEG_S*dt);
+  // しずく
+  for(const q of S.drops){q.t+=dt;if(q.t>=FALL_S){q.gone=true;land(q);}}
+  S.drops=S.drops.filter(q=>!q.gone);
+  for(const q of S.splash)q.t+=dt;
+  S.splash=S.splash.filter(q=>q.t<0.3);
+  stepBlobs(dt);
+}
+// 流す(0.1 mL・1 mL・連続)。1滴 = DROP_ML ずつ出す
+function flow(dt){
+  const going=S.cont||S.queue>1e-9;
+  if(!going){S.acc=0;return;}
+  const rate=S.queue>1e-9?S.qRate:S.rate;
+  S.acc+=rate*dt;
+  while(S.acc>=DROP_ML-1e-9){
+    if(!emitDrop())break;
+    S.acc-=DROP_ML;
+    if(S.queue>1e-9){S.queue-=DROP_ML;if(S.queue<1e-6){S.queue=0;S.acc=0;break;}}
+  }
+}
+// 1滴出す。出せないとき(ビュレットが空・グラフの右端)は止めて false
+function emitDrop(){
+  const why=reading()>=BUR_CAP-1e-9?'empty':emitted()>=S.xlim-1e-9?'end':'';
+  if(why){stopFlow();S.stopWhy=why;showMsg();return false;}
+  S.nEm++;
+  S.drops.push({t:0,v:DROP_ML,x:(Math.random()-.5)*1.5});
+  S.cockHold=0.13;
+  au();drip();
+  return true;
+}
+function stopFlow(){
+  S.cont=false;S.queue=0;S.acc=0;
+  const b=$('contBtn');if(b)setContBtn();
+}
+function land(q){
+  const sx=q.ind?DRP_X-BX:q.x;
+  S.splash.push({x:sx,t:0});
+  if(q.ind){S.indAmt=Math.min(1,S.indAmt+1/IND_DROPS.length);return;}
+  const vb0=landed();
+  S.nLand++;
+  S.cur=solve(S.P,landed());
+  updReadout();
+  S.gDirty=true;
+  if(S.ind!=='NONE'){
+    S.blobs.push({v:q.v,vb0:vb0,t:0,phi:0,ang:Math.PI*0.5+(Math.random()-.5)*0.6,rho:0.06+Math.random()*0.1,col:null});
+    if(S.blobs.length>BLOB_MAX)S.blobs.shift();
+  }
+}
+// 落ちた所の色: 滴のまわりの液(w mL)が混ざって広がる。そのまわりだけの pH で色を決める
+//   w = v·e^(t/τ)、φ = w/全体。まわりの組成は「滴下量 vb0 + v/φ のときの液」と同じ比になる
+function stepBlobs(dt){
+  if(!S.blobs.length)return;
+  const tau=S.stir?MIX_TAU_STIR:MIX_TAU_STILL,V=VA+landed();
+  for(const q of S.blobs){
+    q.t+=dt;
+    q.phi=Math.min(1,q.v*Math.exp(q.t/tau)/V);
+    if(S.stir){q.ang+=dt*5.5;q.rho=Math.min(0.55,q.rho+dt*0.5);}
+    if(q.phi>=1){q.gone=true;continue;}
+    q.col=indColor(S.ind,phOf(S.P,Math.min(1e4,q.vb0+q.v/q.phi)));
+  }
+  S.blobs=S.blobs.filter(q=>!q.gone);
+}
+
+// ================= 場面の切りかえ =================
+function toPipette(){
+  au();CG.sfx.tap();
+  S.phase='pipette';S.pt=0;S.flaskVol=0;S.indAmt=0;S.burFill=0;
+  resetRun();
+  $('cap').classList.remove('hidden');$('skip').classList.remove('hidden');
+  renderDock();saveOpt();
+}
+function toArrange(){
+  S.flaskVol=VA;S.phase='arrange';S.pt=0;
+  $('cap').classList.add('hidden');$('skip').classList.add('hidden');
+  fixBur();setPair();renderDock();
+}
+function toIndicator(){
+  au();CG.sfx.tap();
+  S.phase='indicator';S.pt=0;S.indAmt=0;S.burFill=1;
+  setPair();resetRun();
+  if(S.ind!=='NONE'){$('cap').textContent=IND[S.ind].nm+'を2〜3滴加え、スターラーで混ぜる';$('cap').classList.remove('hidden');}
+  renderDock();saveOpt();
+}
+function toRun(){
+  S.phase='run';S.pt=0;
+  $('cap').classList.add('hidden');
+  renderDock();S.gDirty=true;
+}
+function resetRun(){
+  S.nEm=0;S.nLand=0;S.nBase=0;S.queue=0;S.cont=false;S.acc=0;S.stopWhy='';
+  S.drops=[];S.blobs=[];S.splash=[];S.cockHold=0;
+  if(S.P)S.cur=solve(S.P,0);
+  updReadout();S.gDirty=true;
+}
+// いまの曲線を「前の曲線」に残す
+function keepCurve(){
+  if(!S.keep||!S.P||!S.curve||landed()<PREV_MIN_ML)return;
+  const n=upper(S.curve.xs,landed()),xs=S.curve.xs.slice(0,n),p=S.curve.ph.slice(0,n);
+  xs.push(landed());p.push(S.cur.pH);
+  const lb=plain(S.bk)+' '+cStr(S.cbk)+' ← '+plain(S.bu)+' '+cStr(S.cbu)+(S.ind!=='NONE'?' / '+(IND[S.ind].sh||IND[S.ind].nm):'');
+  S.prev.push({xs:xs,ph:p,lb:lb});
+  while(S.prev.length>PREV_MAX)S.prev.shift();
+  drawPrevList();
+}
+function plain(k){return SOL[k].f.replace(/<sub>/g,'').replace(/<\/sub>/g,'');}
+const PREV_COL=['#8f88c6','#19a8b8','#c98a2a'];
+function act(a,v){
+  if(a==='bk'){if(SOL[v]){S.bk=v;CG.sfx.tap();renderDock();updRgt();updPair();}}
+  else if(a==='cbk'){S.cbk=+v;CG.sfx.tap();renderDock();updRgt();updPair();}
+  else if(a==='pipette'){toPipette();}
+  else if(a==='bu'){
+    const r=pairReason(SOL[S.bk].acid?S.bk:v,SOL[S.bk].acid?v:S.bk);
+    if(r){$('why').textContent=r;CG.sfx.ng();return;}
+    if(S.bu!==v){S.bu=v;fixBurConc();S.burFill=Math.min(S.burFill,0.35);}
+    CG.sfx.tap();setPair();renderDock();
+  }
+  else if(a==='cbu'){
+    const vq=SOL[S.bk].n*S.cbk*VA/(SOL[S.bu].n*(+v));
+    if(vq>VEQ_MAX+1e-9||vq<VEQ_MIN-1e-9){$('why').innerHTML=concWhy(vq);CG.sfx.ng();return;}
+    if(S.cbu!==+v){S.cbu=+v;S.burFill=Math.min(S.burFill,0.35);}
+    CG.sfx.tap();setPair();renderDock();
+  }
+  else if(a==='ind'){if(IND[v]){S.ind=v;CG.sfx.tap();renderDock();updPair();S.gDirty=true;}}
+  else if(a==='back1'){keepCurve();S.phase='pick1';S.pt=0;S.flaskVol=0;S.indAmt=0;S.burFill=0;resetRun();renderDock();updPair();}
+  else if(a==='go'){toIndicator();}
+  else if(a==='again'){keepCurve();fitX();CG.sfx.tap();S.burFill=1;resetRun();S.indAmt=S.ind==='NONE'?1:1;S.phase='run';S.pt=0;renderDock();}
+  else if(a==='to2'){keepCurve();fitX();CG.sfx.tap();resetRun();S.indAmt=0;S.phase='pick2';S.pt=0;S.burFill=0;renderDock();updPair();}
+  else if(a==='to1'){keepCurve();fitX();CG.sfx.tap();resetRun();S.indAmt=0;S.flaskVol=0;S.burFill=0;S.phase='pick1';S.pt=0;renderDock();updPair();}
+  else if(a==='refill'){S.nBase=S.nEm;S.stopWhy='';showMsg();CG.sfx.tap();}
+  else if(a==='stir'){S.stir=!S.stir;CG.sfx.tap();renderStir();saveOpt();}
+}
+function concWhy(vq){
+  return vq>VEQ_MAX?'この濃度では中和点が '+vq.toFixed(1)+' mL になり、ビュレット1本('+BUR_CAP+' mL)に入りきらないので、えらべません。'
+                   :'この濃度では中和点が '+vq.toFixed(2)+' mL と少なく、曲線の変化が見えにくいので、えらべません。';
+}
+// ビーカー側を変えたら、ビュレット側を「酸⇔塩基の逆」でえらべるものに直す
+function fixBur(){
+  const acidIn=SOL[S.bk].acid,list=acidIn?BASES:ACIDS;
+  if(list.indexOf(S.bu)<0||pairReason(acidIn?S.bk:S.bu,acidIn?S.bu:S.bk)){
+    S.bu=list.find(k=>!pairReason(acidIn?S.bk:k,acidIn?k:S.bk));
+  }
+  fixBurConc();
+}
+function fixBurConc(){
+  const ok=c=>{const v=SOL[S.bk].n*S.cbk*VA/(SOL[S.bu].n*c);return v<=VEQ_MAX+1e-9&&v>=VEQ_MIN-1e-9;};
+  if(ok(S.cbu))return;
+  if(ok(S.cbk)){S.cbu=S.cbk;return;}
+  let best=null,bd=1e9;
+  CONCS.forEach(c=>{if(!ok(c))return;const d=Math.abs(Math.log(c/S.cbk));if(d<bd){bd=d;best=c;}});
+  if(best!==null)S.cbu=best;
+}
+
+// ================= 操作の欄 =================
+function chip(a,v,html,on,ng){
+  return '<button type="button" class="td-chip'+(on?' on':'')+(ng?' ng':'')+'" data-a="'+a+'" data-v="'+v+'"'+(ng?' aria-disabled="true"':'')+(on?' aria-pressed="true"':'')+'>'+html+'</button>';
+}
+function solChip(a,k,on,ng){const s=SOL[k];return chip(a,k,'<span>'+(s.sh||s.nm)+'</span><small>'+s.f+'</small>',on,ng);}
+function renderDock(){
+  const ph=S.phase,d=$('dock');
+  let h='';
+  if(ph==='pick1'){
+    h+=CG.mascot('コニカルビーカーに入れる溶液をえらぼう。ホールピペットで <b>10.0 mL</b> はかりとるよ。');
+    h+='<div class="td-step"><span class="td-sn">1</span>コニカルビーカーに入れる溶液</div>';
+    h+='<div class="td-lb">酸</div><div class="td-chips">'+ACIDS.map(k=>solChip('bk',k,S.bk===k)).join('')+'</div>';
+    h+='<div class="td-lb">塩基</div><div class="td-chips">'+BASES.map(k=>solChip('bk',k,S.bk===k)).join('')+'</div>';
+    h+='<div class="td-lb">濃度 (mol/L)</div><div class="td-chips">'+CONCS.map(c=>chip('cbk',c,'<span class="num">'+cStr(c)+'</span>',S.cbk===c)).join('')+'</div>';
+    h+='<button type="button" class="btn" data-a="pipette">ホールピペットで 10.0 mL とる</button>';
+  }else if(ph==='pipette'||ph==='arrange'){
+    h+='<div class="td-sum">コニカルビーカー: <b>'+SOL[S.bk].nm+'</b> <span>'+SOL[S.bk].f+'</span> '+cStr(S.cbk)+' mol/L を 10.0 mL</div>';
+  }else if(ph==='pick2'||ph==='indicator'){
+    const acidIn=SOL[S.bk].acid,list=acidIn?BASES:ACIDS;
+    h+='<div class="td-sum">コニカルビーカー: <b>'+SOL[S.bk].nm+'</b> <span>'+SOL[S.bk].f+'</span> '+cStr(S.cbk)+' mol/L 10.0 mL</div>';
+    h+='<div class="td-step" style="margin-top:10px"><span class="td-sn">2</span>ビュレットに入れる溶液('+(acidIn?'塩基':'酸')+')</div>';
+    h+='<div class="td-chips">'+list.map(k=>solChip('bu',k,S.bu===k,!!pairReason(acidIn?S.bk:k,acidIn?k:S.bk))).join('')+'</div>';
+    h+='<div class="td-lb">濃度 (mol/L)</div><div class="td-chips">'+CONCS.map(c=>{
+      const v=SOL[S.bk].n*S.cbk*VA/(SOL[S.bu].n*c);
+      return chip('cbu',c,'<span class="num">'+cStr(c)+'</span>',S.cbu===c,v>VEQ_MAX+1e-9||v<VEQ_MIN-1e-9);
+    }).join('')+'</div>';
+    h+='<p class="td-why" id="why"></p>';
+    h+='<div class="td-step"><span class="td-sn">3</span>指示薬</div>';
+    h+='<div class="td-chips">'+IND_KEYS.map(k=>{
+      const o=IND[k];
+      return chip('ind',k,'<span>'+(o.sh||o.nm)+'</span><small>'+(o.lo!=null?'pH '+o.lo.toFixed(1)+'〜'+o.hi.toFixed(1):'色を見ない')+'</small><i class="sw" style="'+swatchCss(k)+'"></i>',S.ind===k);
+    }).join('')+'</div>';
+    if(S.mark)h+='<div class="td-pred">中和点(計算): <b>'+S.veq.toFixed(2)+'</b> mL</div>';
+    h+='<div class="td-2b"><button type="button" class="btn white" data-a="back1">‹ 1 へもどる</button><button type="button" class="btn" data-a="go"'+(ph==='indicator'?' disabled':'')+'>指示薬を入れて はじめる</button></div>';
+  }else if(ph==='run'){
+    h+='<div class="td-drops">'
+      +'<button type="button" class="td-db" data-d="1" title="スペースキーでも1滴"><b>1滴</b><small>0.05 mL</small></button>'
+      +'<button type="button" class="td-db" data-d="0.1"><b>0.1</b><small>mL</small></button>'
+      +'<button type="button" class="td-db" data-d="1.0"><b>1</b><small>mL</small></button>'
+      +'<button type="button" class="td-db go" data-d="c" id="contBtn"><b>連続 ▶</b><small>流す</small></button>'
+      +'</div>';
+    h+='<div class="td-flow"><span class="lb2">連続の速さ</span><input type="range" class="td-rng" id="rate" min="0" max="100" step="1" aria-label="連続滴下の速さ">'
+      +'<span class="td-rv" id="rateV"></span><button type="button" class="td-tg" data-a="stir" id="stirBtn"></button></div>';
+    h+='<div class="td-msg hidden" id="msg"></div>';
+    h+='<div class="td-again"><button type="button" class="td-sb" data-a="again">もう一度<small>同じ条件で</small></button>'
+      +'<button type="button" class="td-sb" data-a="to2">ビュレット・指示薬<small>を変える</small></button>'
+      +'<button type="button" class="td-sb" data-a="to1">はじめから<small>ビーカーの溶液から</small></button></div>';
+  }
+  d.innerHTML=h;
+  if(ph==='run'){
+    const r=$('rate');r.value=Math.round(Math.log(S.rate/RATE_MIN)/Math.log(RATE_MAX/RATE_MIN)*100);
+    r.addEventListener('input',()=>{S.rate=RATE_MIN*Math.pow(RATE_MAX/RATE_MIN,r.value/100);S.rate=Math.round(S.rate*100)/100;$('rateV').textContent=S.rate.toFixed(2)+' mL/秒';});
+    r.addEventListener('change',saveOpt);
+    $('rateV').textContent=S.rate.toFixed(2)+' mL/秒';
+    renderStir();setContBtn();showMsg();
+    d.querySelectorAll('.td-db').forEach(b=>{
+      b.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();b._pd=performance.now();press(b);});
+      b.addEventListener('click',()=>{if(performance.now()-(b._pd||0)<600)return;press(b);});   // キーボードで押したとき
+      b.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+      b.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+      b.addEventListener('pointerup',()=>b.classList.remove('pr'));
+      b.addEventListener('pointerleave',()=>b.classList.remove('pr'));
+      b.addEventListener('pointercancel',()=>b.classList.remove('pr'));
+    });
+  }
+  $('ov').classList.toggle('hidden',!(ph==='run'||ph==='indicator'));
+  if($('cap')&&ph==='pipette')$('cap').textContent=PIP[0][2];
+  updPair();
+}
+function renderStir(){
+  const b=$('stirBtn');if(!b)return;
+  b.classList.toggle('on',S.stir);b.textContent=S.stir?'スターラー ON':'スターラー OFF';b.setAttribute('aria-pressed',S.stir?'true':'false');
+}
+function setContBtn(){
+  const b=$('contBtn');if(!b)return;
+  b.classList.toggle('stop',S.cont);b.classList.toggle('go',!S.cont);
+  b.innerHTML=S.cont?'<b>停止 ■</b><small>止める</small>':'<b>連続 ▶</b><small>流す</small>';
+}
+function showMsg(){
+  const m=$('msg');if(!m)return;
+  if(S.stopWhy==='empty'){
+    m.innerHTML='ビュレットの液が '+BUR_CAP+' mL の目盛りまで下がった。<button type="button" class="td-tg" data-a="refill">液を補充して 0 mL に合わせる</button><br><small>滴下量は補充の前とあわせた合計で数える。</small>';
+    m.classList.remove('hidden');
+  }else if(S.stopWhy==='end'){
+    m.textContent='グラフの右端('+S.xlim+' mL)まで滴下した。「もう一度」で同じ条件をくりかえせる。';
+    m.classList.remove('hidden');
+  }else m.classList.add('hidden');
+}
+// 滴下ボタン(押した瞬間に1滴目を出す)
+function press(b){
+  if(S.phase!=='run')return;
+  au();
+  b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),140);
+  const d=b.dataset.d;
+  if(d==='c'){
+    if(S.cont){stopFlow();return;}
+    S.queue=0;
+    if(!emitDrop())return;
+    S.cont=true;S.acc=0;setContBtn();return;
+  }
+  if(S.cont){S.cont=false;setContBtn();}
+  if(S.queue>1e-9)return;                  // 流している途中は重ねない
+  if(!emitDrop())return;
+  const v=parseFloat(d);
+  if(d==='1'){return;}                     // 1滴
+  S.queue=Math.round((v-DROP_ML)*100)/100;S.qRate=v>=1?RATE_1:RATE_01;S.acc=0;
+}
+$('dock').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;
+  act(b.dataset.a,b.dataset.v);
+});
+$('skip').addEventListener('click',()=>{if(S.phase==='pipette'){S.pt=PIP_T;S.flaskVol=VA;toArrange();}});
+$('lab').addEventListener('click',()=>{if(S.phase==='pipette'&&S.pt>0.3){S.pt=PIP_T;S.flaskVol=VA;toArrange();}});
+document.addEventListener('keydown',e=>{
+  if(e.repeat)return;
+  const tg=e.target&&e.target.tagName;
+  if((e.code==='Space'||e.key===' ')&&S.phase==='run'&&tg!=='INPUT'&&tg!=='BUTTON'){
+    e.preventDefault();const b=document.querySelector('.td-db[data-d="1"]');if(b)press(b);
+  }
+});
+// 説明の文字を場面に合わせる
+setInterval(()=>{if(S.phase==='pipette')$('cap').textContent=pipState(S.pt).cap;},100);
+
+// ================= 表示(読み・組の説明) =================
+function updReadout(){
+  const v=landed().toFixed(2),p=S.cur&&S.phase==='run'||S.cur&&S.phase==='indicator'?S.cur.pH.toFixed(2):(S.P&&S.phase==='pick2'?solve(S.P,0).pH.toFixed(2):'—');
+  $('rdV').textContent=v;$('ovV').textContent=v;$('rdP').textContent=p;$('ovP').textContent=p;
+  updIonVals();
+}
+function updRgt(){
+  $('rg1').textContent=SOL[S.bk].nm.replace('水溶液','');
+  $('rg2').textContent=cStr(S.cbk)+' mol/L';
+}
+function updPair(){
+  const pr=$('pair');
+  const bkS='<b>コニカルビーカー</b> '+SOL[S.bk].nm+' <span>'+SOL[S.bk].f+'</span> '+cStr(S.cbk)+' mol/L 10.0 mL';
+  if(S.phase==='pick1'||S.phase==='pipette'||S.phase==='arrange'){pr.innerHTML=bkS;}
+  else pr.innerHTML=bkS+' <span class="ar">←</span> <b>ビュレット</b> '+SOL[S.bu].nm+' <span>'+SOL[S.bu].f+'</span> '+cStr(S.cbu)+' mol/L'
+    +' <span class="ar">/</span> '+IND[S.ind].nm;
+  const t1=$('tag1'),t2=$('tag2');
+  if(t1){t1.textContent=SOL[S.bu].nm.replace('水溶液','');t2.textContent=cStr(S.cbu)+' mol/L';}
+  updReadout();
+}
+
+// ================= グラフ =================
+const gcv=$('gcv'),gx=gcv.getContext('2d'),cvbox=$('cvbox');
+const ION_COL={H:'#e8384f',OH:'#2f6fe0',an:'#139a5a',cat:'#ef7d10',mol:'#8a84b0',ppt:'#5a5577'};
+const GROUP_NM={H:'水素イオン',OH:'水酸化物イオン',an:'酸の陰イオン',cat:'塩基の陽イオン',mol:'電離していない分子',ppt:'沈殿'};
+function buildIonChecks(){
+  if(!S.ions)return;
+  const groups=['H','OH','an','cat','mol','ppt'].filter(g=>S.ions.some(o=>o.g===g));
+  let h='';
+  groups.forEach(g=>{
+    const items=S.ions.filter(o=>o.g===g);
+    h+='<label class="td-ck'+(S.vis[g]?'':' off')+'"><input type="checkbox" data-g="'+g+'"'+(S.vis[g]?' checked':'')+'>'
+      +'<span>'+(g==='H'||g==='OH'?'':GROUP_NM[g]+' ')+'</span>'
+      +items.map(o=>'<i class="'+(o.st==='d'?'d':o.st==='o'?'o':'')+'" style="border-top-color:'+ION_COL[g]+'"></i><span>'+o.h+'</span> <span class="v" data-k="'+o.k+'"></span>').join(' ')
+      +'</label>';
+  });
+  $('ionChecks').innerHTML=h;
+  updIonVals();
+}
+function sup(n){const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return String(n).split('').map(c=>m[c]||c).join('');}
+function fmtA(x){
+  if(!(x>0))return '0';
+  if(x>=0.01)return x.toFixed(x>=10?1:x>=1?2:3);
+  const e=Math.floor(Math.log10(x)),m=x/Math.pow(10,e);
+  return m.toFixed(1)+'×10'+sup(e);
+}
+function updIonVals(){
+  if(!S.cur)return;
+  document.querySelectorAll('#ionChecks .v').forEach(el=>{
+    const k=el.dataset.k;el.textContent=fmtA((S.cur[k]||0)*S.cur.vt)+' mmol';
+  });
+}
+function drawPrevList(){
+  let h='';
+  S.prev.forEach((p,i)=>{h+='<span class="td-prev"><i style="border-top-color:'+PREV_COL[i%PREV_COL.length]+'"></i>'+p.lb+'</span>';});
+  if(S.prev.length)h+='<button type="button" class="td-clr" id="prevClr">前の曲線を消す</button>';
+  $('prevList').innerHTML=h;
+  const c=$('prevClr');if(c)c.onclick=()=>{S.prev=[];drawPrevList();fitX();S.gDirty=true;};
+  S.gDirty=true;
+}
+function niceUp(v){
+  if(!(v>0))return 1;
+  const e=Math.floor(Math.log10(v)),b=Math.pow(10,e),m=v/b;
+  return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*b;
+}
+function drawGraph(){
+  const W=cvbox.clientWidth,H=cvbox.clientHeight;if(!W||!H)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(gcv.width!==Math.round(W*dpr)||gcv.height!==Math.round(H*dpr)){gcv.width=Math.round(W*dpr);gcv.height=Math.round(H*dpr);}
+  const c=gx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const cls=document.body.classList.contains('cls');
+  const F=cls?1.45:(W<420?0.86:1),fz=n=>Math.round(n*F)+'px ';
+  const ion=S.mode==='ion';
+  const pl=Math.round((ion?(S.logY?58:50):40)*F),pr=Math.round(16*F),pt=Math.round(16*F),pb=Math.round(42*F);
+  const gw=W-pl-pr,gh=H-pt-pb;if(gw<60||gh<60)return;
+  const xm=S.xmax,X=v=>pl+v/xm*gw;
+  const running=S.phase==='run'||S.phase==='indicator';
+  const lv=running?landed():0;
+  const lw=cls?4.2:3;
+  // ---- 縦軸 ----
+  let Y,yTicks=[],ylab='',ymin=0,ymax=14;
+  if(!ion){
+    Y=p=>pt+(1-p/14)*gh;
+    for(let p=0;p<=14;p++)yTicks.push([p,p%2===0?String(p):'',p===7]);
+    ylab='pH';
+  }else{
+    const vis=S.ions?S.ions.filter(o=>S.vis[o.g]):[];
+    let mx=0;
+    if(S.curve)vis.forEach(o=>{const a=S.curve.amt[o.k];for(let i=0;i<a.length;i++)if(a[i]>mx)mx=a[i];});
+    if(!S.logY){
+      ymax=niceUp(mx*1.05||1);
+      Y=a=>pt+(1-a/ymax)*gh;
+      const st=niceUp(ymax/5.5);
+      for(let a=0;a<=ymax+1e-9;a+=st)yTicks.push([a,fmtTick(a,st),false]);
+    }else{
+      ymax=Math.max(0,Math.ceil(Math.log10(mx||1)));ymin=-12;
+      Y=a=>a>0?pt+(1-(Math.log10(a)-ymin)/(ymax-ymin))*gh:pt+gh+20;
+      for(let e=ymin;e<=ymax;e++)yTicks.push([Math.pow(10,e),(e-ymin)%2===0?'10'+sup(e):'',false]);
+    }
+    ylab='物質量〔mmol〕';
+  }
+  // ---- 指示薬の変色域(pH のとき) ----
+  if(!ion&&S.band&&S.ind!=='NONE'&&S.phase!=='pick1'&&S.phase!=='pipette'&&S.phase!=='arrange'){
+    const o=IND[S.ind];
+    for(let p=o.lo;p<o.hi-1e-9;p+=0.05){c.fillStyle=rgba(indColor(S.ind,p+0.025),0.42);c.fillRect(pl,Y(Math.min(o.hi,p+0.05)),gw,Y(p)-Y(Math.min(o.hi,p+0.05))+0.6);}
+    // 縦軸に沿った色の帯(pH 0〜14 で指示薬が何色か)
+    for(let p=0;p<14;p+=0.1){c.fillStyle=rgba(indColor(S.ind,p+0.05),1.15);c.fillRect(pl+2,Y(p+0.1),Math.round(9*F),Y(p)-Y(p+0.1)+0.6);}
+    c.font='800 '+fz(11)+JPF;c.textAlign='right';c.textBaseline='middle';c.fillStyle='rgba(28,23,64,.75)';
+    c.fillText(o.nm+'の変色域',pl+gw-6,(Y(o.hi)+Y(o.lo))/2);
+  }
+  // ---- 目盛りの線 ----
+  c.lineWidth=1;
+  yTicks.forEach(t=>{
+    const y=Y(t[0]);c.strokeStyle=t[2]?'rgba(28,23,64,.4)':'rgba(28,23,64,.1)';
+    c.setLineDash(t[2]?[5,4]:[]);c.beginPath();c.moveTo(pl,y);c.lineTo(pl+gw,y);c.stroke();
+  });
+  c.setLineDash([]);
+  const xs=xm<=20?1:2;
+  for(let v=0;v<=xm+1e-9;v+=xs){c.strokeStyle=v%5===0?'rgba(28,23,64,.14)':'rgba(28,23,64,.06)';c.beginPath();c.moveTo(X(v),pt);c.lineTo(X(v),pt+gh);c.stroke();}
+  c.fillStyle='#4b4670';c.font='700 '+fz(12)+NUMF;c.textAlign='right';c.textBaseline='middle';
+  yTicks.forEach(t=>{if(t[1])c.fillText(t[1],pl-5,Y(t[0]));});
+  c.textAlign='center';c.textBaseline='top';
+  for(let v=0;v<=xm+1e-9;v+=5)c.fillText(String(v),X(v),pt+gh+5);
+  c.font='800 '+fz(12)+JPF;c.fillStyle=NAVY;c.textAlign='right';
+  c.fillText('滴下量〔mL〕',pl+gw,pt+gh+Math.round(22*F));
+  c.textAlign='left';c.textBaseline='top';
+  c.fillText(ylab+(ion&&S.logY?'(対数目盛り)':''),pl+4+(ion?0:Math.round(12*F)),pt+2);
+  if(!S.P||!S.curve||S.phase==='pick1'||S.phase==='pipette'||S.phase==='arrange'){
+    axes(c,pl,pt,gw,gh);
+    c.font='800 '+fz(14)+JPF;c.fillStyle='#8a85ad';c.textAlign='center';c.textBaseline='middle';
+    c.fillText('溶液をえらぶと、ここに滴定曲線を描きます',pl+gw/2,pt+gh/2);
+    return;
+  }
+  // ---- 中和点・半中和点 ----
+  if(S.mark&&running){
+    const ve=S.veq;
+    c.save();c.setLineDash([6,4]);c.strokeStyle='rgba(28,23,64,.6)';c.lineWidth=1.6*F;
+    c.beginPath();c.moveTo(X(ve),pt);c.lineTo(X(ve),pt+gh);c.stroke();
+    c.setLineDash([]);c.font='900 '+fz(12)+JPF;c.fillStyle=NAVY;c.textBaseline='top';
+    const eqPH=phOf(S.P,ve),et='中和点 '+ve.toFixed(2)+' mL'+(ion?'':'(pH '+eqPH.toFixed(1)+')'),ew=c.measureText(et).width;
+    // pH のグラフは中和点より右の、曲線がない側(上か下)に。イオンのグラフは、いまの点(と線の名前)がない側に。入りきらないときは入る側に
+    let right=ion?lv<ve-0.01:true;
+    if(right&&X(ve)+5+ew>pl+gw)right=false;
+    if(!right&&X(ve)-5-ew<pl)right=true;
+    c.textAlign=right?'left':'right';
+    // 曲線とかさならない側に書く(酸をビーカーに入れたときは中和点のあと pH が高いので下、塩基なら上)
+    const ly=(!ion&&S.P.aIn)?pt+gh-Math.round(26*F):pt+Math.round(18*F);
+    c.fillText(et,X(ve)+(right?5:-5),ly);
+    // 半中和点: 弱酸(弱塩基)をビーカーに入れて強塩基(強酸)で滴定するとき。pH ≒ pKa(14 − pKb)
+    const wk=SOL[S.bk].weak&&SOL[S.bk].n===1;
+    if(wk&&!ion){
+      const vh=ve/2,hp=phOf(S.P,vh);
+      c.setLineDash([2,4]);c.strokeStyle='rgba(28,23,64,.5)';c.lineWidth=1.4*F;
+      c.beginPath();c.moveTo(X(vh),pt+gh);c.lineTo(X(vh),Y(hp));c.lineTo(pl,Y(hp));c.stroke();c.setLineDash([]);
+      // 半中和点より左では、酸の曲線は線の下・塩基の曲線は線の上を通るので、文字はその反対側に
+      c.fillStyle=NAVY;c.font='800 '+fz(11)+JPF;c.textAlign='right';c.textBaseline=S.P.aIn?'bottom':'top';
+      const ht='半中和点 pH '+hp.toFixed(2),hl=X(vh)-6-c.measureText(ht).width>pl+4;
+      c.textAlign=hl?'right':'left';c.fillText(ht,hl?X(vh)-6:X(vh)+6,Y(hp)+(S.P.aIn?-4:4));
+    }
+    c.restore();
+  }
+  c.save();c.beginPath();c.rect(pl,pt-2,gw,gh+4);c.clip();
+  c.lineJoin='round';c.lineCap='round';
+  if(!ion){
+    // ---- 前の曲線 ----
+    S.prev.forEach((p,i)=>{
+      c.strokeStyle=PREV_COL[i%PREV_COL.length];c.lineWidth=lw*0.8;c.setLineDash([7,5]);
+      c.beginPath();for(let j=0;j<p.xs.length;j++){const x=X(p.xs[j]),y=Y(p.ph[j]);if(j)c.lineTo(x,y);else c.moveTo(x,y);}c.stroke();
+    });
+    c.setLineDash([]);
+    // ---- いまの曲線(滴下した所まで) ----
+    if(running&&S.cur){
+      const n=upper(S.curve.xs,lv);
+      c.strokeStyle='#fff';c.lineWidth=lw+3;pathTo(c,S.curve.xs,S.curve.ph,n,lv,S.cur.pH,X,Y);c.stroke();
+      c.strokeStyle='#e0306f';c.lineWidth=lw;pathTo(c,S.curve.xs,S.curve.ph,n,lv,S.cur.pH,X,Y);c.stroke();
+    }
+  }else if(running&&S.cur){
+    const n=upper(S.curve.xs,lv);
+    S.ions.forEach(o=>{
+      if(!S.vis[o.g])return;
+      const col=ION_COL[o.g];
+      c.setLineDash(o.st==='d'?[8,5]:o.st==='o'?[2,5]:[]);
+      c.strokeStyle=col;c.lineWidth=lw;
+      pathTo(c,S.curve.xs,S.curve.amt[o.k],n,lv,(S.cur[o.k]||0)*S.cur.vt,X,Y,true);c.stroke();
+    });
+    c.setLineDash([]);
+  }
+  c.restore();
+  axes(c,pl,pt,gw,gh);
+  // ---- いまの点と、線の名前 ----
+  if(running&&S.cur){
+    if(!ion){
+      const x=X(lv),y=Y(S.cur.pH);
+      c.fillStyle='#ffcc00';c.strokeStyle=NAVY;c.lineWidth=2.2;c.beginPath();c.arc(x,y,6*F,0,Math.PI*2);c.fill();c.stroke();
+      const t='pH '+S.cur.pH.toFixed(2);c.font='900 '+fz(14)+NUMF;
+      const right=x<pl+gw*0.72,tx=x+(right?11:-11)*F,ty=clamp(y-(S.cur.pH>11?-16:16)*F,pt+10,pt+gh-10);
+      c.textAlign=right?'left':'right';c.textBaseline='middle';c.lineWidth=4;c.strokeStyle='#fff';c.strokeText(t,tx,ty);c.fillStyle=NAVY;c.fillText(t,tx,ty);
+    }else{
+      const labs=[];
+      S.ions.forEach(o=>{
+        if(!S.vis[o.g])return;
+        const a=(S.cur[o.k]||0)*S.cur.vt,y=Y(a);
+        if(y>pt+gh+2)return;
+        c.fillStyle=ION_COL[o.g];c.strokeStyle=NAVY;c.lineWidth=1.6;c.beginPath();c.arc(X(lv),y,4.5*F,0,Math.PI*2);c.fill();c.stroke();
+        labs.push({y:y,t:o.t,c:ION_COL[o.g]});
+      });
+      labs.sort((a,b)=>a.y-b.y);
+      const gap=17*F;
+      for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<gap)labs[i].y=labs[i-1].y+gap;
+      const over=labs.length?labs[labs.length-1].y-(pt+gh-6):0;if(over>0)labs.forEach(l=>l.y-=over);
+      const x=X(lv),right=x<pl+gw*0.78;
+      c.font='900 '+fz(13)+JPF;c.textAlign=right?'left':'right';c.textBaseline='middle';
+      labs.forEach(l=>{const tx=x+(right?9:-9)*F;c.lineWidth=4;c.strokeStyle='#fff';c.strokeText(l.t,tx,l.y);c.fillStyle=l.c;c.fillText(l.t,tx,l.y);});
+    }
+  }
+}
+function fmtTick(a,st){return st>=1?String(Math.round(a)):a.toFixed(st>=0.1?1:st>=0.01?2:3);}
+function axes(c,pl,pt,gw,gh){c.strokeStyle=NAVY;c.lineWidth=2;c.beginPath();c.moveTo(pl,pt);c.lineTo(pl,pt+gh);c.lineTo(pl+gw,pt+gh);c.stroke();}
+function pathTo(c,xs,ys,n,lv,yv,X,Y,isAmt){
+  c.beginPath();
+  for(let i=0;i<n;i++){const x=X(xs[i]),y=Y(ys[i]);if(i)c.lineTo(x,y);else c.moveTo(x,y);}
+  if(n)c.lineTo(X(lv),Y(yv));else{c.moveTo(X(lv),Y(yv));c.lineTo(X(lv)+0.01,Y(yv));}
+}
+
+// ---- グラフまわりの操作 ----
+$('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-m]');if(!b)return;
+  S.mode=b.dataset.m;CG.sfx.tap();applyGraphUi();saveOpt();
+});
+document.querySelectorAll('input[data-o]').forEach(el=>el.addEventListener('change',()=>{
+  S[el.dataset.o]=el.checked;applyGraphUi();saveOpt();if(S.phase==='pick2')renderDock();
+}));
+$('ionChecks').addEventListener('change',e=>{
+  const g=e.target.dataset&&e.target.dataset.g;if(!g)return;
+  S.vis[g]=e.target.checked;e.target.closest('.td-ck').classList.toggle('off',!S.vis[g]);S.gDirty=true;saveOpt();
+});
+$('yseg').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-y]');if(!b)return;
+  S.logY=b.dataset.y==='log';CG.sfx.tap();applyGraphUi();saveOpt();
+});
+function applyGraphUi(){
+  document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.m===S.mode);b.setAttribute('aria-pressed',b.dataset.m===S.mode?'true':'false');});
+  $('optPh').classList.toggle('hidden',S.mode!=='ph');$('optIon').classList.toggle('hidden',S.mode!=='ion');
+  document.querySelectorAll('input[data-o]').forEach(el=>{el.checked=!!S[el.dataset.o];});
+  document.querySelectorAll('#yseg button').forEach(b=>b.classList.toggle('on',(b.dataset.y==='log')===S.logY));
+  S.gDirty=true;
+}
+
+// ---- 教室表示 ----
+function applyCls(){
+  document.body.classList.toggle('cls',S.cls);
+  const b=$('clsBtn');b.classList.toggle('on',S.cls);b.setAttribute('aria-pressed',S.cls?'true':'false');b.querySelector('b').textContent=S.cls?'入':'切';
+  S.gDirty=true;
+}
+$('clsBtn').addEventListener('click',()=>{S.cls=!S.cls;CG.sfx.tap();applyCls();saveOpt();window.scrollTo(0,0);});
+
+if(window.ResizeObserver)new ResizeObserver(()=>{S.gDirty=true;}).observe(cvbox);
+window.addEventListener('resize',()=>{S.gDirty=true;});
+
+// ================= はじめ =================
+fixBur();
+updRgt();applyCls();applyGraphUi();renderDock();drawPrevList();
+requestAnimationFrame(t=>{last=t;loop(t);});
+</script>
+</body>
+</html>
