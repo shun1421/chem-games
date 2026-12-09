@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>無機化学600選テスト | 化学ゲームラボ</title>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="booktest.css">
+</head>
+<body data-u="brown">
+<!-- 中身は booktest.js が下の設定と data/iochem-600*.json からつくる(章・項目の名前は目録 data/iochem-600.json の toc) -->
+<div id="app"></div>
+<script>
+var BOOKTEST={
+  game:'iochem-test',              // 記録のキー chemgames:iochem-test:*
+  data:'data/iochem-600',
+  title:'無機化学600選テスト', chip:'無機化学', book:'無機化学600選',
+  // 基本と発展: 各項目の 1〜10 が典型(基本)、11〜15 が発展(元の build_tex.py の mark)。例外なし
+  advFrom:11, adv:{}
+};
+</script>
+<script src="common.js"></script>
+<script src="booktest.js"></script>
+</body>
+</html>

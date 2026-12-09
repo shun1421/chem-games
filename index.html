@@ -14,7 +14,7 @@
   <div class="prog hidden" id="prog"></div>
 </header>
 <main id="list" class="home"></main>
-<footer class="home-foot">遊んで身につく高校化学 — 全32アプリ / スマホ対応<br>
+<footer class="home-foot">遊んで身につく高校化学 — 全33アプリ / スマホ対応<br>
 ブラウザだけで動きます。授業・すきま時間・テスト前にどうぞ。<br>
 <span class="credit">制作: 鹿児島中央高校 福永</span><br>
 <button class="clr hidden" id="clr" onclick="clearRecords()">この端末の記録を消す</button></footer>
@@ -23,6 +23,9 @@
 const UNITS=[
  {t:'化学基礎 総まとめ',c:'var(--teal)',games:[
   {no:100,f:'basic-chem-test.html',sym:'500',nm:'化学基礎500選テスト',ds:'問題集「化学基礎500選」から分野・ランダム・まちがえた問題を選んで出題。入力と選択で答え、1問ごとに正誤と補足。授業用の小テスト(6問・制限時間)と分野ごとの正答率も。',k:'テスト'},
+ ]},
+ {t:'化学 総まとめ',c:'var(--brown)',games:[
+  {no:101,f:'iochem-test.html',sym:'600',nm:'無機化学600選テスト',ds:'問題集「無機化学600選」(40項目×15問)から分野・ランダム・まちがえた問題を選んで出題。入力と選択で答え、1問ごとに正誤と補足。授業用の小テスト(6問・制限時間)と分野ごとの正答率も。',k:'テスト'},
  ]},
  {t:'元素と周期表',c:'var(--teal)',games:[
   {no:1,f:'element-match.html',sym:'118',nm:'元素マッチング',ds:'元素名⇄元素記号のペアをタップで消していく40秒勝負。基本20〜全118元素の3レベル。',k:'タイムアタック'},
