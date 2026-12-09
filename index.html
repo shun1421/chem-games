@@ -14,7 +14,7 @@
   <div class="prog hidden" id="prog"></div>
 </header>
 <main id="list" class="home"></main>
-<footer class="home-foot">遊んで身につく高校化学 — 全31アプリ / スマホ対応<br>
+<footer class="home-foot">遊んで身につく高校化学 — 全32アプリ / スマホ対応<br>
 ブラウザだけで動きます。授業・すきま時間・テスト前にどうぞ。<br>
 <span class="credit">制作: 鹿児島中央高校 福永</span><br>
 <button class="clr hidden" id="clr" onclick="clearRecords()">この端末の記録を消す</button></footer>
@@ -29,7 +29,7 @@ const UNITS=[
   {no:2,f:'element-position.html',bu:'問',sym:'⊞',nm:'ポジションマスター',ds:'周期表の光ったマスに入る元素を4択で当てる。族と周期の感覚を体で覚える。',k:'クイズ'},
  ]},
  {t:'物質の構成・化学結合',c:'var(--teal)',games:[
-  {no:4,f:'lewis-builder.html',sym:'e·',nm:'分子ビルダー',ds:'電子式を組み立てて原子をゲット。漂う原子をドラッグして分子を合成!',k:'アクション'},
+  {no:4,f:'lewis-builder.html',sym:'e·',nm:'分子ビルダー',ds:'原子ごとに価電子を置いて電子式を決め、不対電子どうしを線でつなぐと分子の電子式が完成。H₂ から HClO・CH₃OH、配位結合の NH₄⁺ まで全17問。構造式にも切りかえられる。',k:'組み立てパズル'},
   {no:6,f:'crystal-classify.html',sym:'Xt',nm:'結晶ソムリエ',ds:'化学式から結晶を4分類。「???」問題は質問で推理する20の扉モード。',k:'クイズ+推理'},
   {no:8,f:'polarity-3d.html',sym:'δ+',nm:'極性ジャッジ3D',ds:'3D分子をぐるぐる回して、結合に双極子の矢印を割り当て→極性/無極性を判定。',k:'3D判定'},
   {no:10,f:'ion-formula.html',sym:'Na⁺',nm:'イオン式マスター',ds:'イオンの価数を4択で判定し、+と−がつり合うように組成式を組み立てる。全15問。',k:'クイズ+組立'},
@@ -58,6 +58,7 @@ const UNITS=[
   {no:52,f:'partial-pressure.html',sym:'pA',nm:'分圧シミュレーション',ds:'2〜3種類の気体の粒子が壁にぶつかる回数を数えて、分圧 = 全圧 × モル分率 を自分で見つける。',k:'教材'},
  ]},
  {t:'溶液',c:'var(--green)',games:[
+  {no:55,f:'solubility-ratio.html',sym:'×k',nm:'溶解度は比でとく',ds:'溶解度から分かる「水100 gの飽和溶液」と問題のビーカーを左右に並べ、溶質・水・溶液の行に同じ比をかけて表を埋める。冷却・蒸発の析出量から水和物(CuSO₄·5H₂O)まで全13問。',k:'表うめパズル'},
   {no:58,f:'colloid-match.html',sym:'Sol',nm:'コロイドマッチ',ds:'チンダル・凝析・塩析…混同しがちなコロイド用語を高速マッチング。',k:'クイズ'},
  ]},
  {t:'化学反応とエネルギー',c:'var(--purple)',games:[

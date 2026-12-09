@@ -43,7 +43,7 @@ polymer-quiz.html        … No.91 重合様式
 oxidation-number.html    … No.36 酸化数(12択グリッド)
 
 手書き型(common.css / common.js を読む。ゲーム固有の部分は各HTMLの中)
-lewis-builder.html       … No.4  電子式→分子合成(canvas物理)
+lewis-builder.html       … No.4  分子ビルダー(①原子ごとに4か所へ価電子を置いて電子式を決める(向きは問わない。価電子の数と「まず1個ずつ、5個目から対」を判定) ②確定するとアプリが不対電子を相手の方へ向けて並べ、生徒が不対電子から相手の不対電子へなぞって(タップ→タップも可)線を引く。1本 = 共有電子対1組。同じ原子・点線でつながらない原子・使った電子・非共有電子対からはつなげず、答えの結合の数をこえる線もはじいてヒント。配位結合は非共有電子対を H+ の空きへ ③原子が近づいて分子の電子式が完成(共有/非共有電子対の色分けと数、オクテットの輪)、構造式と切りかえ。基本8・応用7・発展(配位結合 NH4+・H3O+)2の全17問、H2 はゴリラの操作案内つき。データは script id="logic" の先頭、答えはデータから計算。SVG自作。保存は chemgames:lewis-builder:best:<basic|adv|ext> / stars)
 crystal-classify.html    … No.6  結晶分類+質問推理
 ion-formula.html         … No.10 イオン式・組成式(ion_learning-game由来)
 formula-tower.html       … No.11 物質名→化学式(ミニ周期表を押して組立、SVGモンスター。BGM(sound/formula-tower-bgm)をスタート・プレイ中・結果画面ずっと小さめ(gain .22)に流す。上の帯の ♪ で音量パネル(CG.volumePanel。BGM・効果音を別々に、OFF も可。chemgames:formula-tower:vol に保存)。ゲームオーバーと最後の討伐の瞬間は BGM を下げてジングルを聞かせる)
@@ -51,6 +51,7 @@ polarity-3d.html         … No.8  3D極性判定(自作3D投影)
 lattice-viewer.html      … No.14 結晶格子3D教材(金属4種・CsCl/NaCl/ZnS型・ダイヤモンド、限界半径比スライダー、断面。自作3D投影)
 gas-sim.html             … No.50 気体分子運動シミュレータ(理想/実在気体)
 partial-pressure.html    … No.52 分圧シミュレーション(2〜3種類の粒子の壁への衝突回数を数え、衝突回数の割合とモル分率をくらべて分圧の法則を見つける。粒子どうしの衝突あり/なし、質量をかえる発展では力積の割合も。2次元、canvas自作)
+solubility-ratio.html    … No.55 溶解度は比でとく(左に溶解度から分かる「水100 gの飽和溶液」、右に問題の状況のビーカーを並べ、溶質/水/溶液の3行の表を空欄タップ+テンキーで埋める。分かっている行で比 ×k を決めると全行の矢印が光り、ほかの行に同じ比をかける。1マスごとに正誤と種類別のヒント。温度を変える・水を蒸発させるときは表をもう1つつくり、右の水は「冷やしても同じ」「前の水−蒸発した水」として生徒が入れる。析出量は溶質の差で、正解するとビーカーの底に結晶が沈む。水和物 CuSO4·5H2O は結晶の中身を同じ3行の表(CuSO4/水和水/結晶)で分け、結晶 x g のときは残った液が飽和であることから x の式を解く。全13問・5ステージ、溶解度曲線(SVG自作)つき。データと問題は script id="logic" の先頭、答えはデータから計算。保存は chemgames:solubility-ratio:best / stars)
 element-match.html       … No.1  元素記号マッチング(elemental-master-118由来)
 element-position.html    … No.2  周期表の位置あて(同上)
 stoichiometry.html       … No.18 量的関係を5ステップで解く

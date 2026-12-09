@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>溶解度は比でとく | 化学ゲームラボ</title>
+<link rel="stylesheet" href="common.css">
+<style>
+main.game{max-width:1000px}
+#start,#end{max-width:560px;margin:0 auto}
+#play .hud{max-width:620px;margin:0 auto 12px}
+.sr-wrap{max-width:620px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.sr-steps{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:900px){
+ #play .hud{max-width:none}
+ .sr-wrap{max-width:none}
+ .sr-steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .sr-step.tb{order:0}.sr-step.ot{order:1;grid-column:1/-1;width:100%;max-width:720px;justify-self:center}
+ .sr-step.solo{grid-column:1/-1;width:100%;max-width:620px;justify-self:center}
+ .sr-clear{order:2;grid-column:1/-1}
+ .sr-task{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:4px 16px;align-items:start}
+ .sr-task .sr-gr{grid-row:1/span 3;grid-column:2}
+}
+
+/* 問題文 */
+.sr-task{padding:12px 13px 13px}
+.sr-stg{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;background:var(--u);border:2px solid var(--navy);border-radius:99px;padding:1px 10px;margin-bottom:5px}
+.sr-nm{font-size:15px;font-weight:900;margin:0 0 6px}
+.sr-qt{background:#fff7d1;border:2px solid var(--navy);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:800;line-height:1.7}
+.sr-sol{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px;font-weight:800;align-items:center}
+.sr-sol span{background:#f3f1ff;border:2px solid var(--navy);border-radius:9px;padding:2px 8px;white-space:nowrap}
+.sr-sol b{font-family:var(--numf);font-size:14px}
+.sr-gr summary{font-size:12px;font-weight:900;color:var(--mut);cursor:pointer;margin-top:8px}
+.sr-gr svg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 0}
+
+/* 各ステップのパネル */
+.sr-step{padding:12px 10px 12px;min-width:0}
+.sr-step.done{opacity:.97}
+.sr-sh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;margin:0 0 8px}
+.sr-sh .n{flex:0 0 auto;background:var(--navy);color:#fff;border-radius:99px;padding:1px 10px;font-size:11px}
+.sr-sh .ok{margin-left:auto;color:#fff;background:var(--ok);border:2px solid var(--navy);border-radius:99px;padding:0 9px;font-size:11px}
+.sr-grid{display:grid;grid-template-columns:44px minmax(0,1fr) 62px minmax(0,1fr);gap:7px 5px;align-items:center}
+.sr-ch{text-align:center;font-size:12px;font-weight:900;line-height:1.3;background:#ece9fb;border-radius:10px;padding:4px 2px}
+.sr-ch.r{background:#fff1a8}
+.sr-ch small{display:block;font-size:10.5px;color:var(--mut);font-weight:800}
+.sr-gu{font-size:10px;font-weight:900;color:var(--mut);text-align:center;align-self:end}
+.sr-bk{min-width:0}
+.sr-bk svg{display:block;width:100%;max-width:120px;height:auto;margin:0 auto}
+.sr-kb{text-align:center;font-family:var(--numf);font-size:22px;font-weight:700;color:#c9c4e8}
+.sr-kb.on{color:var(--navy);animation:cg-pop .35s}
+.sr-rl{font-size:12px;font-weight:900;text-align:center;border:2px solid var(--navy);border-radius:9px;padding:3px 0}
+.sr-rl.u{background:#ffc46b}.sr-rl.w{background:#a8dcff}.sr-rl.s{background:#9be7bd}
+.sr-c{height:42px;min-width:0;border:2.5px solid var(--navy);border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;
+ font-family:var(--numf);font-size:20px;font-weight:700;color:var(--navy);padding:0 3px;position:relative;white-space:nowrap;overflow:visible;
+ touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.sr-c.gv{background:#f3f1ff;border-color:#c9c4e8;color:var(--navy)}
+.sr-c.kn{background:#fff1a8;border-color:var(--navy)}
+.sr-c.ex{font-size:15px;background:#fff1a8;border-color:var(--navy)}
+.sr-c.bl{border-style:dashed;background:#fffdf3;cursor:pointer;box-shadow:0 3px 0 var(--navy)}
+.sr-c.bl.wait{cursor:default;box-shadow:none;opacity:.6}
+.sr-c.sel{background:var(--yellow);border-style:solid;outline:3px solid var(--pink);outline-offset:1px}
+.sr-c.ok{background:#dcf7ea;animation:cg-hop .35s}
+.sr-c.ng{background:#ffe6e9;animation:cg-shake .35s}
+.sr-c .x{font-family:"Times New Roman",serif;font-style:italic;font-size:.9em;margin-left:1px}
+.sr-c .pre{font-size:.75em;margin-right:1px;color:var(--mut)}
+.sr-c .cur{display:inline-block;width:2px;height:20px;background:var(--navy);margin-left:2px;animation:cg-blink 1s steps(2) infinite}
+.sr-c.an::after{content:'答';position:absolute;top:-9px;right:-5px;background:var(--pink);color:#fff;border:2px solid var(--navy);border-radius:99px;
+ font-family:sans-serif;font-size:9.5px;font-weight:900;padding:0 4px;line-height:1.4}
+.sr-c.k{font-size:18px}
+.sr-ar{height:30px;display:flex;align-items:center;justify-content:center;border-radius:99px;background:#f3f1ff;color:#bbb6dc;border:2px dashed #cfc9ef;
+ font-family:var(--numf);font-size:16px;font-weight:700;white-space:nowrap}
+.sr-ar::after{content:'▶';font-size:9px;margin-left:2px}
+.sr-ar.sm{font-family:inherit;font-size:11px;font-weight:900}.sr-ar.sm::after{display:none}
+.sr-ar.on{background:var(--yellow);color:var(--navy);border:2.5px solid var(--navy);box-shadow:0 2px 0 var(--navy);animation:sr-glow .9s ease-out}
+@keyframes sr-glow{0%{transform:scale(.7);box-shadow:0 0 0 0 rgba(255,204,0,.9)}60%{transform:scale(1.12);box-shadow:0 0 0 10px rgba(255,204,0,0)}100%{transform:none}}
+.sr-note{margin-top:8px;font-size:12px;font-weight:800;line-height:1.6;background:#eef7ff;border:2px solid var(--navy);border-radius:10px;padding:5px 9px}
+.sr-say{display:flex;gap:7px;align-items:flex-start;margin-top:10px}
+.sr-say img{flex:0 0 42px;width:42px;height:42px}
+.sr-say div{flex:1;min-width:0;background:#fff;border:2px solid var(--navy);border-radius:12px;box-shadow:0 3px 0 var(--navy);padding:6px 9px;
+ font-size:12.5px;font-weight:700;line-height:1.65}
+.sr-say div.ng{background:#ffe6e9}.sr-say div.ok{background:#dcf7ea}
+.sr-eqn{margin-top:10px;background:#f3f1ff;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:800;line-height:1.8;text-align:center}
+.sr-eqn .num{font-family:var(--numf);font-size:16px}
+.sr-eqn i{font-family:"Times New Roman",serif;font-weight:700}
+.sr-xrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;font-size:17px;font-weight:900}
+.sr-xrow .sr-c{width:110px}
+
+/* くらべる(判定) */
+.sr-jq{font-size:13.5px;font-weight:800;line-height:1.7;text-align:center;margin-bottom:8px}
+.sr-jq .num{font-family:var(--numf);font-size:18px}
+.sr-jbs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sr-jb{padding:10px 4px;font-size:13px;font-weight:900;color:var(--navy);background:#fff;border:2.5px solid var(--navy);border-radius:13px;
+ box-shadow:0 4px 0 var(--navy);cursor:pointer;line-height:1.35;touch-action:manipulation}
+.sr-jb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.sr-jb small{display:block;font-size:10px;color:var(--mut)}
+.sr-jb.ok{background:var(--ok);color:#fff}.sr-jb.ok small{color:#fff}
+.sr-jb.ng{background:var(--bad);color:#fff;animation:cg-shake .35s}
+.sr-jb:disabled{cursor:default}
+
+/* 引き算 */
+.sr-calc{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);gap:4px;align-items:end}
+.sr-calc .lb{font-size:11px;font-weight:900;color:var(--mut);text-align:center;line-height:1.35;margin-bottom:4px;min-height:30px;display:flex;align-items:flex-end;justify-content:center}
+.sr-calc .op{font-size:20px;font-weight:900;text-align:center;padding-bottom:8px}
+
+/* 正解パネル */
+.sr-clear{padding:14px 13px;overflow:hidden}
+.sr-stamp{text-align:center;font-size:28px;font-weight:900;color:var(--ok);-webkit-text-stroke:1.5px var(--navy);paint-order:stroke fill;
+ text-shadow:0 3px 0 var(--navy);animation:cg-stamp .45s cubic-bezier(.3,1.6,.5,1) both}
+.sr-stars{text-align:center;font-size:26px;letter-spacing:4px;color:#ffc400;-webkit-text-stroke:1.5px var(--navy);margin:2px 0}
+.sr-stars i{font-style:normal;color:#e3e0f3}
+.sr-pts{text-align:center;font-family:var(--numf);font-size:18px;font-weight:700;margin-bottom:8px}
+.sr-sum{background:#f3f1ff;border-radius:12px;padding:8px 11px;font-size:12.5px;font-weight:700;line-height:1.85;margin-bottom:12px}
+.sr-sum .num{font-family:var(--numf);font-size:14px}
+.sr-sum p{margin:6px 0 0;padding-top:6px;border-top:2px dashed #dcd8f2}
+
+/* テンキー(画面の下に固定) */
+.sr-pad{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:560px;margin:0 auto;background:#fff;border:3px solid var(--navy);border-bottom:0;
+ border-radius:18px 18px 0 0;box-shadow:0 -4px 0 rgba(28,23,64,.25);padding:7px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.sr-padh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;font-weight:900}
+.sr-padh span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr-padx{flex:0 0 36px;height:32px;border:2.5px solid var(--navy);border-radius:10px;background:#fff;box-shadow:0 2px 0 var(--navy);font-weight:900;cursor:pointer;color:var(--navy)}
+.sr-keys{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,44px);gap:6px}
+.sr-keys button{border:2.5px solid var(--navy);border-radius:11px;background:#fff;color:var(--navy);font-family:var(--numf);font-size:21px;font-weight:700;
+ box-shadow:0 3px 0 var(--navy);cursor:pointer;padding:0;touch-action:manipulation}
+.sr-keys button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.sr-keys .fn{font-family:inherit;font-size:14px;font-weight:900}
+.sr-keys .go{grid-column:5;grid-row:2/span 2;background:var(--yellow);font-family:inherit;font-size:16px;font-weight:900}
+body.sr-padon main.game{padding-bottom:230px}
+
+/* スタート画面 */
+.sr-demo{margin:0 0 14px;border:2.5px solid var(--navy);border-radius:14px;padding:8px 8px 10px;background:#fff}
+.sr-demo .sr-c{height:34px;font-size:17px}
+.sr-cap{font-size:11.5px;font-weight:700;color:var(--mut);text-align:center;margin:6px 0 0;line-height:1.6}
+.sr-plbl{font-size:12px;font-weight:900;color:var(--mut);margin:16px 0 6px}
+.sr-sg{font-size:11.5px;font-weight:900;color:var(--navy);margin:10px 0 5px}
+.sr-plist{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sr-pi{display:flex;align-items:center;gap:7px;text-align:left;padding:7px 8px;background:#fff;border:2px solid var(--navy);border-radius:12px;
+ box-shadow:0 3px 0 var(--navy);font-size:12px;font-weight:800;color:var(--navy);cursor:pointer;line-height:1.35;touch-action:manipulation}
+.sr-pi:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.sr-pi .n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--u);color:#fff;border:2px solid var(--navy);display:flex;align-items:center;
+ justify-content:center;font-family:var(--numf);font-size:13px}
+.sr-pi .t{flex:1;min-width:0}
+.sr-pi .s{display:block;font-size:11px;color:#f0a800;letter-spacing:.05em}
+.sr-pi .s i,.sr-rl2 .s i{font-style:normal;color:#d6d2ee}
+.sr-small{font-size:11.5px;color:var(--mut);font-weight:700;line-height:1.7;margin:0 0 12px}
+
+/* 結果 */
+.sr-rl2{text-align:left;margin:12px 0 6px;font-size:12.5px;font-weight:800}
+.sr-rl2 div{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:2px dashed #e3dff7}
+.sr-rl2 .n{flex:0 0 22px;font-family:var(--numf);color:var(--mut)}
+.sr-rl2 .t{flex:1;min-width:0}
+.sr-rl2 .s{color:#f0a800;white-space:nowrap}
+.sr-rl2 .p{flex:0 0 44px;text-align:right;font-family:var(--numf)}
+
+@media(max-width:400px){
+ .sr-grid{grid-template-columns:40px minmax(0,1fr) 56px minmax(0,1fr);gap:6px 4px}
+ .sr-c{font-size:18px;height:40px}.sr-c.ex{font-size:13px}
+ .sr-rl{font-size:11px}
+ .sr-plist{grid-template-columns:1fr}
+ .sr-jb{font-size:12px}
+}
+</style>
+</head>
+<body data-u="green" data-game="solubility-ratio">
+<header class="top"><a class="back" href="index.html" aria-label="一覧へ">‹</a><div class="ttl">溶解度は比でとく</div><span class="chip">溶液</span></header>
+<main class="game">
+
+<section id="start" class="panel start">
+  <h1>溶解度は比でとく</h1>
+  <div class="mascot"><img src="img/gorilla.png" alt="" width="84" height="84"><div class="bubble">溶解度の問題は、<b>水 100 g の飽和溶液</b>(基準)と<b>問題のビーカー</b>を左右に並べて解く。
+  飽和溶液なら、溶質・水・溶液の<b>どの行も同じ ×比</b>だ。</div></div>
+  <div class="sr-demo" id="demo"></div>
+  <ul class="rules">
+    <li>空欄をタップ → テンキーで入力 →「決定」。1マスごとに正誤が出る。まちがえるとヒント</li>
+    <li>左は<b>溶解度から分かる状況</b>(水 100 g)、右は<b>問題の状況</b>。分かっている行で <b>×比</b> を決めて、ほかの行にも同じ比をかける</li>
+    <li>温度を変えたり水を蒸発させたりしたら、<b>そのときの表</b>をもう1つつくって比べる。析出量は<b>溶質の差</b></li>
+    <li>全13問(同じ温度 → 冷やす → 蒸発 → 2段階 → 水和物)。ミスなしで ★3</li>
+  </ul>
+  <p class="sr-small">溶解度は「水 100 g に溶ける溶質の最大の質量(g)」。ビーカーの図は、溶質と水の質量を帯の高さで表したもの(左右で同じ縮尺)。</p>
+  <button class="btn" type="button" id="bStart">スタート(全13問)</button>
+  <p class="sr-plbl">1問だけ練習する(記録は残らない)</p>
+  <div id="plist"></div>
+</section>
+
+<section id="play" class="hidden">
+  <div class="hud">
+    <div><span class="lb">問題</span><b id="hNo">1/13</b></div>
+    <div><span class="lb">スコア</span><b id="hScore">0</b></div>
+    <div><span class="lb">ミス</span><b id="hMiss">0</b></div>
+  </div>
+  <div class="sr-wrap">
+    <div class="panel sr-task" id="task"></div>
+    <div class="sr-steps" id="steps"></div>
+  </div>
+</section>
+
+<section id="end" class="panel res hidden">
+  <div class="lb">RESULT</div>
+  <div class="score num" id="fScore">0</div>
+  <div class="rank" id="fRank">A</div>
+  <div class="bestline" id="fBest"></div>
+  <div class="sr-rl2" id="fList"></div>
+  <div id="fSay"></div>
+  <button class="btn" type="button" id="bAgain">もう一度</button>
+  <a class="btn white" href="index.html">一覧へ戻る</a>
+</section>
+</main>
+
+<div class="sr-pad hidden" id="pad" role="group" aria-label="数字の入力">
+  <div class="sr-padh"><span id="padLb"></span><button type="button" class="sr-padx" id="padX" aria-label="テンキーを閉じる">▼</button></div>
+  <div class="sr-keys" id="keys"></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="srdot" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#ffc46b"/><circle cx="2" cy="2" r="1.3" fill="#d9801a"/><circle cx="5.5" cy="5.5" r="1.3" fill="#d9801a"/></pattern>
+</defs></svg>
+
+<script src="common.js"></script>
+<script id="logic">
+// ===================== データと計算(画面に依存しない。node でも検算できる) =====================
+// 溶解度(g/100 g 水)。高校の教科書・図説によく載っている値を整数に丸めたもの。
+//  CuSO4 は無水物 CuSO4 としての質量。式量は CuSO4 = 160、H2O = 18、CuSO4·5H2O = 250。
+const SUB={
+ KNO3:{f:'KNO<sub>3</sub>',nm:'硝酸カリウム',sol:{0:13,10:22,20:32,30:46,40:64,50:85,60:109,70:138,80:169}},
+ KCl:{f:'KCl',nm:'塩化カリウム',sol:{0:28,20:34,40:40,60:46,80:51}},
+ NaCl:{f:'NaCl',nm:'塩化ナトリウム',sol:{0:36,20:36,40:36,60:37,80:38}},
+ CuSO4:{f:'CuSO<sub>4</sub>',nm:'硫酸銅(II)',sol:{0:14,20:20,40:29,60:40,80:56},
+  hyd:{f:'CuSO<sub>4</sub>·5H<sub>2</sub>O',M:160,n:5,Mw:18}}
+};
+const STAGES=['同じ温度で比べる','冷やして析出','水を蒸発させる','2段階(加熱・蒸発+冷却)','水和物の結晶(発展)'];
+// 問題。steps は順に解く。
+//  tab  : 表。T=温度。b=右で分かっている行 {row:'u'溶質|'w'水|'s'溶液, v:値} か {row, from:前のステップ番号, evap:蒸発させた水}。
+//         from のときは右のそのマスも生徒が入れる。lf:'all' なら左の3マスとも入れる(ふつうは溶液だけ)。ans=答えの行
+//  judge: 入れた量 put と ref の溶質(この水に溶ける最大量)をくらべる
+//  calc : a − b = 答え。a/b は {lb, v:値} か {lb, ref:[ステップ, 行]}。fx=析出のアニメーションを出す表のステップ
+//  hyd  : 水和物の結晶の中身。m=結晶の質量(数)か 'x'
+//  solve: 水和物の x を、残った液(または溶かしたあとの液)が飽和であることから求める。
+//         base={u,w,s}(x を入れる前の液)か from=表のステップ。sg=+1 溶かす / −1 析出。hyd=hyd のステップ
+const PROBS=[
+ {g:0,nm:'飽和溶液の中身',s:'KNO3',lf:'all',guide:true,
+  q:'20℃ の KNO<sub>3</sub> の飽和溶液 66 g がある。この中の KNO<sub>3</sub> と水は、それぞれ何 g か。',
+  steps:[{k:'tab',T:20,b:{row:'s',v:66},rl:'飽和溶液 66 g',ans:['u','w'],ttl:'20℃ で比べる'}],
+  pt:'飽和溶液は、溶質・水・溶液のどの行も「基準 × 同じ比」。分かっている行(ここでは溶液)で比をつくる。'},
+ {g:0,nm:'水に溶ける最大量',s:'KCl',lf:'all',guide:true,
+  q:'40℃ の水 250 g に、KCl は最大何 g まで溶けるか。',
+  steps:[{k:'tab',T:40,b:{row:'w',v:250},rl:'水 250 g で飽和',ans:['u'],ttl:'40℃ で比べる'}],
+  pt:'「最大何 g 溶けるか」= その水で飽和溶液をつくったときの溶質。水の行で比をつくる。'},
+ {g:0,nm:'まだ溶ける?',s:'KNO3',
+  q:'40℃ の水 50 g に KNO<sub>3</sub> 25 g を入れてよくかき混ぜた。すべて溶けるか。溶けるなら、あと何 g 溶かせるか。',
+  steps:[
+   {k:'tab',T:40,b:{row:'w',v:50},rl:'水 50 g で飽和させると',ttl:'40℃ で比べる',say:'まず「この水 50 g で飽和溶液をつくったら、溶質は何 g か」を表で出す。'},
+   {k:'judge',put:25,ref:[0,'u'],ttl:'くらべる'},
+   {k:'calc',a:{lb:'溶ける最大量',ref:[0,'u']},b:{lb:'入れた KNO<sub>3</sub>',v:25},r:'あと溶ける量',ttl:'あと何 g 溶ける?'}],
+  pt:'入れた量 &lt; 溶ける最大量 なら不飽和。その差の分だけ、まだ溶ける。'},
+ {g:0,nm:'溶け残りは?',s:'NaCl',
+  q:'20℃ の水 150 g に NaCl 60 g を入れてよくかき混ぜた。溶け残る NaCl は何 g か。',
+  steps:[
+   {k:'tab',T:20,b:{row:'w',v:150},rl:'水 150 g で飽和させると',ttl:'20℃ で比べる'},
+   {k:'judge',put:60,ref:[0,'u'],ttl:'くらべる'},
+   {k:'calc',a:{lb:'入れた NaCl',v:60},b:{lb:'溶ける最大量',ref:[0,'u']},r:'溶け残り',fx:0,ttl:'溶け残りは?'}],
+  pt:'溶け残りがあるとき、上の液は飽和溶液。溶けているのは「溶ける最大量」だけ。'},
+ {g:1,nm:'冷やすと出てくる',s:'KCl',
+  q:'60℃ の KCl の飽和溶液 73 g を 20℃ まで冷やした。析出する KCl は何 g か。',
+  steps:[
+   {k:'tab',T:60,b:{row:'s',v:73},rl:'60℃ の飽和溶液',ttl:'① 60℃ で比べる'},
+   {k:'tab',T:20,b:{row:'w',from:0},rl:'20℃ に冷やしたあと',ttl:'② 20℃ で比べる',say:'20℃ に冷やした。左は 20℃ の溶解度に変わる。冷やしても<b>水の量は変わらない</b>から、右は水の行から埋めよう。'},
+   {k:'calc',a:{lb:'60℃ で溶けていた',ref:[0,'u'],h:'冷やす前(①の表の右)に溶けていた溶質。'},b:{lb:'20℃ で溶けていられる',ref:[1,'u'],h:'冷やしたあと(②の表の右)に溶けていられる溶質。'},r:'析出量',fx:1,ttl:'③ 析出量'}],
+  pt:'冷やしても水の量は変わらない。析出量 = 冷やす前の溶質 − 冷やしたあと溶けていられる溶質。'},
+ {g:1,nm:'飽和させてから冷却',s:'KNO3',
+  q:'60℃ の水 200 g に KNO<sub>3</sub> を溶かして飽和溶液をつくった。これを 20℃ まで冷やすと、何 g の KNO<sub>3</sub> が析出するか。',
+  steps:[
+   {k:'tab',T:60,b:{row:'w',v:200},rl:'60℃ の飽和溶液',ttl:'① 60℃ で比べる'},
+   {k:'tab',T:20,b:{row:'w',from:0},rl:'20℃ に冷やしたあと',ttl:'② 20℃ で比べる'},
+   {k:'calc',a:{lb:'60℃ で溶けていた',ref:[0,'u']},b:{lb:'20℃ で溶けていられる',ref:[1,'u']},r:'析出量',fx:1,ttl:'③ 析出量'}],
+  pt:'KNO<sub>3</sub> は温度で溶解度が大きく変わるので、冷やすとたくさん析出する(再結晶に使われる)。'},
+ {g:2,nm:'同じ温度で水を蒸発',s:'KCl',
+  q:'40℃ の KCl の飽和溶液 280 g から、温度を 40℃ に保ったまま水 50 g を蒸発させた。析出する KCl は何 g か。',
+  steps:[
+   {k:'tab',T:40,b:{row:'s',v:280},rl:'蒸発させる前',ttl:'① 蒸発させる前(40℃)'},
+   {k:'tab',T:40,b:{row:'w',from:0,evap:50},rl:'水 50 g を蒸発させたあと',ttl:'② 蒸発させたあと(40℃)',say:'温度は同じ 40℃ だから、左の基準も同じ。<b>蒸発させたら水が減る</b>。右は水の行から埋めよう。'},
+   {k:'calc',a:{lb:'蒸発前に溶けていた',ref:[0,'u']},b:{lb:'蒸発後に溶けていられる',ref:[1,'u']},r:'析出量',fx:1,ttl:'③ 析出量'}],
+  pt:'温度が同じなら基準(左)は同じ。水が減った分だけ、溶けていられる溶質も減る。蒸発した水に溶けていた分の溶質が出てくる、と考えてもよい。'},
+ {g:2,nm:'食塩水を煮つめる',s:'NaCl',
+  q:'20℃ の NaCl の飽和溶液 340 g から、20℃ のまま水 150 g を蒸発させた。析出する NaCl は何 g か。',
+  steps:[
+   {k:'tab',T:20,b:{row:'s',v:340},rl:'蒸発させる前',ttl:'① 蒸発させる前(20℃)'},
+   {k:'tab',T:20,b:{row:'w',from:0,evap:150},rl:'水 150 g を蒸発させたあと',ttl:'② 蒸発させたあと(20℃)'},
+   {k:'calc',a:{lb:'蒸発前に溶けていた',ref:[0,'u']},b:{lb:'蒸発後に溶けていられる',ref:[1,'u']},r:'析出量',fx:1,ttl:'③ 析出量'}],
+  pt:'NaCl は温度で溶解度がほとんど変わらないので、冷やすより水を蒸発させて結晶をとり出す。'},
+ {g:3,nm:'加熱して溶かし、冷やす',s:'KNO3',
+  q:'水 200 g に KNO<sub>3</sub> 100 g を加えて 60℃ に加熱した。(1) すべて溶けるか。(2) そのあと 20℃ まで冷やすと、何 g 析出するか。',
+  steps:[
+   {k:'tab',T:60,b:{row:'w',v:200},rl:'水 200 g で飽和させると',ttl:'① 60℃ で比べる'},
+   {k:'judge',put:100,ref:[0,'u'],ttl:'① 60℃ ですべて溶ける?'},
+   {k:'tab',T:20,b:{row:'w',from:0},rl:'20℃ に冷やしたあと',ttl:'② 20℃ で比べる'},
+   {k:'calc',a:{lb:'溶けていた KNO<sub>3</sub>',v:100,h:'60℃ では、入れた KNO<sub>3</sub> がすべて溶けていた。①の表の {0.u} g は「飽和させたら」の量で、実際に溶けていた量ではない。'},
+    b:{lb:'20℃ で溶けていられる',ref:[2,'u']},r:'析出量',fx:2,ttl:'③ 析出量'}],
+  pt:'60℃ の液は不飽和。析出するのは、溶けている量が「溶けていられる量」をこえた分だけ。'},
+ {g:3,nm:'蒸発させてから冷やす',s:'KCl',
+  q:'60℃ の KCl の飽和溶液 292 g から水 100 g を蒸発させ、20℃ まで冷やした。析出する KCl は何 g か。',
+  steps:[
+   {k:'tab',T:60,b:{row:'s',v:292},rl:'60℃ の飽和溶液',ttl:'① 60℃ で比べる'},
+   {k:'tab',T:20,b:{row:'w',from:0,evap:100},rl:'水 100 g 蒸発・20℃',ttl:'② 蒸発させて 20℃',say:'変わったのは2つ。<b>温度</b>(左の基準が 20℃ に変わる)と<b>水の量</b>(右の水が蒸発した分だけ減る)。'},
+   {k:'calc',a:{lb:'はじめに溶けていた',ref:[0,'u']},b:{lb:'最後に溶けていられる',ref:[1,'u']},r:'析出量',fx:1,ttl:'③ 析出量'}],
+  pt:'②の表は「減ったあとの水」と「20℃ の溶解度」で比をとる。蒸発と冷却を1つずつ分けて考えなくてよい。'},
+ {g:4,nm:'水和物を溶かす',s:'CuSO4',
+  q:'CuSO<sub>4</sub>·5H<sub>2</sub>O の結晶 50 g をすべて水に溶かして、20℃ の飽和溶液をつくりたい。水を何 g 加えればよいか。(式量 CuSO<sub>4</sub> = 160、H<sub>2</sub>O = 18、CuSO<sub>4</sub>·5H<sub>2</sub>O = 250)',
+  steps:[
+   {k:'hyd',m:50,ttl:'① 結晶 50 g の中身',say:'CuSO<sub>4</sub>·5H<sub>2</sub>O の結晶には<b>水和水</b>がふくまれる。左は 1 mol(250 g)の中身。結晶 50 g は何倍?'},
+   {k:'tab',T:20,b:{row:'u',from:0},rl:'20℃ の飽和溶液',ttl:'② 20℃ で比べる',say:'溶けた溶質は、結晶の中の CuSO<sub>4</sub> だけ。右は<b>溶質の行</b>から埋めて、比を決めよう。'},
+   {k:'calc',a:{lb:'飽和溶液に必要な水',ref:[1,'w']},b:{lb:'結晶の水和水',ref:[0,'w'],h:'結晶の中の水(①の表の右の水)。溶かすと溶液の水になる。'},r:'加える水',ttl:'③ 加える水'}],
+  pt:'溶解度は無水物 CuSO<sub>4</sub> の質量で表す。結晶を溶かすと、水和水も溶液の水になるので、加える水はその分だけ少なくてよい。'},
+ {g:4,nm:'水和物は何 g 溶ける?',s:'CuSO4',
+  q:'60℃ の水 100 g に、CuSO<sub>4</sub>·5H<sub>2</sub>O の結晶は最大何 g まで溶けるか。小数第1位まで答えよ。(式量は前の問題と同じ)',
+  steps:[
+   {k:'hyd',m:'x',ttl:'① 結晶 x g の中身',say:'溶かす結晶を <i>x</i> g とする。結晶 <i>x</i> g の中の CuSO<sub>4</sub> と水は、<i>x</i> の何倍?'},
+   {k:'solve',T:60,base:{u:0,w:100,s:100},sg:1,hyd:0,ttl:'② 60℃ で比べる',say:'溶かしたあとの液は、<b>溶質も水も</b>結晶の分だけ増える。この液が 60℃ の飽和溶液だから、比は左と同じ。'}],
+  pt:'水和物を溶かすと、水和水の分だけ溶液の水がふえる。溶質 : 水 = 溶解度 : 100 を x の式で立てる。'},
+ {g:4,nm:'冷やすと水和物が出る',s:'CuSO4',
+  q:'60℃ の CuSO<sub>4</sub> の飽和溶液 210 g を 20℃ まで冷やすと、CuSO<sub>4</sub>·5H<sub>2</sub>O の結晶が析出した。析出した結晶は何 g か。小数第1位まで答えよ。',
+  steps:[
+   {k:'tab',T:60,b:{row:'s',v:210},rl:'60℃ の飽和溶液',ttl:'① 60℃ で比べる'},
+   {k:'hyd',m:'x',ttl:'② 結晶 x g の中身',say:'析出する結晶を <i>x</i> g とする。結晶は<b>水和水</b>をふくむから、溶質だけでなく<b>水も持っていく</b>。'},
+   {k:'solve',T:20,from:0,sg:-1,hyd:1,ttl:'③ 20℃ で比べる',say:'結晶が出ていくと、溶質も<b>水も</b>減る(「水は変わらない」が成り立たない)。残った液は 20℃ の飽和溶液だから、比は左と同じ。'}],
+  pt:'水和物が析出すると、結晶の中の水の分だけ溶液の水も減る。残った液が飽和溶液であることを使って式を立てる。'}
+];
+const R6=v=>Math.round(v*1e6)/1e6;
+function compute(P){
+  const sb=SUB[P.s],out=[];
+  P.steps.forEach(st=>{
+    const c={k:st.k};
+    if(st.k==='tab'||st.k==='solve'){c.T=st.T;c.S=sb.sol[st.T];c.L={u:c.S,w:100,s:100+c.S};}
+    if(st.k==='tab'){
+      const b=st.b;let v=b.v;
+      if(v==null){v=out[b.from].R[b.row];if(b.evap)v-=b.evap;}
+      c.row=b.row;c.bv=R6(v);c.kk=R6(v/c.L[b.row]);
+      c.R={u:R6(c.L.u*c.kk),w:R6(c.L.w*c.kk),s:R6(c.L.s*c.kk)};
+    }else if(st.k==='judge'){
+      c.put=st.put;c.max=out[st.ref[0]].R[st.ref[1]];
+      c.ans=st.put<c.max-1e-9?'un':st.put>c.max+1e-9?'over':'sat';
+    }else if(st.k==='calc'){
+      const val=t=>t.v!=null?t.v:out[t.ref[0]].R[t.ref[1]];
+      c.a=val(st.a);c.b=val(st.b);c.r=R6(c.a-c.b);
+    }else if(st.k==='hyd'){
+      const h=sb.hyd;c.L={u:h.M,w:h.n*h.Mw,s:h.M+h.n*h.Mw};
+      if(st.m==='x'){c.x=true;c.R={u:R6(c.L.u/c.L.s),w:R6(c.L.w/c.L.s)};}
+      else{c.kk=R6(st.m/c.L.s);c.R={u:R6(c.L.u*c.kk),w:R6(c.L.w*c.kk),s:st.m};}
+    }else if(st.k==='solve'){
+      const b=st.base||out[st.from].R,h=out[st.hyd],g=st.sg;
+      c.u0=b.u;c.w0=b.w;c.s0=b.s;c.au=g*h.R.u;c.aw=g*h.R.w;c.as=g;c.sg=g;
+      // 溶質 : 水 = S : 100 →(u0 + au x)×100 = S×(w0 + aw x)
+      c.x=(100*c.u0-c.S*c.w0)/(c.S*c.aw-100*c.au);
+      c.xr=Math.round(c.x*10)/10;
+      c.R={u:c.u0+c.au*c.x,w:c.w0+c.aw*c.x,s:c.s0+c.as*c.x};
+    }
+    out.push(c);
+  });
+  return out;
+}
+if(typeof module!=='undefined')module.exports={SUB,PROBS,compute};
+</script>
+<script>
+// ===================== 画面 =====================
+const $=CG.$,KEY='solubility-ratio';
+const ROWS=['u','w','s'],ROWN={u:'溶質',w:'水',s:'溶液'};
+const nf=v=>String(Math.round(v*10000)/10000);
+const near=(a,b,t)=>Math.abs(a-b)<=(t||1e-6);
+const XI='<i>x</i>';
+function tpl(s,C){return String(s||'').replace(/\{(\d+)\.(\w)\}/g,(m,i,r)=>nf(C[+i].R[r]));}
+
+// ---- 記録(消えても困らないもの。保存できなければ記録なしで動く) ----
+function loadStars(){try{const v=JSON.parse(localStorage.getItem(CG.PRE+KEY+':stars')||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
+function saveStars(a){try{localStorage.setItem(CG.PRE+KEY+':stars',JSON.stringify(a));}catch(e){}}
+
+let S=null,Q=null;
+
+function startRun(only){
+  S={list:only==null?PROBS.map((_,i)=>i):[only],i:0,score:0,res:[],single:only!=null,combo:0};
+  $('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');
+  loadQ();window.scrollTo(0,0);
+}
+function loadQ(){
+  const P=PROBS[S.list[S.i]],C=compute(P);
+  Q={P:P,C:C,cells:[],sel:null,input:'',miss:0,kdone:{},judge:{},jng:null,fx:{},anim:{},done:false,msg:null,padHidden:false};
+  P.steps.forEach((st,si)=>build(si));
+  // 縮尺: 問題の中でいちばん重いビーカーが枠に収まるように(左右・各表で共通)
+  let mx=1;
+  C.forEach((c,si)=>{
+    if(c.L&&c.k!=='hyd')mx=Math.max(mx,c.L.s);
+    if(c.k==='tab')mx=Math.max(mx,c.R.s);
+    if(c.k==='solve')mx=Math.max(mx,c.s0,c.R.s+(c.sg<0?c.x:0),c.s0+(c.sg>0?c.x:0));
+    if(c.k==='calc'&&P.steps[si].fx!=null)mx=Math.max(mx,C[P.steps[si].fx].R.w+c.a);
+  });
+  Q.scale=94/mx;
+  hud();renderTask();selectNext(true);render();
+}
+function addCell(si,t,row,ans,o){const c=Object.assign({si:si,t:t,row:row||'',ans:ans,val:'',ok:false,tries:0},o||{});Q.cells.push(c);return c;}
+function build(si){
+  const P=Q.P,st=P.steps[si],C=Q.C[si];
+  if(st.k==='tab'){
+    const lf=st.lf||P.lf||'s';
+    ROWS.forEach(r=>{if(lf==='all'||r==='s')addCell(si,'L',r,C.L[r]);});
+    if(st.b.v==null)addCell(si,'R',st.b.row,C.R[st.b.row],{basis:true});
+    addCell(si,'k',st.b.row,C.kk);
+    ROWS.forEach(r=>{if(r!==st.b.row)addCell(si,'R',r,C.R[r]);});
+  }else if(st.k==='calc'){
+    addCell(si,'ca','',C.a);addCell(si,'cb','',C.b);addCell(si,'cr','',C.r);
+  }else if(st.k==='hyd'){
+    addCell(si,'L','w',C.L.w);
+    if(!C.x)addCell(si,'k','s',C.kk);
+    addCell(si,'R','u',C.R.u);addCell(si,'R','w',C.R.w);
+  }else if(st.k==='solve'){
+    addCell(si,'L','s',C.L.s);addCell(si,'x','',C.xr,{tol:.05,exact:C.x});
+  }
+}
+const cellOf=(si,t,r)=>Q.cells.find(c=>c.si===si&&c.t===t&&c.row===(r||''));
+function stepDone(si){
+  const st=Q.P.steps[si];
+  if(st.k==='judge')return Q.judge[si]==='ok';
+  if(Q.cells.some(c=>c.si===si&&!c.ok))return false;
+  if(st.k==='calc'&&st.fx!=null&&!Q.fx[st.fx])return false;
+  if(st.k==='solve'&&!Q.fx[si])return false;
+  return true;
+}
+function active(){for(let i=0;i<Q.P.steps.length;i++)if(!stepDone(i))return i;return Q.P.steps.length;}
+function selectNext(quiet){
+  const a=active();
+  Q.sel=Q.cells.find(c=>c.si===a&&!c.ok)||null;
+  Q.input='';Q.padHidden=false;
+  if(!quiet)render();
+}
+function hud(){
+  $('hNo').textContent=(S.i+1)+'/'+S.list.length;
+  $('hScore').textContent=CG.fmt(S.score);
+  $('hMiss').textContent=Q.miss;
+}
+
+// ---- 問題文と溶解度曲線 ----
+function temps(){const a=[];Q.C.forEach(c=>{if(c.T!=null&&a.indexOf(c.T)<0)a.push(c.T);});return a;}
+function renderTask(){
+  const P=Q.P,sb=SUB[P.s];
+  let h='<div><span class="sr-stg">'+STAGES[P.g]+'</span><div class="sr-nm">'+(S.list[S.i]+1)+'. '+P.nm+'</div>'
+   +'<div class="sr-qt">'+P.q+'</div>'
+   +'<div class="sr-sol">'+sb.f+' の溶解度(g/100 g 水)'+temps().map(T=>'<span>'+T+'℃ <b>'+sb.sol[T]+'</b></span>').join('')+'</div></div>'
+   +'<details class="sr-gr" id="gr"'+(innerWidth>=900?' open':'')+'><summary>溶解度曲線を見る</summary><div id="grs"></div></details>';
+  $('task').innerHTML=h;
+}
+function graphSVG(){
+  const sb=SUB[Q.P.s],d=sb.sol,Ts=Object.keys(d).map(Number).sort((a,b)=>a-b);
+  const tMax=Ts[Ts.length-1],vMax=Math.max(...Ts.map(t=>d[t])),step=vMax<=60?10:vMax<=120?20:40,yMax=Math.ceil(vMax/step)*step;
+  const W=300,H=170,l=34,r=10,t=10,b=28,X=v=>l+v/tMax*(W-l-r),Y=v=>H-b-v/yMax*(H-b-t);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="溶解度曲線">';
+  for(let v=0;v<=yMax;v+=step)s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e3dff7"/><text x="'+(l-4)+'" y="'+(Y(v)+4)+'" font-size="10" text-anchor="end" fill="#6b6690">'+v+'</text>';
+  Ts.forEach(T=>{s+='<line y1="'+t+'" y2="'+(H-b)+'" x1="'+X(T)+'" x2="'+X(T)+'" stroke="#eeebfa"/><text x="'+X(T)+'" y="'+(H-b+13)+'" font-size="10" text-anchor="middle" fill="#6b6690">'+T+'</text>';});
+  s+='<text x="'+(W-r)+'" y="'+(H-3)+'" font-size="10" text-anchor="end" fill="#6b6690">温度(℃)</text><text x="4" y="'+(t+2)+'" font-size="9.5" fill="#6b6690" transform="rotate(0)">g</text>';
+  const p=Ts.map(T=>[X(T),Y(d[T])]);
+  let path='M'+p[0][0]+' '+p[0][1];
+  for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+    path+=' C'+(p1[0]+(p2[0]-p0[0])/6)+' '+(p1[1]+(p2[1]-p0[1])/6)+' '+(p2[0]-(p3[0]-p1[0])/6)+' '+(p2[1]-(p3[1]-p1[1])/6)+' '+p2[0]+' '+p2[1];}
+  s+='<path d="'+path+'" fill="none" stroke="#2fbf71" stroke-width="3"/>';
+  const a=Q.C[Math.min(active(),Q.C.length-1)],aT=a&&a.T!=null?a.T:null;
+  temps().forEach(T=>{const on=T===aT,x=X(T),y=Y(d[T]);
+    s+='<line x1="'+x+'" x2="'+x+'" y1="'+y+'" y2="'+(H-b)+'" stroke="#1c1740" stroke-dasharray="3 3"/><line x1="'+l+'" x2="'+x+'" y1="'+y+'" y2="'+y+'" stroke="#1c1740" stroke-dasharray="3 3"/>'
+     +'<circle cx="'+x+'" cy="'+y+'" r="'+(on?7:5)+'" fill="'+(on?'#ffcc00':'#fff')+'" stroke="#1c1740" stroke-width="2.5"/>'
+     +'<text x="'+(x+(x>W-60?-9:9))+'" y="'+(y-8)+'" font-size="12" font-weight="800" text-anchor="'+(x>W-60?'end':'start')+'" fill="#1c1740">'+T+'℃ '+d[T]+'</text>';});
+  return s+'</svg>';
+}
+
+// ---- ビーカー(溶質と水を帯の高さで。縮尺は問題ごとに共通) ----
+function beakerSVG(s,blue){
+  const k=Q.scale,X0=15.5,X1=84.5,BY=112,w=X1-X0;
+  let g='',y=BY,top=BY;
+  const cry=s.cry||0;
+  if(cry>0){
+    const hc=Math.max(5,cry*k),n=8;let pts=X0+' '+BY;
+    for(let i=0;i<=n;i++)pts+=' '+(X0+w*i/n)+' '+(BY-hc+(i%2?4:0));
+    pts+=' '+X1+' '+BY;
+    g+='<polygon points="'+pts+'" fill="'+(blue?'#3d7bff':'#fff')+'" stroke="#1c1740" stroke-width="1.8" stroke-linejoin="round"/>';
+    if(hc>12)g+='<text x="50" y="'+(BY-hc/2+4)+'" font-size="10" font-weight="900" text-anchor="middle" fill="'+(blue?'#fff':'#1c1740')+'">結晶</text>';
+    y-=hc;
+  }
+  if(s.split!=null){
+    const hh=s.split*k;g+='<rect x="'+X0+'" y="'+(y-hh)+'" width="'+w+'" height="'+hh+'" fill="#d6f3e3" stroke="#1c1740" stroke-width="1.2"/>'
+      +'<text x="50" y="'+(y-hh/2+6)+'" font-size="17" font-weight="900" text-anchor="middle" fill="#1c1740">?</text>';y-=hh;
+  }else{
+    if(s.w!=null&&s.w>0){const hw=s.w*k;g+='<rect x="'+X0+'" y="'+(y-hw)+'" width="'+w+'" height="'+hw+'" fill="#a8dcff" stroke="#1c1740" stroke-width="1.2"/>';
+      if(hw>15)g+='<text x="50" y="'+(y-hw/2+4)+'" font-size="11" font-weight="900" text-anchor="middle" fill="#1c1740">水</text>';y-=hw;}
+    if(s.u!=null&&s.u>0){const hu=s.u*k;g+='<rect x="'+X0+'" y="'+(y-hu)+'" width="'+w+'" height="'+hu+'" fill="url(#srdot)" stroke="#1c1740" stroke-width="1.2"/>';
+      if(hu>15)g+='<text x="50" y="'+(y-hu/2+4)+'" font-size="11" font-weight="900" text-anchor="middle" fill="#1c1740" stroke="#ffc46b" stroke-width="3" paint-order="stroke">溶質</text>';top=y-hu;y-=hu;}
+    else if(s.uq){g+='<rect x="'+(X0+4)+'" y="'+(y-16)+'" width="'+(w-8)+'" height="14" fill="none" stroke="#d9801a" stroke-width="1.5" stroke-dasharray="3 2"/><text x="50" y="'+(y-5)+'" font-size="11" font-weight="900" text-anchor="middle" fill="#d9801a">溶質 ?</text>';}
+  }
+  if(s.q)g+='<text x="50" y="80" font-size="22" font-weight="900" text-anchor="middle" fill="#b9b5d3">?</text>';
+  if(s.cryQ&&!cry)g+='<polygon points="'+(X1-26)+' '+BY+' '+(X1-18)+' '+(BY-9)+' '+(X1-10)+' '+(BY-5)+' '+(X1-3)+' '+BY+'" fill="#fff" stroke="#1c1740" stroke-width="1.4" stroke-dasharray="2.5 2"/><text x="'+(X1-14)+'" y="'+(BY-12)+'" font-size="10" font-weight="900" text-anchor="middle" fill="#1c1740">?</text>';
+  if(s.fall!=null&&s.fall<1){ // 結晶が沈んでいくところ
+    const e=s.fall*s.fall;for(let i=0;i<7;i++){const x=X0+8+i*(w-16)/6+(i%2?3:-3),y0=(s.fy0||60)+(i*7)%15,yy=y0+(BY-6-y0)*e;
+      g+='<rect x="'+(x-3)+'" y="'+(yy-3)+'" width="6" height="6" transform="rotate(45 '+x+' '+yy+')" fill="'+(blue?'#3d7bff':'#fff')+'" stroke="#1c1740" stroke-width="1.3"/>';}
+  }
+  g+='<path d="M10 6 L14 10 L14 110 Q14 114 18 114 L82 114 Q86 114 86 110 L86 10 L90 6" fill="none" stroke="#1c1740" stroke-width="3" stroke-linejoin="round"/>';
+  for(let m=1;m<=4;m++)g+='<line x1="78" x2="86" y1="'+(114-m*22)+'" y2="'+(114-m*22)+'" stroke="#1c1740" stroke-width="1.2" opacity=".35"/>';
+  return '<svg viewBox="0 0 100 118" aria-hidden="true">'+g+'</svg>';
+}
+function fxTarget(si){return Q.P.steps.some(st=>st.k==='calc'&&st.fx===si);}
+function bkL(si){const C=Q.C[si];return {u:C.L.u,w:C.L.w};}
+function bkR(si){
+  const st=Q.P.steps[si],C=Q.C[si];
+  if(Q.anim[si])return Q.anim[si];
+  if(Q.fx[si])return Q.fx[si];
+  if(st.k==='solve')return C.sg<0?{u:C.u0,w:C.w0,cryQ:true}:{w:C.w0,uq:true};
+  if(Q.kdone[si])return {u:C.R.u,w:C.R.w,cryQ:fxTarget(si)};
+  const bc=cellOf(si,'R',st.b.row);
+  if(bc&&!bc.ok)return {q:true};
+  if(st.b.row==='s')return {split:C.R.s};
+  if(st.b.row==='w')return {w:C.R.w,uq:true};
+  return {u:C.R.u};
+}
+function drawBeakers(){
+  const blue=!!SUB[Q.P.s].hyd;
+  Q.P.steps.forEach((st,si)=>{
+    const l=$('bk'+si+'L'),r=$('bk'+si+'R');
+    if(l)l.innerHTML=beakerSVG(bkL(si),blue);
+    if(r)r.innerHTML=beakerSVG(bkR(si),blue);
+  });
+}
+// from → to へなめらかに(結晶が沈む)
+function animate(si,from,to,done){
+  const t0=performance.now(),dur=1100,blue=!!SUB[Q.P.s].hyd;
+  const fy0=114-((from.u||0)+(from.w||0))*Q.scale+4;
+  (function step(t){
+    const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3),L=(a,b)=>(a||0)+((b||0)-(a||0))*e;
+    Q.anim[si]={u:L(from.u,to.u),w:L(from.w,to.w),cry:L(from.cry,to.cry),fall:k,fy0:fy0};
+    const el=$('bk'+si+'R');if(el)el.innerHTML=beakerSVG(Q.anim[si],blue);
+    if(k<1)requestAnimationFrame(step);else{delete Q.anim[si];Q.fx[si]=to;done&&done();}
+  })(t0);
+}
+
+// ---- 描画 ----
+function cellLabel(c){
+  const st=Q.P.steps[c.si];
+  if(c.t==='k')return '比(右 ÷ 左)';
+  if(c.t==='ca')return tpl(st.a.lb,Q.C);
+  if(c.t==='cb')return tpl(st.b.lb,Q.C);
+  if(c.t==='cr')return st.r;
+  if(c.t==='x')return '結晶 x (g)';
+  return (c.t==='L'?'左(基準)':'右(問題)')+'の'+(st.k==='hyd'&&c.row==='s'?'結晶':ROWN[c.row])+(st.k==='hyd'&&Q.C[c.si].x&&c.t==='R'?'(x の何倍)':'');
+}
+function cellH(c,cls,pre,post){
+  // c: セル(なければ固定の値)。pre/post は「×」や「x」
+  const a=active();
+  if(!c)return '';
+  let k='sr-c bl'+(cls||'');
+  let inner='';
+  if(c.ok){k='sr-c ok'+(cls||'');inner=(pre||'')+nf(c.ans)+(post||'');}
+  else if(c===Q.sel){k+=' sel';inner=(pre||'')+(Q.input||'')+'<span class="cur"></span>'+(Q.input&&post?post:'');}
+  else{if(c.si!==a)k+=' wait';inner=(pre||'')+(c.shown||'')+'';}
+  if(c.ng)k+=' ng';
+  return '<div class="'+k+'" data-c="'+Q.cells.indexOf(c)+'" role="button" aria-label="'+cellLabel(c).replace(/<[^>]+>/g,'')+'">'+inner+'</div>';
+}
+function giv(v,cls,post){return '<div class="sr-c gv'+(cls||'')+'">'+v+(post||'')+'</div>';}
+function sayBox(si){
+  const m=Q.msg&&Q.msg.si===si?Q.msg:null;
+  let t,c='';
+  if(m){t=m.t;c=m.c;}else t=guideText(si);
+  if(!t)return '';
+  return '<div class="sr-say"><img src="img/gorilla.png" alt="" width="42" height="42"><div class="'+c+'">'+t+'</div></div>';
+}
+function guideText(si){
+  const P=Q.P,st=P.steps[si],C=Q.C[si],c=Q.sel&&Q.sel.si===si?Q.sel:null,f=SUB[P.s].f;
+  if(P.guide&&c){
+    if(c.t==='L'&&c.row==='u')return '溶解度 '+C.S+' は「'+C.T+'℃ の<b>水 100 g</b> に '+f+' が <b>'+C.S+' g</b> まで溶ける」という意味。左の溶質のマスに入れよう。';
+    if(c.t==='L'&&c.row==='w')return '溶解度はいつも<b>水 100 g</b> あたり。左の水は 100 g。';
+    if(c.t==='L'&&c.row==='s')return '<b>溶液 = 溶質 + 水</b>。これで左の「基準」ができた。';
+    if(c.t==='k')return '右で分かっているのは'+ROWN[c.row]+' '+nf(C.bv)+' g。左の'+ROWN[c.row]+'の何倍? <b>右 ÷ 左</b> を ×□ に入れよう。';
+    if(c.t==='R')return '飽和溶液なら、<b>どの行も同じ ×'+nf(C.kk)+'</b>。左 × '+nf(C.kk)+' で埋めよう。';
+  }
+  if(st.k==='judge')return '入れた量と、この水に溶ける最大量(①の表の右の溶質)をくらべよう。';
+  if(st.say&&(!c||c===Q.cells.find(x=>x.si===si)))return st.say;
+  if(st.k==='tab'){
+    if(c&&c.t==='L')return c.row==='s'?'<b>溶液 = 溶質 + 水</b>。':'溶解度は水 100 g あたりの値。';
+    if(c&&c.t==='R'&&c.basis)return st.b.evap?'<b>蒸発させたら水が減る</b>。前の表の水から、蒸発した '+st.b.evap+' g を引く。':st.b.row==='u'?'溶けた溶質は、結晶の中の CuSO<sub>4</sub>(①の表の右の溶質)。':'<b>冷却しても水の量は変わらない</b>。出ていくのは溶質(結晶)だけ。';
+    if(c&&c.t==='k')return '比は<b>分かっている行</b>からつくる。'+ROWN[c.row]+'の行で 右 ÷ 左。';
+    if(c&&c.t==='R')return '飽和溶液なら、<b>左右の比はどの行も同じ</b>。左 × 比。';
+  }
+  if(st.k==='calc'){
+    if(c&&c.t==='cr')return '引き算をしよう。';
+    return '析出量・溶け残りは<b>溶質の差</b>で求める。上の表から数字を拾おう。';
+  }
+  if(st.k==='hyd'){
+    if(c&&c.t==='L')return '5H<sub>2</sub>O の質量 = 5 × 18。';
+    if(c&&c.t==='k')return '結晶の行で 右 ÷ 左。';
+    if(c&&c.t==='R')return C.x?'CuSO<sub>4</sub> は結晶の 160/250、水は 90/250。小数で入れよう。':'左 × 比。';
+  }
+  if(st.k==='solve'){
+    if(c&&c.t==='L')return '<b>溶液 = 溶質 + 水</b>。';
+    if(c&&c.t==='x')return '溶質 : 水 = '+C.S+' : 100 の式を '+XI+' について解こう。答えは小数第1位まで。';
+  }
+  return '';
+}
+function stepHTML(si,act){
+  const P=Q.P,st=P.steps[si],C=Q.C[si],done=si<act,kind=(st.k==='tab'||st.k==='solve')?'tb':'ot';
+  const nTab=P.steps.filter(s=>s.k==='tab'||s.k==='solve').length;
+  let h='<div class="panel sr-step '+kind+(kind==='tb'&&nTab<2?' solo':'')+(done?' done':'')+'" id="st'+si+'">';
+  h+='<div class="sr-sh"><span class="n">STEP '+(si+1)+'</span>'+st.ttl+(done?'<span class="ok">OK</span>':'')+'</div>';
+  if(st.k==='tab'||st.k==='solve'||st.k==='hyd'){
+    const hy=st.k==='hyd',kd=hy?(C.x||cellOf(si,'k','s').ok):st.k==='tab'&&Q.kdone[si],kk=hy?(C.x?XI+'/'+C.L.s:nf(C.kk)):nf(C.kk);
+    h+='<div class="sr-grid">';
+    if(hy){
+      const hf=SUB[P.s].hyd.f;
+      h+='<div></div><div class="sr-ch">'+hf+'<small>1 mol(式量)</small></div><div></div><div class="sr-ch r">結晶 '+(C.x?XI:nf(st.m))+' g<small>'+(C.x?'出てくる・溶かす結晶':'溶かす結晶')+'</small></div>';
+      const lab={u:'CuSO<sub>4</sub>',w:'水和水',s:'結晶'};
+      ROWS.forEach(r=>{
+        h+='<div class="sr-rl '+r+'" style="font-size:10.5px">'+lab[r]+'</div>';
+        const lc=cellOf(si,'L',r);h+=lc?cellH(lc):giv(nf(C.L[r]));
+        if(r==='s')h+=C.x?'<div class="sr-ar on">×'+kk+'</div>':cellH(cellOf(si,'k','s'),' k','<span class="pre">×</span>');
+        else h+='<div class="sr-ar'+(kd?' on':'')+'">×'+(kd?kk:'?')+'</div>';
+        if(r==='s')h+=giv(C.x?XI:nf(st.m),' kn');
+        else h+=cellH(cellOf(si,'R',r),'',null,C.x?'<span class="x">x</span>':'');
+      });
+      h+='</div>';
+      if(C.x&&stepDone(si))h+='<div class="sr-note">結晶 '+XI+' g = CuSO<sub>4</sub> <b>'+nf(C.R.u)+XI+'</b> g + 水和水 <b>'+nf(C.R.w)+XI+'</b> g</div>';
+    }else{
+      h+='<div></div><div class="sr-ch">基準<small>'+C.T+'℃ 溶解度 '+C.S+'</small></div><div></div><div class="sr-ch r">問題<small>'+(st.rl||(C.sg<0?C.T+'℃ に冷やしたあと':'溶かしたあと'))+'</small></div>';
+      h+='<div class="sr-gu">g</div><div class="sr-bk" id="bk'+si+'L"></div><div class="sr-kb'+(kd||Q.fx[si]&&st.k==='solve'?' on':'')+'">'+(st.k==='solve'&&Q.fx[si]?'<span style="font-size:13px">同じ比</span>':'×'+(kd?kk:'?'))+'</div><div class="sr-bk" id="bk'+si+'R"></div>';
+      ROWS.forEach(r=>{
+        h+='<div class="sr-rl '+r+'">'+ROWN[r]+'</div>';
+        const lc=cellOf(si,'L',r);h+=lc?cellH(lc):giv(nf(C.L[r]));
+        if(st.k==='tab'){
+          if(r===st.b.row)h+=cellH(cellOf(si,'k',r),' k','<span class="pre">×</span>');
+          else h+='<div class="sr-ar'+(kd?' on':'')+'">×'+(kd?kk:'?')+'</div>';
+          const rc=cellOf(si,'R',r),an=(st.ans||[]).indexOf(r)>=0?' an':'';
+          h+=rc?cellH(rc,an):giv(nf(C.R[r]),' kn');
+        }else{ // solve: 右は x の式
+          h+='<div class="sr-ar'+(Q.fx[si]?' on sm':'')+'">'+(Q.fx[si]?'同じ比':'×?')+'</div>';
+          const c0=C[r+'0'],ca=C['a'+r];
+          let e=(c0?nf(c0)+' ':'')+(ca<0?'− ':c0?'+ ':'')+(Math.abs(ca)===1?'':nf(Math.abs(ca)))+'<span class="x">x</span>';
+          h+='<div class="sr-c ex">'+e+'</div>';
+        }
+      });
+      h+='</div>';
+      if(st.k==='tab'&&st.b.from!=null){
+        const pv=nf(Q.C[st.b.from].R[st.b.row]);
+        h+='<div class="sr-note"><b>右の'+ROWN[st.b.row]+'</b>: '+(st.b.evap?'STEP '+(st.b.from+1)+' の水 '+pv+' g − 蒸発させた水 '+st.b.evap+' g'
+          :st.b.row==='u'?'結晶の中の CuSO<sub>4</sub>(STEP '+(st.b.from+1)+' の右の溶質)':'STEP '+(st.b.from+1)+' の水と同じ(冷やしても水は減らない)')+'</div>';
+      }
+      if(st.k==='solve'){
+        const eu='('+(C.u0?nf(C.u0)+' '+(C.au<0?'−':'+')+' ':'')+nf(Math.abs(C.au))+XI+')',ew='('+nf(C.w0)+' '+(C.aw<0?'−':'+')+' '+nf(Math.abs(C.aw))+XI+')';
+        h+='<div class="sr-eqn">右の液も'+C.T+'℃ の<b>飽和溶液</b> → 溶質 : 水 = 左と同じ比<br><span class="num">'+eu+' : '+ew+' = '+C.S+' : 100</span>'
+          +'<div class="sr-xrow">'+XI+' = '+cellH(cellOf(si,'x'),' an')+' g</div><div style="font-size:11px;color:var(--mut)">小数第1位まで</div></div>';
+      }
+    }
+  }else if(st.k==='judge'){
+    const j=Q.judge[si],f=SUB[P.s].f;
+    h+='<div class="sr-jq">入れた '+f+' <span class="num">'+nf(C.put)+'</span> g ／ この水に溶ける最大量 <span class="num">'+nf(C.max)+'</span> g</div><div class="sr-jbs">';
+    [['un','すべて溶ける','まだ溶ける(不飽和)'],['sat','ちょうど飽和',''],['over','溶け残る','']].forEach(o=>{
+      const cl=j==='ok'&&o[0]===C.ans?' ok':Q.jng===si+':'+o[0]?' ng':'';
+      h+='<button type="button" class="sr-jb'+cl+'" data-j="'+o[0]+'"'+(j==='ok'?' disabled':'')+'>'+o[1]+(o[2]?'<small>'+o[2]+'</small>':'')+'</button>';
+    });
+    h+='</div>';
+  }else if(st.k==='calc'){
+    h+='<div class="sr-calc"><div><div class="lb">'+tpl(st.a.lb,Q.C)+'</div>'+cellH(cellOf(si,'ca'))+'</div><div class="op">−</div>'
+      +'<div><div class="lb">'+tpl(st.b.lb,Q.C)+'</div>'+cellH(cellOf(si,'cb'))+'</div><div class="op">=</div>'
+      +'<div><div class="lb">'+st.r+' (g)</div>'+cellH(cellOf(si,'cr'),' an')+'</div></div>';
+  }
+  if(si===act)h+=sayBox(si);
+  return h+'</div>';
+}
+function render(){
+  const act=active();
+  let h='';
+  Q.P.steps.forEach((st,si)=>{if(si<=act)h+=stepHTML(si,act);});
+  if(Q.done)h+=clearHTML();
+  $('steps').innerHTML=h;
+  drawBeakers();
+  const gs=$('grs');if(gs)gs.innerHTML=graphSVG();
+  const pad=$('pad'),on=!!Q.sel&&!Q.done&&!Q.padHidden;
+  pad.classList.toggle('hidden',!on);document.body.classList.toggle('sr-padon',on);
+  if(on)$('padLb').innerHTML='入力中: STEP '+(Q.sel.si+1)+' '+cellLabel(Q.sel);
+}
+
+// ---- 入力 ----
+$('steps').addEventListener('click',e=>{
+  const el=e.target.closest('[data-c]');
+  if(el){
+    const c=Q.cells[+el.dataset.c];
+    if(!c||c.ok||c.si!==active()||Q.done)return;
+    CG.sfx.tap();Q.sel=c;Q.input='';Q.padHidden=false;render();ensureVis();return;
+  }
+  const jb=e.target.closest('[data-j]');
+  if(jb&&!jb.disabled)judge(active(),jb.dataset.j);
+  const nb=e.target.closest('#bNext');
+  if(nb){CG.sfx.tap();next();}
+});
+const KEYS=[['7'],['8'],['9'],['⌫','fn'],['C','fn'],['4'],['5'],['6'],['0'],['1'],['2'],['3'],['.'],['決定','go']];
+$('keys').innerHTML=KEYS.map(k=>'<button type="button" class="'+(k[1]||'')+'" data-k="'+k[0]+'">'+k[0]+'</button>').join('');
+$('keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k);});
+$('padX').onclick=()=>{Q.padHidden=true;render();};
+document.addEventListener('keydown',e=>{
+  if(!Q||!Q.sel||Q.done||$('play').classList.contains('hidden'))return;
+  if(/^[0-9]$/.test(e.key))press(e.key);
+  else if(e.key==='.')press('.');
+  else if(e.key==='Backspace'){press('⌫');e.preventDefault();}
+  else if(e.key==='Enter'){press('決定');e.preventDefault();}
+  else if(e.key==='Escape'){Q.padHidden=true;render();}
+});
+function press(k){
+  const c=Q.sel;if(!c||Q.done)return;
+  if(k==='決定'){commit();return;}
+  CG.sfx.tap();
+  let s=Q.input;
+  if(k==='⌫')s=s.slice(0,-1);
+  else if(k==='C')s='';
+  else if(k==='.'){if(s.indexOf('.')<0)s=(s===''?'0':s)+'.';}
+  else if(s.replace('.','').length<6)s=(s==='0'?'':s)+k;
+  Q.input=s;Q.padHidden=false;render();
+}
+function ensureVis(){
+  const el=document.querySelector('.sr-c.sel');if(!el)return;
+  const r=el.getBoundingClientRect(),pad=$('pad'),ph=pad.classList.contains('hidden')?0:pad.offsetHeight,lim=innerHeight-ph-14;
+  // ゴリラのヒントも、選んだマスといっしょにテンキーの上に見えるように
+  const sy=document.querySelector('.sr-say'),sb=sy?sy.getBoundingClientRect().bottom:0;
+  if(sy&&sb>lim&&sb-r.top<lim-80){window.scrollBy({top:sb-lim+10,behavior:'smooth'});return;}
+  if(r.bottom>lim)window.scrollBy({top:r.bottom-lim+30,behavior:'smooth'});
+  else if(r.top<74)window.scrollBy({top:r.top-110,behavior:'smooth'});
+}
+function commit(){
+  const c=Q.sel;if(!c||Q.input===''||Q.input==='.')return;
+  const v=parseFloat(Q.input);if(!isFinite(v))return;
+  const ok=c.t==='x'?near(v,c.exact,c.tol):near(v,c.ans);
+  if(ok){
+    c.ok=true;S.combo++;CG.sfx.ok(S.combo);Q.input='';Q.msg=null;
+    const st=Q.P.steps[c.si];
+    if(c.t==='k'&&st.k==='tab'){Q.kdone[c.si]=true;Q.msg={si:c.si,c:'ok',t:'×'+nf(c.ans)+' が決まった! 飽和溶液だから、<b>ほかの行にも同じ ×'+nf(c.ans)+'</b>。'};}
+    afterOk(c);
+  }else{
+    c.tries++;Q.miss++;S.combo=0;CG.sfx.ng();
+    let t=hint(c,v);
+    if(c.tries>=3)t+='<br>答えは <b>'+(c.t==='x'?nf(c.ans):nf(c.ans))+'</b>。入れて先へ進もう。';
+    Q.msg={si:c.si,c:'ng',t:t};Q.input='';c.ng=true;hud();render();c.ng=false;ensureVis();
+  }
+}
+function afterOk(c){
+  const si=c.si,st=Q.P.steps[si];
+  // 析出のアニメーション(引き算が終わったとき / x が求まったとき)
+  if(st.k==='calc'&&st.fx!=null&&Q.cells.filter(x=>x.si===si).every(x=>x.ok)){
+    const C=Q.C[si],R=Q.C[st.fx].R;Q.sel=null;render();
+    if(C.r>0){Q.msg={si:si,c:'ok',t:'溶けていられない '+nf(C.r)+' g が結晶になって出てくる!'};render();}
+    animate(st.fx,{u:C.a,w:R.w,cry:0},{u:C.b,w:R.w,cry:C.r},proceed);
+    return;
+  }
+  if(st.k==='solve'&&c.t==='x'){
+    const C=Q.C[si];Q.sel=null;render();
+    if(C.sg<0)animate(si,{u:C.u0,w:C.w0,cry:0},{u:C.R.u,w:C.R.w,cry:C.x},proceed);
+    else animate(si,{u:0,w:C.w0,cry:C.x},{u:C.R.u,w:C.R.w,cry:0},proceed);
+    return;
+  }
+  proceed();
+}
+function proceed(){
+  const before=Q.sel?Q.sel.si:null,a=active();
+  if(a>=Q.P.steps.length){clearQ();return;}
+  selectNext(true);render();
+  if(before!==a||before==null){const el=$('st'+a);if(el&&a>0)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60);}
+  else ensureVis();
+}
+function judge(si,v){
+  const C=Q.C[si];
+  if(v===C.ans){Q.judge[si]='ok';Q.jng=null;S.combo++;CG.sfx.ok(S.combo);
+    Q.msg={si:si+1,c:'ok',t:C.ans==='un'?'入れた量のほうが少ない。<b>すべて溶ける</b>(不飽和)。':C.ans==='over'?'入れた量のほうが多い。<b>溶け残る</b>。':'ちょうど飽和。'};
+    proceed();}
+  else{Q.jng=si+':'+v;Q.miss++;S.combo=0;CG.sfx.ng();hud();
+    Q.msg={si:si,c:'ng',t:'入れた '+nf(C.put)+' g と、この水に溶ける最大量 '+nf(C.max)+' g の大小をくらべよう。'};render();}
+}
+function hint(c,v){
+  const P=Q.P,st=P.steps[c.si],C=Q.C[c.si];
+  if(st.k==='tab'){
+    if(c.t==='L'){
+      if(c.row==='s')return '<b>溶液 = 溶質 + 水</b>。左は '+nf(C.L.u)+' + 100。';
+      if(c.row==='w')return '溶解度はいつも<b>水 100 g</b> あたりの値。基準の水は 100 g。';
+      return '溶解度 = 水 100 g に溶ける溶質の最大量(g)。'+C.T+'℃ の溶解度を問題文の下で見よう。';
+    }
+    if(c.t==='k'){
+      const L=C.L[c.row],R=C.bv;
+      if(near(v,L/R,2e-3))return '逆になっている。比 = <b>問題(右) ÷ 基準(左)</b>。';
+      if(c.row==='s'&&near(v,R/100,1e-6))return '溶液の行どうしでくらべる。右の溶液 '+nf(R)+' ÷ 左の溶液 '+nf(L)+'(水の 100 ではない)。';
+      return '比は<b>分かっている行</b>からつくる。'+ROWN[c.row]+'の行: 右 '+nf(R)+' ÷ 左 '+nf(L)+'。';
+    }
+    if(c.t==='R'&&c.basis){
+      const pv=Q.C[st.b.from].R[st.b.row];
+      if(st.b.evap){
+        if(near(v,pv))return '<b>蒸発させたら水が減る</b>。前の水 '+nf(pv)+' g のままではない。';
+        return '水 = 前の表の水 − 蒸発させた水('+st.b.evap+' g)。';
+      }
+      if(st.b.row==='u')return '溶けた溶質は、結晶の中の CuSO<sub>4</sub>。STEP '+(st.b.from+1)+' の右の溶質を見よう。';
+      return '<b>冷却しても水の量は変わらない</b>(出ていくのは溶質の結晶だけ)。STEP '+(st.b.from+1)+' の右の水を見よう。';
+    }
+    if(c.t==='R'){
+      if(st.b.row==='s'&&c.row==='u'&&near(v,C.bv*C.S/100,1e-3))return '溶解度は<b>水 100 g あたり</b>。溶液 '+nf(C.bv)+' g に '+C.S+'/100 をかけるのはまちがい。溶液の行どうしで比をとろう。';
+      if(!Q.kdone[c.si])return '<b>飽和溶液なら左右の比はどの行も同じ</b>。先に ×比 を決めると早い。';
+      if(c.row==='s')return '<b>溶液 = 溶質 + 水</b>。または 左 × '+nf(C.kk)+'。';
+      return 'どの行も同じ比。左 '+nf(C.L[c.row])+' × '+nf(C.kk)+'。';
+    }
+  }
+  if(st.k==='calc'){
+    if(c.t==='ca')return st.a.h?tpl(st.a.h,Q.C):'左の数は「'+tpl(st.a.lb,Q.C)+'」。上の表(または問題文)から拾おう。';
+    if(c.t==='cb')return st.b.h?tpl(st.b.h,Q.C):'右の数は「'+tpl(st.b.lb,Q.C)+'」。上の表(または問題文)から拾おう。';
+    return '引き算をもう一度: '+nf(C.a)+' − '+nf(C.b)+'。';
+  }
+  if(st.k==='hyd'){
+    if(c.t==='L')return '水和水は 5H<sub>2</sub>O。5 × 18 = ?';
+    if(c.t==='k')return '結晶の行で比: 右 '+nf(st.m)+' ÷ 左 '+nf(C.L.s)+'。';
+    if(C.x)return (c.row==='u'?'CuSO<sub>4</sub> は結晶の 160/250':'水和水は結晶の 90/250')+'。小数にして入れよう。';
+    return '左 × 比('+nf(C.kk)+')。';
+  }
+  if(st.k==='solve'){
+    if(c.t==='L')return '<b>溶液 = 溶質 + 水</b>。';
+    if(C.sg<0&&near(v,C.u0-C.w0*C.S/100,.15))return '結晶は<b>水和水をふくむ</b>。結晶が水も持っていくので、残る水は '+nf(C.w0)+' g のままではない。表の右の水の式を使おう。';
+    if(near(v,C.x*C.au*C.sg,.15))return 'それは結晶の中の CuSO<sub>4</sub> の質量。聞かれているのは<b>結晶(水和物)</b>の質量 '+XI+'。';
+    return '式: '+(C.u0?'('+nf(C.u0)+(C.au<0?' − ':' + ')+nf(Math.abs(C.au))+XI+')':nf(C.au)+XI)+' × 100 = '+C.S+' × ('+nf(C.w0)+(C.aw<0?' − ':' + ')+nf(Math.abs(C.aw))+XI+')。'+XI+' について解いて、小数第1位まで。';
+  }
+  return 'もう一度。';
+}
+
+// ---- 1問クリア ----
+function clearQ(){
+  const m=Q.miss,pts=Math.max(30,100-10*m)+(m?0:50),st=m===0?3:m<=2?2:1;
+  S.score+=pts;S.res.push({p:S.list[S.i],pts:pts,st:st});
+  if(!S.single){const a=loadStars();if(!(a[S.list[S.i]]>=st)){a[S.list[S.i]]=st;saveStars(a);}}
+  Q.done=true;Q.sel=null;Q.pts=pts;Q.st=st;Q.msg=null;
+  CG.sfx.fin();hud();render();
+  setTimeout(()=>{const el=document.querySelector('.sr-clear');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},120);
+}
+function clearHTML(){
+  const P=Q.P,C=Q.C;
+  let s='';
+  P.steps.forEach((st,i)=>{
+    const c=C[i];
+    if(st.k==='tab')s+='<div>STEP '+(i+1)+'('+c.T+'℃): <span class="num">'+nf(c.L.u)+' / 100 / '+nf(c.L.s)+'</span> → ×'+nf(c.kk)+' → <span class="num">'+nf(c.R.u)+' / '+nf(c.R.w)+' / '+nf(c.R.s)+'</span>(溶質 / 水 / 溶液)</div>';
+    else if(st.k==='judge')s+='<div>STEP '+(i+1)+': 入れた <span class="num">'+nf(c.put)+'</span> g と 最大 <span class="num">'+nf(c.max)+'</span> g → '+(c.ans==='un'?'すべて溶ける':c.ans==='over'?'溶け残る':'ちょうど飽和')+'</div>';
+    else if(st.k==='calc')s+='<div>STEP '+(i+1)+': <span class="num">'+nf(c.a)+' − '+nf(c.b)+' = '+nf(c.r)+'</span> g('+st.r+')</div>';
+    else if(st.k==='hyd')s+='<div>STEP '+(i+1)+': 結晶 '+(c.x?XI:nf(st.m))+' g = CuSO<sub>4</sub> <span class="num">'+(c.x?nf(c.R.u)+XI:nf(c.R.u))+'</span> g + 水 <span class="num">'+(c.x?nf(c.R.w)+XI:nf(c.R.w))+'</span> g</div>';
+    else if(st.k==='solve')s+='<div>STEP '+(i+1)+': '+XI+' = <span class="num">'+nf(c.x.toFixed(3))+'…</span> → <b class="num">'+nf(c.xr)+' g</b></div>';
+  });
+  return '<div class="panel sr-clear"><div class="sr-stamp">正解!</div><div class="sr-stars">'+'★'.repeat(Q.st)+'<i>'+'★'.repeat(3-Q.st)+'</i></div>'
+    +'<div class="sr-pts">+'+Q.pts+' 点'+(Q.miss?'(ミス '+Q.miss+')':'(ノーミス +50)')+'</div>'
+    +'<div class="sr-sum">'+s+'<p>'+P.pt+'</p></div>'
+    +'<button class="btn" type="button" id="bNext">'+(S.i+1>=S.list.length?'結果を見る':'次の問題へ')+'</button></div>';
+}
+function next(){
+  S.i++;
+  if(S.i>=S.list.length){finish();return;}
+  loadQ();window.scrollTo(0,0);
+}
+function finish(){
+  $('pad').classList.add('hidden');document.body.classList.remove('sr-padon');
+  $('play').classList.add('hidden');$('end').classList.remove('hidden');window.scrollTo(0,0);
+  const sc=S.score,max=S.list.length*150;
+  CG.countUp($('fScore'),sc);
+  const rk=sc>=max*.85?'S':sc>=max*.65?'A':sc>=max*.45?'B':'C';
+  const el=$('fRank');el.textContent=rk;el.className='rank'+(rk==='A'?' r-a':rk==='B'?' r-b':rk==='C'?' r-c':'');
+  let bl='';
+  if(!S.single){const b=CG.best(KEY,sc);
+    if(b.ok){if(b.first)bl='<span>はじめての記録</span>';else if(b.isNew)bl='<span class="new">自己ベスト更新!</span> <span>これまで '+CG.fmt(b.prev)+'点</span>';else bl='<span>自己ベスト '+CG.fmt(b.prev)+'点</span>';}
+  }else bl='<span>練習(記録は残らない)</span>';
+  $('fBest').innerHTML=bl;
+  $('fList').innerHTML=S.res.map(r=>'<div><span class="n">'+(r.p+1)+'</span><span class="t">'+PROBS[r.p].nm+'</span><span class="s">'+'★'.repeat(r.st)+'<i>'+'★'.repeat(3-r.st)+'</i></span><span class="p">+'+r.pts+'</span></div>').join('');
+  const say=rk==='S'?'見事。基準のビーカーを横に置いて、分かっている行で比をつくる。水和物でも、残った液が飽和なら同じ考え方だ。'
+    :rk==='A'?'いい腕だ。冷やしても水は変わらない、蒸発させたら水が減る。右の水をどう決めるかが勝負どころだ。'
+    :rk==='B'?'迷ったら、まず左に「水 100 g の飽和溶液」を書け。右と並べれば、比は自然に見えてくる。'
+    :'1問ずつでいい。基準の表 → 比 → 同じ比をかける。この手順を体に入れよう。';
+  $('fSay').innerHTML=CG.mascot(say);
+  CG.sfx.fin();
+}
+
+// ---- スタート画面 ----
+function renderDemo(){
+  const g=(v,c)=>'<div class="sr-c '+(c||'gv')+'">'+v+'</div>';
+  $('demo').innerHTML='<div class="sr-grid"><div></div><div class="sr-ch">基準<small>20℃ 溶解度 32</small></div><div></div><div class="sr-ch r">問題<small>飽和溶液 66 g</small></div>'
+   +'<div class="sr-rl u">溶質</div>'+g(32)+'<div class="sr-ar on">×0.5</div>'+g(16,'ok')
+   +'<div class="sr-rl w">水</div>'+g(100)+'<div class="sr-ar on">×0.5</div>'+g(50,'ok')
+   +'<div class="sr-rl s">溶液</div>'+g(132)+'<div class="sr-ar on">×0.5</div>'+g(66,'kn')+'</div>'
+   +'<p class="sr-cap">分かっている行(溶液 66 ÷ 132)で比を決めて、ほかの行にも ×0.5</p>';
+}
+function renderStart(){
+  const st=loadStars();let h='';
+  STAGES.forEach((nm,g)=>{
+    h+='<div class="sr-sg">'+nm+'</div><div class="sr-plist">';
+    PROBS.forEach((p,i)=>{if(p.g!==g)return;const s=st[i]||0;
+      h+='<button type="button" class="sr-pi" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+p.nm+'<span class="s">'+'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i></span></span></button>';});
+    h+='</div>';
+  });
+  $('plist').innerHTML=h;
+}
+$('plist').addEventListener('click',e=>{const b=e.target.closest('.sr-pi');if(b){CG.sfx.tap();startRun(+b.dataset.i);}});
+$('bStart').onclick=()=>{CG.sfx.tap();startRun(null);};
+$('bAgain').onclick=()=>{CG.sfx.tap();renderStart();$('end').classList.add('hidden');$('start').classList.remove('hidden');window.scrollTo(0,0);};
+document.querySelector('.top').appendChild(CG.soundButton());
+renderDemo();renderStart();
+</script>
+</body>
+</html>

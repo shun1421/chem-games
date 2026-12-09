@@ -6,485 +6,851 @@
 <title>分子ビルダー | 化学ゲームラボ</title>
 <link rel="stylesheet" href="common.css">
 <style>
-:root{--paper:#f3f1ff;--card:#fff;--line:#d9d3f5;--acc:#0b96a8;--amber:#ff9f1c;--bad:#ff4f5e;--ok:#19c37d;--mono:"SFMono-Regular",Consolas,"Courier New",monospace}
-#field{width:100%;height:440px;border:2px solid var(--line);border-radius:12px;background:
-linear-gradient(#eef4f3 1px,transparent 1px),linear-gradient(90deg,#eef4f3 1px,transparent 1px);
-background-size:28px 28px;background-color:#f9fcfb;touch-action:none;display:block}
-#made{margin-top:10px;font-size:14px;color:var(--mut);min-height:24px}
-#made span{display:inline-block;border:1px solid var(--ok);color:var(--ok);border-radius:999px;padding:1px 10px;margin:2px;font-weight:700}
-#msg{min-height:22px;font-size:14px;text-align:center;color:var(--mut);margin-top:6px;font-weight:700}
-/* 電子式モーダル */
-#modal{position:fixed;inset:0;background:rgba(27,42,51,.55);display:flex;align-items:center;justify-content:center;z-index:10}
-#modal.hidden{display:none}
-#mbox{background:#fff;border-radius:16px;padding:22px;width:320px;text-align:center}
-#mbox h2{margin:0 0 4px;font-size:18px}
-#mbox .sub{color:var(--mut);font-size:13px;margin-bottom:8px}
-#lewis{position:relative;width:180px;height:180px;margin:6px auto}
-#lewis .sym{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;font-weight:800}
-.slot{position:absolute;width:26px;height:26px;border:2px dashed #b9c8c5;border-radius:50%;cursor:pointer;transform:translate(-50%,-50%)}
-.slot.on{border-style:solid;border-color:var(--ink);background:radial-gradient(circle at center,var(--ink) 0 6px,transparent 7px)}
-#mbox .row{display:flex;gap:8px;margin-top:10px}
-#mbox button{flex:1;padding:11px;border-radius:9px;border:0;font-weight:800;font-size:15px;cursor:pointer}
-#bOK{background:var(--acc);color:#fff}
-#bNG{background:#e7edec;color:var(--mut)}
-#hint{font-size:12px;color:var(--bad);min-height:16px;margin-top:6px}
-.shake{animation:sh .3s}
-@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+main.game{max-width:940px}
+#start,#end{max-width:560px;margin:0 auto}
 
-main.game{max-width:860px}
-/* ARCADE POP に合わせる(部品) */
-#field{border:3px solid var(--navy);border-radius:16px}
-#modal{background:rgba(28,23,64,.6)}
-#mbox{border:3px solid var(--navy);box-shadow:0 7px 0 var(--navy);border-radius:20px}
-#mbox button{border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);border-radius:12px}
-#mbox button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
-#bOK{background:var(--yellow);color:var(--navy)}
-#bNG{background:#fff;color:var(--navy)}
+/* スタート画面 */
+.lb-courses{display:grid;gap:10px;margin:4px 0 16px}
+.lb-cs{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:11px 12px;background:#fff;border:3px solid var(--navy);
+ border-radius:16px;box-shadow:0 5px 0 var(--navy);color:var(--navy);cursor:pointer;touch-action:manipulation}
+.lb-cs:active{transform:translateY(4px);box-shadow:0 1px 0 var(--navy)}
+.lb-cs.main{background:var(--yellow)}
+.lb-cs .ic{flex:0 0 46px;height:46px;border-radius:12px;background:var(--u);color:#fff;border:3px solid var(--navy);display:flex;align-items:center;
+ justify-content:center;font-family:var(--numf);font-size:20px;font-weight:700;transform:rotate(-5deg)}
+.lb-cs .tx{flex:1;min-width:0}
+.lb-cs .nm{display:block;font-size:16px;font-weight:900}
+.lb-cs .ms{display:block;font-size:11.5px;font-weight:700;color:#4b4670;line-height:1.5;margin-top:2px}
+.lb-cs .bs{display:block;font-size:11px;font-weight:900;color:var(--pink);margin-top:2px}
+.lb-plbl{font-size:12px;font-weight:900;color:var(--mut);margin:0 0 6px}
+.lb-plist{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.lb-pi{padding:7px 4px 5px;background:#fff;border:2px solid var(--navy);border-radius:11px;box-shadow:0 3px 0 var(--navy);color:var(--navy);
+ cursor:pointer;font-size:14px;font-weight:800;line-height:1.3;touch-action:manipulation}
+.lb-pi:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.lb-pi small{display:block;font-size:10px;color:var(--mut);font-weight:700}
+.lb-pi .s{display:block;font-size:11px;color:#f0a800;letter-spacing:.05em}
+.lb-pi .s i,.lb-st i{font-style:normal;color:#dedaf2}
+
+/* プレイ画面 */
+.lb-wrap{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "m" "c";max-width:560px;margin:0 auto}
+@media(min-width:900px){
+ .lb-wrap{grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"m t" "m c";max-width:none;align-items:start;grid-template-rows:auto 1fr}
+ .lb-molp{position:sticky;top:72px}
+}
+.lb-task{grid-area:t;padding:10px 12px 12px}
+.lb-molp{grid-area:m;padding:6px}
+.lb-ctl{grid-area:c;padding:12px 12px 14px}
+.lb-th{display:flex;align-items:center;gap:8px}
+.lb-no{flex:0 0 auto;font-family:var(--numf);font-size:14px;font-weight:700;color:#fff;background:var(--u);border:2px solid var(--navy);
+ border-radius:99px;padding:1px 10px}
+.lb-nm{flex:1;min-width:0;font-size:15px;font-weight:900;line-height:1.3}
+.lb-nm .f{font-size:21px;margin-left:6px;white-space:nowrap}
+.lb-sc{flex:0 0 auto;text-align:right;font-size:10px;font-weight:900;color:var(--mut);line-height:1.1}
+.lb-sc b{display:block;font-family:var(--numf);font-size:21px;color:var(--navy)}
+.lb-steps{display:flex;gap:5px;margin:8px 0 8px}
+.lb-steps span{flex:1;text-align:center;font-size:11px;font-weight:900;color:var(--mut);background:#f3f1ff;border:2px solid #d9d4f3;border-radius:99px;padding:2px 0}
+.lb-steps span.on{background:var(--yellow);color:var(--navy);border-color:var(--navy)}
+.lb-steps span.dn{background:#dcf7ea;color:#0b7a4b;border-color:#0b7a4b}
+.lb-guide{display:flex;gap:8px;align-items:flex-start}
+.lb-guide img{flex:0 0 46px;width:46px;height:46px}
+.lb-say{flex:1;min-width:0;background:#fff;border:2px solid var(--navy);border-radius:13px;box-shadow:0 3px 0 var(--navy);
+ padding:7px 10px;font-size:12.5px;font-weight:700;line-height:1.65;min-height:46px}
+.lb-say.ng{background:#ffe6e9}.lb-say.ok{background:#dcf7ea}
+
+#mol{display:block;width:100%;height:232px;touch-action:manipulation;user-select:none;-webkit-user-select:none;border-radius:16px;
+ background:radial-gradient(circle at 12px 12px,#ece9fb 1.6px,transparent 2.4px) 0 0/24px 24px,#fdfcff}
+#mol.link{touch-action:none;cursor:crosshair}
+@media(min-width:900px){#mol{height:430px}}
+@media(max-height:700px) and (max-width:899px){#mol{height:215px}}
+.lb-molp.shake{animation:cg-shake .35s}
+.lb-tap{text-align:center;font-size:11px;font-weight:800;color:var(--mut);margin:2px 0 0;min-height:16px}
+
+/* 原子の電子式エディタ */
+.lb-edhd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.lb-edhd .n{flex:1;font-size:14px;font-weight:900}
+.lb-edhd .c{font-size:12px;font-weight:900;background:#f3f1ff;border-radius:99px;padding:2px 10px}
+.lb-edhd .c b{font-family:var(--numf);font-size:16px}
+.lb-edb{display:flex;gap:10px;align-items:stretch}
+.lb-edw{flex:0 0 190px;border:3px solid var(--navy);border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--navy)}
+.lb-edw.ng{background:#ffe6e9}.lb-edw.ok{background:#e6f9ef}
+#ed{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#ed .slot{cursor:pointer}
+.lb-edbt{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.lb-sb{flex:1;padding:6px 4px;font-size:13px;font-weight:900;color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:12px;
+ box-shadow:0 3px 0 var(--navy);cursor:pointer;touch-action:manipulation;line-height:1.3}
+.lb-sb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.lb-sb:disabled{opacity:.4;cursor:default;transform:none;box-shadow:0 3px 0 var(--navy)}
+.lb-ctl .btn{margin-top:12px}
+.lb-note{font-size:11.5px;font-weight:700;color:var(--mut);line-height:1.6;margin:8px 0 0}
+.lb-lk{display:flex;gap:8px;align-items:center;margin:4px 0 2px}
+.lb-lk .left{flex:1;font-size:13px;font-weight:900}
+.lb-lk .left b{font-family:var(--numf);font-size:22px;color:var(--pink)}
+.lb-lk .lb-sb{flex:0 0 auto;padding:8px 12px}
+.lb-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;font-weight:800;margin-top:6px}
+.lb-leg i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid var(--navy);vertical-align:-1px;margin-right:4px}
+
+/* 完成 */
+.lb-stamp{text-align:center;font-size:26px;font-weight:900;color:var(--ok);-webkit-text-stroke:1.5px var(--navy);paint-order:stroke fill;
+ text-shadow:0 3px 0 var(--navy);animation:cg-stamp .45s cubic-bezier(.3,1.6,.5,1) both;margin:0 0 2px}
+.lb-st{text-align:center;font-size:24px;letter-spacing:4px;color:#ffc400;-webkit-text-stroke:1.5px var(--navy);margin-bottom:6px}
+.lb-cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lb-cnt>div{border:2px solid var(--navy);border-radius:12px;padding:5px 6px;text-align:center;font-size:11.5px;font-weight:900;line-height:1.3}
+.lb-cnt b{display:block;font-family:var(--numf);font-size:28px;line-height:1.1}
+.lb-cnt .sh{background:#ffe3ee}.lb-cnt .sh b{color:#e8236c}
+.lb-cnt .lp{background:#e3eeff}.lb-cnt .lp b{color:#1f6fe0}
+.lb-cnt .dt{grid-column:1/3;background:#fff0dc;font-size:12px}
+.lb-oct{margin:8px 0 0;font-size:12.5px;font-weight:800;line-height:1.6;background:#dcf7ea;border-radius:10px;padding:6px 9px}
+.lb-ex{background:#f3f1ff;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:700;line-height:1.75;margin:8px 0 0}
+.lb-row2{display:flex;gap:9px;margin-top:12px}
+.lb-row2 .btn{margin:0;padding:13px 6px;font-size:15px;letter-spacing:.04em}
+.lb-row2 .btn.white{flex:0 0 46%}
+
+/* 結果 */
+.lb-rl{text-align:left;margin:12px 0 6px;font-size:13px;font-weight:800}
+.lb-rl div{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:2px dashed #e3dff7}
+.lb-rl .n{flex:0 0 22px;font-family:var(--numf);color:var(--mut)}
+.lb-rl .t{flex:1;min-width:0}
+.lb-rl .s{color:#f0a800;white-space:nowrap}.lb-rl .s i{font-style:normal;color:#ddd}
+.lb-rl .p{flex:0 0 44px;text-align:right;font-family:var(--numf)}
+@media(max-width:400px){.lb-edw{flex-basis:168px}.lb-nm .f{font-size:19px}}
 </style>
 </head>
-<body data-u="teal">
+<body data-u="teal" data-game="lewis-builder">
 <header class="top"><a class="back" href="index.html" aria-label="一覧へ">‹</a><div class="ttl">分子ビルダー</div><span class="chip">化学結合</span></header>
 <main class="game">
-<section id="start" class="panel">
-  <h1>分子ビルダー 〜電子式から分子づくり〜</h1>
-  <div class="mascot"><img src="img/gorilla.png" alt="" width="84" height="84"><div class="bubble">画面にあらわれる元素記号をタップして、正しい電子式を完成させよう。
-  電子式ができた原子は不対電子(赤い点)をもって漂いはじめる。
-  原子をドラッグしてくっつけ、不対電子を使い切った分子を完成させるとポイント！</div></div>
+
+<section id="start" class="panel start">
+  <h1>分子ビルダー 〜電子式で分子をつくる〜</h1>
+  <div class="mascot"><img src="img/gorilla.png" alt="" width="84" height="84"><div class="bubble">原子の電子式をひとつずつ決めて、<b>不対電子どうしを線でつなげ</b>。
+  ぜんぶつながると、原子が近づいて<b>分子の電子式</b>ができあがる。</div></div>
   <ul class="rules">
-    <li>制限時間は90秒。分子が大きいほど高得点(共有結合1本につき50点)</li>
-    <li>電子式のルール:まず4方向に1個ずつ、5個目からは対にして置く</li>
-    <li>不対電子どうしでしか結合できない。O原子2個なら二重結合(O<sub>2</sub>)ができる</li>
-    <li>不対電子をすべて使い切ると分子は完成してフィールドから消える。どんどん原子をつなげて色々な分子を作ろう</li>
-    <li>作れる分子の例:H<sub>2</sub>, O<sub>2</sub>, N<sub>2</sub>, HCl, H<sub>2</sub>O, NH<sub>3</sub>, CH<sub>4</sub>, CO<sub>2</sub>, H<sub>2</sub>O<sub>2</sub>, C<sub>2</sub>H<sub>6</sub> など</li>
+    <li><b>電子式を決める</b>: 原子をえらび、まわりの4か所をタップして価電子を置く(0→1→2→0)。<b>まず4か所に1個ずつ</b>、5個目から対にする</li>
+    <li><b>つなぐ</b>: 不対電子から、点線でつながる相手の不対電子へ<b>指でなぞる</b>(タップ→タップでもよい)。1本の線 = 共有電子対1組</li>
+    <li>完成すると共有電子対・非共有電子対の数と、どの原子も希ガスと同じ電子配置になったことがわかる。<b>構造式</b>にも切りかえられる</li>
+    <li>まちがえるとヒント。ミスなしで ★3</li>
   </ul>
-  <button class="btn" onclick="startGame()">スタート</button>
+  <div class="lb-courses" id="courses"></div>
+  <p class="lb-plbl">1問だけ練習する(記録は残らない)</p>
+  <div class="lb-plist" id="plist"></div>
 </section>
 
-<section id="play" class="panel hidden">
-  <div class="hud">
-    <div>のこり<b id="time"></b>秒</div>
-    <div>スコア<b id="score">0</b></div>
-    <div>作った分子<b id="count">0</b></div>
+<section id="play" class="hidden">
+  <div class="lb-wrap">
+    <div class="panel lb-task">
+      <div class="lb-th"><span class="lb-no" id="hNo">1/8</span><div class="lb-nm" id="hNm"></div><div class="lb-sc">スコア<b id="hScore">0</b></div></div>
+      <div class="lb-steps"><span id="st1">① 電子式</span><span id="st2">② つなぐ</span><span id="st3">③ 完成</span></div>
+      <div class="lb-guide"><img src="img/gorilla.png" alt="" width="46" height="46"><div class="lb-say" id="say"></div></div>
+    </div>
+    <div class="panel lb-molp" id="molp">
+      <svg id="mol" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet" aria-label="分子の図"></svg>
+      <div class="lb-tap" id="tapnote"></div>
+    </div>
+    <div class="panel lb-ctl" id="ctl"></div>
   </div>
-  <canvas id="field"></canvas>
-  <div id="msg"></div>
-  <div id="made"></div>
 </section>
 
 <section id="end" class="panel hidden">
-  <h1>タイムアップ！</h1>
-  <p class="result">スコア <b id="fscore"></b><br><span id="flist"></span></p>
-  <button class="btn" onclick="startGame()">もう一度</button>
+  <div class="res">
+    <div class="lb">RESULT</div>
+    <div class="rank" id="fRank">S</div>
+    <div class="score" id="fScore">0</div>
+    <div class="bestline" id="fBest"></div>
+    <div class="lb-rl" id="fList"></div>
+    <div id="fSay"></div>
+  </div>
+  <button class="btn" type="button" id="bAgain">スタート画面へ</button>
   <a class="btn white" href="index.html">一覧へ戻る</a>
 </section>
 </main>
 
-<div id="modal" class="hidden">
-  <div id="mbox">
-    <h2 id="mtitle"></h2>
-    <div class="sub">最外殻電子を配置しよう(点をタップ)</div>
-    <div id="lewis"></div>
-    <div id="hint"></div>
-    <div class="row">
-      <button id="bNG" onclick="closeModal()">やめる</button>
-      <button id="bOK" onclick="checkLewis()">完成！</button>
-    </div>
-  </div>
-</div>
-
 <script src="common.js"></script>
+<script id="logic">
+// ===================== データ(分子ごとの原子・結合・配置) =====================
+// a: [元素, x, y]  'H+' は水素イオン(電子をもたない)。x, y は格子の位置(となりどうしが結合)。
+// b: [i, j, 結合の数, 'd']  'd' は配位結合(i の非共有電子対を j の H+ に提供)。
+// 正解(価電子・不対電子・共有/非共有電子対の数)は solve() がデータから計算する。
+const VAL={H:1,C:4,N:5,O:6,Cl:7};
+const GROUP={H:1,C:14,N:15,O:16,Cl:17};
+const ENAME={H:'水素',C:'炭素',N:'窒素',O:'酸素',Cl:'塩素'};
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]]; // 上・右・下・左
+const COURSES=[
+ {k:'b',nm:'基本',sub:'basic',ic:'H₂'},
+ {k:'a',nm:'応用',sub:'adv',ic:'C=O'},
+ {k:'x',nm:'発展 配位結合',sub:'ext',ic:'H⁺'},
+];
+const MOLS=[
+ {id:'h2',c:'b',nm:'水素',f:'H<sub>2</sub>',a:[['H',0,0],['H',1,0]],b:[[0,1,1]],
+  ex:'H の不対電子1個どうしで共有電子対を1組つくる(単結合)。H のまわりは2個になり、ヘリウム He と同じ電子配置。'},
+ {id:'cl2',c:'b',nm:'塩素',f:'Cl<sub>2</sub>',a:[['Cl',0,0],['Cl',1,0]],b:[[0,1,1]],
+  tip:'Cl は価電子が多い。<b>まず4か所に1個ずつ</b>、5個目からは対にしていこう。',
+  ex:'Cl は価電子7個で、不対電子は1個。共有電子対1組で単結合。どちらの Cl にも非共有電子対が3組残る。'},
+ {id:'hcl',c:'b',nm:'塩化水素',f:'HCl',a:[['H',0,0],['Cl',1,0]],b:[[0,1,1]],
+  ex:'H の不対電子と Cl の不対電子で単結合。H は2個(He と同じ)、Cl は8個(アルゴン Ar と同じ)。'},
+ {id:'h2o',c:'b',nm:'水',f:'H<sub>2</sub>O',a:[['H',-1,0],['O',0,0],['H',1,0]],b:[[0,1,1],[1,2,1]],
+  tip:'点線は、どの原子どうしがつながるか。O の不対電子は何個?',
+  ex:'O の不対電子2個が、H 2個とそれぞれ単結合。O に非共有電子対が2組残る。電子式は平面に書くので、実際の形(折れ線形)とはちがう。'},
+ {id:'nh3',c:'b',nm:'アンモニア',f:'NH<sub>3</sub>',a:[['H',-1,0],['N',0,0],['H',1,0],['H',0,1]],b:[[0,1,1],[1,2,1],[1,3,1]],
+  ex:'N の不対電子3個が H 3個と単結合。非共有電子対が1組残る(この電子対が H<sup>+</sup> と配位結合すると NH<sub>4</sub><sup>+</sup>)。'},
+ {id:'ch4',c:'b',nm:'メタン',f:'CH<sub>4</sub>',a:[['H',0,-1],['H',-1,0],['C',0,0],['H',1,0],['H',0,1]],b:[[2,0,1],[2,1,1],[2,3,1],[2,4,1]],
+  ex:'C の不対電子4個が H 4個と単結合。非共有電子対は0。実際の形は正四面体形。'},
+ {id:'o2',c:'b',nm:'酸素',f:'O<sub>2</sub>',a:[['O',0,0],['O',1,0]],b:[[0,1,2]],
+  tip:'点線は1本でも、結合が1本とはかぎらない。<b>不対電子の数</b>を見よう。',
+  ex:'O の不対電子2個どうしで、共有電子対が2組 = <b>二重結合</b>。それぞれの O に非共有電子対が2組。'},
+ {id:'n2',c:'b',nm:'窒素',f:'N<sub>2</sub>',a:[['N',0,0],['N',1,0]],b:[[0,1,3]],
+  ex:'N の不対電子3個どうしで、共有電子対が3組 = <b>三重結合</b>。それぞれの N に非共有電子対が1組。'},
+
+ {id:'co2',c:'a',nm:'二酸化炭素',f:'CO<sub>2</sub>',a:[['O',-1,0],['C',0,0],['O',1,0]],b:[[1,0,2],[1,2,2]],
+  ex:'C の不対電子4個を、2個ずつ左右の O と共有 → <b>二重結合が2つ</b>(O=C=O)。O にはそれぞれ非共有電子対が2組。'},
+ {id:'c2h4',c:'a',nm:'エチレン',f:'C<sub>2</sub>H<sub>4</sub>',a:[['H',0,-1],['C',0,0],['H',0,1],['H',1,-1],['C',1,0],['H',1,1]],
+  b:[[1,0,1],[1,2,1],[1,4,2],[4,3,1],[4,5,1]],
+  ex:'C は H 2個と単結合し、残りの不対電子2個どうしで C=C の<b>二重結合</b>。'},
+ {id:'c2h2',c:'a',nm:'アセチレン',f:'C<sub>2</sub>H<sub>2</sub>',a:[['H',-1,0],['C',0,0],['C',1,0],['H',2,0]],b:[[1,0,1],[1,2,3],[2,3,1]],
+  ex:'C は H 1個と単結合し、残りの不対電子3個どうしで C≡C の<b>三重結合</b>。H–C≡C–H の直線形。'},
+ {id:'hcn',c:'a',nm:'シアン化水素',f:'HCN',a:[['H',-1,0],['C',0,0],['N',1,0]],b:[[1,0,1],[1,2,3]],
+  ex:'C は H と単結合、N と三重結合で、手は合わせて4本。N には非共有電子対が1組残る。'},
+ {id:'h2o2',c:'a',nm:'過酸化水素',f:'H<sub>2</sub>O<sub>2</sub>',a:[['H',-1,0],['O',0,0],['O',1,0],['H',2,0]],b:[[1,0,1],[1,2,1],[2,3,1]],
+  ex:'O–O の単結合をはさんで H–O–O–H。どちらの O も手は2本で、非共有電子対が2組ずつ。'},
+ {id:'hclo',c:'a',nm:'次亜塩素酸',f:'HClO',a:[['H',-1,0],['O',0,0],['Cl',1,0]],b:[[1,0,1],[1,2,1]],
+  tip:'化学式の順番と、<b>つながる順番</b>はちがう。点線を見よう。',
+  ex:'化学式は HClO と書くが、つながり方は <b>H–O–Cl</b>(O が真ん中)。O は手が2本、Cl は1本なので、Cl は端にしか来られない。'},
+ {id:'ch3oh',c:'a',nm:'メタノール',f:'CH<sub>3</sub>OH',a:[['H',0,-1],['H',-1,0],['C',0,0],['H',0,1],['O',1,0],['H',2,0]],
+  b:[[2,0,1],[2,1,1],[2,3,1],[2,4,1],[4,5,1]],
+  ex:'C の手4本(H 3個と O)、O の手2本(C と H)。非共有電子対は O の2組だけ。'},
+
+ {id:'nh4',c:'x',nm:'アンモニウムイオン',f:'NH<sub>4</sub><sup>+</sup>',a:[['H+',0,-1],['H',-1,0],['N',0,0],['H',1,0],['H',0,1]],
+  b:[[2,1,1],[2,3,1],[2,4,1],[2,0,1,'d']],
+  tip:'<b>H<sup>+</sup></b> は電子をもっているかな?',
+  ex:'NH<sub>3</sub> の N の<b>非共有電子対</b>が、電子をもたない H<sup>+</sup> に提供されて<b>配位結合</b>ができる。できたあとの4本の N–H 結合は区別できない(正四面体形)。'},
+ {id:'h3o',c:'x',nm:'オキソニウムイオン',f:'H<sub>3</sub>O<sup>+</sup>',a:[['H+',0,-1],['H',-1,0],['O',0,0],['H',1,0]],
+  b:[[2,1,1],[2,3,1],[2,0,1,'d']],
+  ex:'H<sub>2</sub>O の O の非共有電子対1組が H<sup>+</sup> に提供されて<b>配位結合</b>。O には非共有電子対が1組残る。3本の O–H 結合は区別できない。'},
+];
+
+function elOf(s){return s==='H+'?'H':s;}
+function valOf(s){return s==='H+'?0:VAL[s];}
+function unpOf(s){const v=valOf(s);return v<=4?v:8-v;}  // 不対電子の数 = 原子価
+function dirOf(dx,dy){
+  if(dx===0&&Math.abs(dy)===1)return dy<0?0:2;
+  if(dy===0&&Math.abs(dx)===1)return dx>0?1:3;
+  return -1;
+}
+// 分子の答え。すべてデータから計算する
+function solve(m){
+  const A=m.a.map(([s,x,y])=>({s:s,x:x,y:y,v:valOf(s),u:unpOf(s),lp0:(valOf(s)-unpOf(s))/2,bo:0,don:0,acc:0,nb:[],lps:[]}));
+  const B=m.b.map(([i,j,o,t],bi)=>{
+    const di=dirOf(A[j].x-A[i].x,A[j].y-A[i].y),dj=di<0?-1:(di+2)%4,dat=t==='d';
+    A[i].nb.push({j:j,dir:di,bi:bi,kind:dat?'don':'n'});
+    A[j].nb.push({j:i,dir:dj,bi:bi,kind:dat?'acc':'n'});
+    if(dat){A[i].don++;A[j].acc++;}else{A[i].bo+=o;A[j].bo+=o;}
+    return {i:i,j:j,o:dat?1:o,dat:dat,di:di,dj:dj};
+  });
+  A.forEach(a=>{
+    a.lp=a.lp0-a.don;                        // 完成後の非共有電子対
+    a.ne=2*a.lp+2*(a.bo+a.don+a.acc);        // 完成後にまわりにある電子の数
+    const used=a.nb.map(n=>n.dir),d0=a.nb.length?a.nb[0].dir:1;
+    [(d0+2)%4,0,2,3,1].forEach(s=>{if(used.indexOf(s)<0&&a.lps.indexOf(s)<0&&a.lps.length<a.lp)a.lps.push(s);});
+  });
+  return {A:A,B:B,shared:B.reduce((t,b)=>t+b.o,0),lone:A.reduce((t,a)=>t+a.lp,0),dat:B.filter(b=>b.dat).length};
+}
+// 「つなぐ」段階の原子の電子の並べ方(向きは問わないので、アプリが不対電子を相手の方へ向ける)
+// 返り値: 上・右・下・左の電子の数
+function arrange(S,i){
+  const a=S.A[i],c=[0,0,0,0];
+  if(a.s==='H+')return c;
+  let u=a.u,p=a.lp0;
+  a.nb.forEach(n=>{if(n.kind==='n'&&c[n.dir]===0&&u>0){c[n.dir]=1;u--;}});
+  a.nb.forEach(n=>{if(n.kind==='don'&&c[n.dir]===0&&p>0){c[n.dir]=2;p--;}});
+  const d0=a.nb.length?a.nb[0].dir:1,pref=[(d0+3)%4,(d0+1)%4,(d0+2)%4,d0];
+  pref.forEach(s=>{if(c[s]===0&&u>0){c[s]=1;u--;}});
+  pref.forEach(s=>{if(c[s]===0&&p>0){c[s]=2;p--;}});
+  return c;
+}
+// 原子の電子式の判定。e = 上・右・下・左の電子の数
+function atomErr(sym,e){
+  const v=valOf(sym),tot=e[0]+e[1]+e[2]+e[3];
+  if(sym==='H+')return tot?'hplus':null;
+  if(tot!==v)return tot===8&&v!==8?'oct':'cnt';
+  if(e.indexOf(0)>=0&&e.indexOf(2)>=0)return 'pair';
+  if(e.some(c=>c>2))return 'pair';
+  return null;
+}
+// 線を1本引けるか。x, y は {ai, kind:'u'(不対電子)|'p'(非共有電子対の電子)|'slot'(H+ の空き), used}
+// ord は結合ごとのいまの本数
+function linkErr(S,ord,x,y){
+  if(x.ai===y.ai)return {c:'same'};
+  if(x.kind==='slot'||y.kind==='slot'){
+    const s=x.kind==='slot'?x:y,o=x.kind==='slot'?y:x;
+    if(o.kind==='slot')return {c:'same'};
+    if(o.kind==='u')return {c:'hpu',ai:o.ai};
+    const bi=S.B.findIndex(b=>b.dat&&b.i===o.ai&&b.j===s.ai);
+    if(bi<0)return {c:'far'};
+    if(o.used||ord[bi]>=1)return {c:'used'};
+    return {ok:true,bi:bi,dat:true};
+  }
+  if(x.used||y.used)return {c:'used'};
+  if(x.kind==='p'||y.kind==='p')return {c:'lp'};
+  const bi=S.B.findIndex(b=>!b.dat&&((b.i===x.ai&&b.j===y.ai)||(b.i===y.ai&&b.j===x.ai)));
+  if(bi<0)return {c:'far'};
+  if(ord[bi]>=S.B[bi].o)return {c:'over',bi:bi};
+  return {ok:true,bi:bi};
+}
+// データの検算(問題があればメッセージの配列)
+function checkMol(m){
+  const S=solve(m),er=[],seen={};
+  m.a.forEach(([s,x,y],i)=>{const k=x+','+y;if(seen[k])er.push('重なり '+i);seen[k]=1;if(!(s in VAL)&&s!=='H+')er.push('元素 '+s);});
+  S.B.forEach((b,bi)=>{if(b.di<0)er.push('結合'+bi+'が となりでない');});
+  S.A.forEach((a,i)=>{
+    const ds=a.nb.map(n=>n.dir);if(new Set(ds).size!==ds.length)er.push(i+': 同じ向きに2つの結合');
+    if(a.s!=='H+'&&a.u!==a.bo)er.push(i+' '+a.s+': 不対電子'+a.u+' ≠ 結合の手'+a.bo);
+    if(a.s==='H+'&&(a.bo||a.don||a.acc!==1))er.push(i+': H+ は配位結合1つだけ');
+    if(a.lp<0)er.push(i+': 非共有電子対が足りない');
+    const want=elOf(a.s)==='H'?2:8;if(a.ne!==want)er.push(i+' '+a.s+': 電子 '+a.ne+' ≠ '+want);
+    if(a.lps.length!==a.lp)er.push(i+': 非共有電子対を置く場所がない');
+    const ar=arrange(S,i),tot=ar[0]+ar[1]+ar[2]+ar[3];
+    if(tot!==a.v)er.push(i+': つなぐ段階の電子の数');
+    if(atomErr(a.s,ar))er.push(i+': つなぐ段階の並べ方が電子式の約束に合わない');
+  });
+  return er;
+}
+</script>
 <script>
-const $=id=>document.getElementById(id);
+const $=CG.$;
+const KEY='lewis-builder';
+const SP=92,L=60;          // 「電子式」「つなぐ」での原子の間隔 / 完成した分子の原子の間隔
+const NAVY='#1c1740',PINK='#ff4f8b',BLUE='#3d8bff',ORANGE='#f08a24',GREEN='#19c37d',RED='#ff4f5e';
+const FONT='Arial,Helvetica,"Segoe UI",sans-serif';
+const RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ==== 自己ベスト(localStorage。保存できない環境では記録なしで動く) ====
-function showBest(score,sub,unit){
-  const key='chemgames:lewis-builder:best'+(sub?':'+sub:'');
-  let el=document.getElementById('best');
-  if(!el){
-    el=document.createElement('div');el.id='best';
-    const a=document.getElementById('fscore');
-    (a.closest('p,div')||a).insertAdjacentElement('afterend',el);
-  }
-  el.className='best';el.textContent='';
-  let prev=null;
-  try{
-    const v=parseInt(localStorage.getItem(key),10);if(isFinite(v))prev=v;
-    if(prev===null||score>prev)localStorage.setItem(key,String(score));
-  }catch(e){return;}
-  const u=unit||'点';
-  if(prev===null)el.textContent='はじめての記録';
-  else if(score>prev){el.className='best new';el.textContent='自己ベスト更新！（これまで '+prev+u+'）';}
-  else el.textContent='自己ベスト '+prev+u;
-}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
-function pick(a){return a[Math.floor(Math.random()*a.length)]}
+// 旧版(漂う原子のアクション)の自己ベストは点のつけ方がちがうので消す
+try{localStorage.removeItem(CG.PRE+KEY+':best');}catch(e){}
 
-const EL={
- H:{v:1,u:1,c:'#8fa3ad',r:17},
- C:{v:4,u:4,c:'#3d4a52',r:22},
- N:{v:5,u:3,c:'#3e77b6',r:21},
- O:{v:6,u:2,c:'#d4566a',r:21},
- F:{v:7,u:1,c:'#5a9367',r:19},
- Cl:{v:7,u:1,c:'#2e7d54',r:23},
-};
-const SPAWN=['H','H','H','H','H','O','O','O','C','C','N','N','Cl','Cl','F'];
-const DIRS=[[0,-1],[1,0],[0,1],[-1,0]]; // 上・右・下・左(原子ごとの4方向スロット)
-const BOND_LEN=34;
-function compKey(comp){return Object.keys(comp).sort().map(k=>k+(comp[k]>1?comp[k]:'')).join('')}
-// 分子式の元素の並び順(炭素→窒素→水素→その他アルファベット順。NH3等の慣用表記に合わせる)
-function formulaOrder(comp){
-  const pri=['C','N','H'];
-  const order=pri.filter(e=>comp[e]);
-  Object.keys(comp).filter(e=>!pri.includes(e)).sort().forEach(e=>order.push(e));
-  return order;
+// ---- 幾何 ----
+const lerp=(a,b,t)=>a+(b-a)*t,cl=t=>t<0?0:t>1?1:t,sm=t=>t*t*(3-2*t);
+const L2=(p,q,t)=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)];
+const perp=d=>[-d[1],d[0]];
+function rSide(sym,dir){return dir%2===1?(sym==='Cl'?30:22):23;}
+function gapSide(sym,dir){return dir%2===1?(sym==='Cl'?20:13):16;}
+// 原子の中心から見た、辺 dir の c 個の電子のうち k 番目の位置
+function sidePos(sym,dir,c,k,g){
+  const d=DIRS[dir],p=perp(d),R=rSide(sym,dir),o=c===2?(k?1:-1)*(g||6):0;
+  return [d[0]*R+p[0]*o,d[1]*R+p[1]*o];
 }
-function formulaSegs(comp){ // [{t,sub}] 形式の分子式(下付き数字を分離)
-  const segs=[];
-  formulaOrder(comp).forEach(e=>{segs.push({t:e,sub:false});if(comp[e]>1)segs.push({t:String(comp[e]),sub:true});});
-  return segs;
+function polar(p0,p1,t){
+  const a0=Math.atan2(p0[1],p0[0]),r0=Math.hypot(p0[0],p0[1]);
+  let da=Math.atan2(p1[1],p1[0])-a0;const r1=Math.hypot(p1[0],p1[1]);
+  while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+  const a=a0+da*t,r=lerp(r0,r1,t);return [Math.cos(a)*r,Math.sin(a)*r];
 }
-function formulaHTML(comp){return formulaSegs(comp).map(s=>s.sub?'<sub>'+s.t+'</sub>':s.t).join('')}
-
-let clusters=[],score=0,made=0,tLeft=0,timer=null,raf=null,running=false,madeList={};
-let cv,ctx,W,H,DPR;
-let drag=null,drag_pending=null,downPos=null,spawnT=0,current=null,fails=0;
-let floats=[]; // 得点表示
-
-function startGame(){
-  $('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');
-  cv=$('field');
-  DPR=window.devicePixelRatio||1;
-  const rect=cv.getBoundingClientRect();
-  W=rect.width;H=440;
-  cv.width=W*DPR;cv.height=H*DPR;
-  ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);
-  clusters=[];score=0;made=0;tLeft=90;madeList={};floats=[];spawnT=0;
-  for(let i=0;i<6;i++)spawn();
-  upd();
-  clearInterval(timer);
-  timer=setInterval(()=>{tLeft-=0.1;if(tLeft<=0){tLeft=0;finish();}$('time').textContent=Math.ceil(tLeft);},100);
-  running=true;
-  cancelAnimationFrame(raf);loop();
-  msg('元素記号をタップして電子式をつくろう');
-}
-function finish(){
-  running=false;clearInterval(timer);cancelAnimationFrame(raf);
-  $('play').classList.add('hidden');$('end').classList.remove('hidden');
-  $('fscore').textContent=score;showBest(score);
-  const parts=Object.keys(madeList).map(k=>madeList[k].label+' ×'+madeList[k].n);
-  $('flist').innerHTML=parts.length?('作った分子: '+parts.join('、')):'次は分子完成をめざそう！';
-}
-function upd(){$('score').textContent=score;$('count').textContent=made;
-  $('made').innerHTML=Object.keys(madeList).map(k=>'<span>'+madeList[k].label+' ×'+madeList[k].n+'</span>').join('');}
-function msg(t,color){$('msg').textContent=t;$('msg').style.color=color||'var(--mut)';}
-
-function newAtom(el){return {el,dx:0,dy:0,ue:0,used:[false,false,false,false]};}
-function spawn(force){
-  const el=force||pick(SPAWN);
-  const c={atoms:[newAtom(el)],bonds:[],needsLewis:true,
-    x:40+Math.random()*(W-80),y:40+Math.random()*(H-80),
-    vx:(Math.random()-.5)*0.5,vy:(Math.random()-.5)*0.5};
-  clusters.push(c);
-}
-function totalAtoms(){return clusters.reduce((s,c)=>s+c.atoms.length,0)}
-// 結合の相手になれるかたまり(電子式がまだの原子、または不対電子が残っているかたまり)が2つ以上あるか。
-// 不対電子を持つかたまりどうしは、どの組み合わせでも結合できる(tryMergeは向きが重なっても代わりの向きでつなぐ)。
-const MAX_ATOMS=40; // 安全のための上限(H を足し続けても画面が埋まりきらないように)
-function canBondAny(){
-  let n=0;
-  for(const c of clusters){
-    if(c.needsLewis||c.atoms.some(a=>a.ue>0))n++;
-    if(n>=2)return true;
-  }
-  return false;
-}
-function extent(c){ // クラスターの見た目上の半径(壁judgeバウンド用)
-  let m=0;
-  for(const a of c.atoms){const d=Math.hypot(a.dx,a.dy)+EL[a.el].r;if(d>m)m=d;}
+// 辺どうしの対応(回転が少ない並びをえらぶ)。返り値 m[k] = dst[k] に対応する src の辺
+function matchSides(src,dst){
+  const n=dst.length;if(!n)return [];
+  const s=src.slice().sort(),d=dst.slice().sort();
+  let best=null,bc=1e9;
+  for(let r=0;r<n;r++){let c=0;for(let k=0;k<n;k++){const x=Math.abs(s[(k+r)%n]-d[k]);c+=Math.min(x,4-x);}if(c<bc){bc=c;best=r;}}
+  const m=[];dst.forEach(v=>{const k=d.indexOf(v);m.push(s[(k+best)%n]);});
   return m;
 }
 
-function loop(){
-  if(!running)return;
-  spawnT+=1;
-  if(spawnT>150){
-    const n=totalAtoms();
-    if(n<10){spawn();spawnT=0;}
-    // 10個以上でも、くっつけられる相手がいなければ H(不対電子1個)を出す。H は1個ごとに残りの不対電子を必ず1つ減らす
-    else if(n<MAX_ATOMS&&!canBondAny()){spawn('H');spawnT=0;}
-  }
-  // 移動
-  for(const c of clusters){
-    if(c===drag)continue;
-    c.x+=c.vx;c.y+=c.vy;
-    const m=extent(c)+14;
-    if(c.x<m){c.x=m;c.vx*=-1}if(c.x>W-m){c.x=W-m;c.vx*=-1}
-    if(c.y<m){c.y=m;c.vy*=-1}if(c.y>H-m){c.y=H-m;c.vy*=-1}
-    c.vx+= (Math.random()-.5)*0.03;c.vy+=(Math.random()-.5)*0.03;
-    c.vx=Math.max(-0.7,Math.min(0.7,c.vx));c.vy=Math.max(-0.7,Math.min(0.7,c.vy));
-  }
-  draw();
-  raf=requestAnimationFrame(loop);
-}
+// ---- 進行 ----
+let S=null,Q=null,raf=0;
+function loadStars(){try{const v=JSON.parse(localStorage.getItem(CG.PRE+KEY+':stars')||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}}
+function saveStars(o){try{localStorage.setItem(CG.PRE+KEY+':stars',JSON.stringify(o));}catch(e){}}
+function readBest(sub){try{const v=parseInt(localStorage.getItem(CG.PRE+KEY+':best:'+sub),10);return isFinite(v)?v:null;}catch(e){return null;}}
 
-function worldPos(c,i){const a=c.atoms[i];return {x:c.x+a.dx,y:c.y+a.dy};}
-function draw(){
-  ctx.clearRect(0,0,W,H);
-  for(const c of clusters){
-    // 結合線(結合次数だけ平行線を描く)
-    ctx.strokeStyle='#7d939c';ctx.lineWidth=3;
-    for(const bd of c.bonds){
-      const p=worldPos(c,bd.i),q=worldPos(c,bd.j);
-      const len=Math.hypot(q.x-p.x,q.y-p.y)||1;
-      const nx=-(q.y-p.y)/len,ny=(q.x-p.x)/len;
-      for(let k=0;k<bd.order;k++){
-        const off=(k-(bd.order-1)/2)*4;
-        ctx.beginPath();
-        ctx.moveTo(p.x+nx*off,p.y+ny*off);ctx.lineTo(q.x+nx*off,q.y+ny*off);
-        ctx.stroke();
-      }
-    }
-    c.atoms.forEach((a,i)=>{
-      const p=worldPos(c,i),e=EL[a.el];
-      ctx.beginPath();ctx.arc(p.x,p.y,e.r,0,7);
-      ctx.fillStyle=c.needsLewis?'#dfe7e6':e.c;ctx.fill();
-      ctx.lineWidth=2;ctx.strokeStyle=c.needsLewis?'#b4c3c0':'rgba(0,0,0,.15)';ctx.stroke();
-      ctx.fillStyle=c.needsLewis?'#7c8f97':'#fff';
-      ctx.font='800 '+(a.el.length>1?14:16)+'px sans-serif';
-      ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillText(a.el,p.x,p.y);
-      // 不対電子(この原子の空いている方向にだけ表示)
-      if(!c.needsLewis&&a.ue>0){
-        let shown=0;
-        for(let d=0;d<4&&shown<a.ue;d++){
-          if(a.used[d])continue;
-          const dir=DIRS[d];
-          ctx.beginPath();
-          ctx.arc(p.x+dir[0]*(e.r+10),p.y+dir[1]*(e.r+10),3.4,0,7);
-          ctx.fillStyle='#d4566a';ctx.fill();
-          shown++;
-        }
-      }
-    });
-    if(c.needsLewis){
-      ctx.fillStyle='#94a7ad';ctx.font='11px sans-serif';
-      ctx.fillText('タップ',c.x,c.y+EL[c.atoms[0].el].r+12);
-    }
-  }
-  // 得点フロート(分子式は下付き数字つきで描画)
-  floats=floats.filter(f=>f.life>0);
-  for(const f of floats){
-    ctx.globalAlpha=Math.min(1,f.life/30);
-    ctx.fillStyle='#2e9e6b';ctx.textAlign='left';ctx.textBaseline='middle';
-    const parts=f.segs.concat([{t:' +'+f.pts,sub:false}]);
-    const widths=parts.map(s=>{ctx.font='800 '+(s.sub?12:18)+'px sans-serif';return ctx.measureText(s.t).width;});
-    let x=f.x-widths.reduce((a,b)=>a+b,0)/2;
-    parts.forEach((s,i)=>{
-      ctx.font='800 '+(s.sub?12:18)+'px sans-serif';
-      ctx.fillText(s.t,x,s.sub?f.y+5:f.y);
-      x+=widths[i];
-    });
-    f.y-=0.7;f.life--;
-    ctx.globalAlpha=1;
-  }
+function startRun(course,single){
+  const list=single!=null?[single]:MOLS.map((m,i)=>m.c===course?i:-1).filter(i=>i>=0);
+  S={list:list,i:0,score:0,combo:0,res:[],course:course,single:single!=null};
+  $('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');
+  loadQ();window.scrollTo(0,0);
 }
+function loadQ(){
+  const mi=S.list[S.i],m=MOLS[mi],sol=solve(m);
+  Q={mi:mi,m:m,S:sol,mode:'edit',e:m.a.map(()=>[0,0,0,0]),st:m.a.map(()=>null),sel:0,miss:0,hl:{},msg:null,
+     L:[],lines:[],pick:null,drag:null,bad:null,t0:0,sv:0,svT:0,fired:{}};
+  render();
+}
+function hud(){
+  $('hNo').textContent=(S.i+1)+'/'+S.list.length;
+  $('hNm').innerHTML=Q.m.nm+'<span class="f">'+Q.m.f+'</span>';
+  $('hScore').textContent=CG.fmt(S.score);
+  const md=Q.mode,s1=$('st1'),s2=$('st2'),s3=$('st3');
+  s1.className=md==='edit'?'on':'dn';
+  s2.className=md==='link'||md==='orient'?'on':(md==='edit'?'':'dn');
+  s3.className=md==='anim'||md==='done'?'on':'';
+}
+function render(){hud();renderSay();renderCtl();draw();}
 
-// ==== 入力 ====
-function evPos(e){
-  const r=cv.getBoundingClientRect();
-  // touchendではe.touchesは空になるためchangedTouchesから座標を取る
-  const t=(e.touches&&e.touches.length)?e.touches[0]:((e.changedTouches&&e.changedTouches.length)?e.changedTouches[0]:e);
-  return {x:t.clientX-r.left,y:t.clientY-r.top};
-}
-function hit(p){
-  for(let i=clusters.length-1;i>=0;i--){
-    const c=clusters[i];
-    for(let j=0;j<c.atoms.length;j++){
-      const q=worldPos(c,j),e=EL[c.atoms[j].el];
-      if((p.x-q.x)**2+(p.y-q.y)**2<(e.r+8)**2)return c;
-    }
+// ---- ゴリラの案内 ----
+function isTut(){return Q.m.id==='h2';}
+function renderSay(){
+  const el=$('say');let c='',h='';
+  if(Q.msg){c=Q.msg.c;h=Q.msg.t;}
+  else if(Q.mode==='edit'){
+    if(isTut()){
+      const n0=sumE(0),n1=sumE(1);
+      if(n0>1||n1>1)h='H の価電子は<b>1個</b>だけ。同じ枠をタップすると 0→1→2→0 と変わる。';
+      else if(!n0&&!n1)h='まずは水素 H<sub>2</sub>。下の大きな <b>H</b> のまわりに<b>点線の枠</b>が4つある。どれか1つをタップして<b>電子を1個</b>置こう(H の価電子は1個)。';
+      else if(!n1)h='OK! つぎは<b>右の H</b>。上の図の右の H をタップするか、<b>次 ›</b> を押そう。';
+      else if(!n0)h='左の H にも電子を1個。上の図の左の H をタップ。';
+      else h='2つともそろった。<b>電子式を確定</b> を押そう。';
+    }else if(Q.m.tip)h=Q.m.tip;
+    else h='原子をタップして<b>価電子</b>を置こう。ぜんぶそろったら<b>電子式を確定</b>。';
+  }else if(Q.mode==='link'||Q.mode==='orient'){
+    if(isTut())h=Q.lines.length?'':'電子式が確定! つぎは<b>つなぐ</b>。左の H の<b>不対電子</b>(ピンクの点)から、右の H の不対電子まで<b>指でなぞって</b>線を引こう。タップ→タップでもいい。';
+    else if(Q.S.dat&&!Q.lines.some(l=>l.dat))h='不対電子どうしをつなぐのは、ふつうの共有結合。<b>H<sup>+</sup> には電子がない</b>。H<sup>+</sup> の空いているところ(点線の丸)には、何を入れればいい?';
+    else h='<b>不対電子</b>(ピンクの点)から、点線でつながる相手の不対電子へ<b>なぞって</b>線を引こう。1本 = 電子2個 = 共有電子対1組。';
+  }else{
+    c='ok';
+    h=Q.mode==='anim'||Q.mode==='wait'?'不対電子どうしが対になって、<b>共有電子対</b>ができる…':(isTut()?'できた! 共有電子対が1組で単結合。H のまわりは2個で、He と同じ電子配置。<b>構造式</b>のボタンも押してみよう。':'完成! 共有電子対 <b>'+Q.S.shared+'</b> 組、非共有電子対 <b>'+Q.S.lone+'</b> 組。<b>構造式</b>にも切りかえてみよう。');
   }
-  return null;
+  el.className='lb-say'+(c?' '+c:'');el.innerHTML=h||'その調子。';
 }
-function down(e){
-  if(!running)return;
-  const p=evPos(e);const c=hit(p);
-  downPos=p;
-  if(c&&!c.needsLewis){drag=c;drag.ox=p.x-c.x;drag.oy=p.y-c.y;}
-  else if(c){drag=null;drag_pending=c;}
-  e.preventDefault();
-}
-function move(e){
-  if(!running)return;
-  const p=evPos(e);
-  if(drag){drag.x=p.x-drag.ox;drag.y=p.y-drag.oy;e.preventDefault();}
-}
-function up(e){
-  if(!running)return;
-  if(drag_pending&&downPos){openModal(drag_pending);drag_pending=null;drag=null;return;}
-  if(drag){
-    let target=null,pair=null;
-    for(const c of clusters){
-      if(c===drag||c.needsLewis)continue;
-      const p=findBondPair(drag,c);
-      if(p){target=c;pair=p;break;}
-    }
-    if(target){
-      tryMerge(drag,target,pair.i,pair.j);
-    }else{
-      const near=clusters.find(c=>c!==drag&&!c.needsLewis&&overlapAny(drag,c));
-      if(near){msg('不対電子がない原子どうしは結合できない！','var(--bad)');nudge(drag,near);}
-    }
-    drag=null;
+function sumE(i){const e=Q.e[i];return e[0]+e[1]+e[2]+e[3];}
+
+// ---- 下のパネル(段階ごと) ----
+function renderCtl(){
+  const c=$('ctl');
+  if(Q.mode==='edit'){
+    const a=Q.m.a[Q.sel],sym=a[0],el=elOf(sym),same=Q.m.a.filter(x=>x[0]===sym).length,k=Q.m.a.slice(0,Q.sel+1).filter(x=>x[0]===sym).length;
+    const st=Q.st[Q.sel];
+    c.innerHTML='<div class="lb-edhd"><span class="n">'+(sym==='H+'?'水素イオン H<sup>+</sup>':ENAME[el]+' '+el)+(same>1?' <small>('+k+'つ目)</small>':'')
+      +(st==='ok'?' <span style="color:var(--ok)">✓</span>':st?' <span style="color:var(--bad)">✕</span>':'')+'</span>'
+      +'<span class="c">電子 <b>'+sumE(Q.sel)+'</b> 個</span></div>'
+      +'<div class="lb-edb"><div class="lb-edw'+(st==='ok'?' ok':st?' ng':'')+'"><svg id="ed" viewBox="0 0 220 220" aria-label="原子の電子式"></svg></div>'
+      +'<div class="lb-edbt"><button class="lb-sb" type="button" data-a="prev">‹ 前の原子</button><button class="lb-sb" type="button" data-a="next">次の原子 ›</button>'
+      +'<button class="lb-sb" type="button" data-a="clr">この原子を<br>空にする</button></div></div>'
+      +'<button class="btn" type="button" data-a="judge">電子式を確定</button>'
+      +(S.i===0&&!S.single||isTut()?'<p class="lb-note">枠をタップするごとに電子が 0→1→2→0 個。上の図の原子をタップしても切りかえられる。</p>':'');
+    drawEd();
+  }else if(Q.mode==='link'||Q.mode==='orient'){
+    const left=Q.L.filter(e=>e.kind==='u'&&!e.used).length,dl=Q.S.dat-Q.lines.filter(l=>l.dat).length;
+    c.innerHTML='<div class="lb-lk"><span class="left">のこりの不対電子 <b>'+left+'</b> 個'+(Q.S.dat?'<br>のこりの H<sup>+</sup> <b style="color:var(--brown)">'+dl+'</b> 個':'')+'</span>'
+      +'<button class="lb-sb" type="button" data-a="undo"'+(Q.lines.length?'':' disabled')+'>1本もどす</button></div>'
+      +'<div class="lb-leg"><span><i style="background:'+PINK+'"></i>不対電子</span><span><i style="background:'+NAVY+'"></i>対になった電子</span>'
+      +(Q.S.dat?'<span><i style="background:#fff;border-style:dashed"></i>H<sup>+</sup> の空き</span>':'')+'</div>'
+      +'<p class="lb-note">'+(Q.S.dat?'ふつうの結合: 不対電子 → 相手の不対電子。<br><b>配位結合: 非共有電子対の電子 → H<sup>+</sup> の空き</b>。':'線は点線でつながる原子どうしだけ。二重結合なら同じ相手に2本、三重結合なら3本。')+'</p>';
+  }else if(Q.mode==='anim'||Q.mode==='wait'){
+    c.innerHTML='<p class="lb-note" style="text-align:center">図をタップすると演出をとばせる</p>';
+  }else{
+    const r=Q.res,S2=Q.S;
+    c.innerHTML='<div class="lb-stamp">完成!</div><div class="lb-st">'+'★'.repeat(r.st)+'<i>'+'★'.repeat(3-r.st)+'</i></div>'
+      +'<div class="lb-cnt"><div class="sh">共有電子対<b>'+S2.shared+'</b>組</div><div class="lp">非共有電子対<b>'+S2.lone+'</b>組</div>'
+      +(S2.dat?'<div class="dt">そのうち<b style="display:inline;font-size:18px;color:var(--brown)"> '+S2.dat+' </b>組は<b style="display:inline;font-size:inherit">配位結合</b>(非共有電子対を H<sup>+</sup> に提供)</div>':'')+'</div>'
+      +'<div class="lb-oct">緑の輪: どの原子のまわりも電子 <b>8</b> 個(H は <b>2</b> 個)。<b>希ガス</b>(He・Ne・Ar)と同じ電子配置。</div>'
+      +'<div class="lb-ex">'+Q.m.ex+'</div>'
+      +'<div class="lb-row2"><button class="btn white" type="button" data-a="sv">'+(Q.svT?'電子式にする':'構造式にする')+'</button>'
+      +'<button class="btn" type="button" data-a="go">'+(S.i+1<S.list.length?'次の分子 ›':'結果へ')+'</button></div>';
   }
 }
-function overlapAny(a,b){ // 接触しているかどうかだけの判定(メッセージ表示用)
-  for(let i=0;i<a.atoms.length;i++)for(let j=0;j<b.atoms.length;j++){
-    const p=worldPos(a,i),q=worldPos(b,j);
-    if((p.x-q.x)**2+(p.y-q.y)**2<(EL[a.atoms[i].el].r+EL[b.atoms[j].el].r+6)**2)return true;
+$('ctl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a;
+  if(a==='prev'||a==='next'){CG.sfx.tap();const n=Q.m.a.length;Q.sel=(Q.sel+(a==='next'?1:n-1))%n;renderCtl();draw();}
+  else if(a==='clr'){CG.sfx.tap();Q.e[Q.sel]=[0,0,0,0];Q.st[Q.sel]=null;render();}
+  else if(a==='judge')judge();
+  else if(a==='undo')undo();
+  else if(a==='sv'){CG.sfx.tap();toggleSv();}
+  else if(a==='go'){CG.sfx.tap();S.i++;if(S.i<S.list.length){loadQ();window.scrollTo({top:0,behavior:'smooth'});}else finish();}
+});
+
+// ---- 原子の電子式エディタ ----
+const EDC=110,EDR=74;
+function drawEd(){
+  const sv=$('ed');if(!sv)return;
+  const sym=Q.m.a[Q.sel][0],el=elOf(sym),e=Q.e[Q.sel];
+  let h='';
+  for(let s=0;s<4;s++){
+    const d=DIRS[s],p=perp(d),cx=EDC+d[0]*EDR,cy=EDC+d[1]*EDR,w=s%2?54:86,hh=s%2?86:54;
+    h+='<g class="slot" data-s="'+s+'" role="button" aria-label="'+['上','右','下','左'][s]+'の電子 '+e[s]+'個">'
+      +'<rect x="'+(cx-w/2)+'" y="'+(cy-hh/2)+'" width="'+w+'" height="'+hh+'" rx="14" fill="'+(e[s]?'#fff7d1':'#f7f6ff')+'" stroke="'+(e[s]?NAVY:'#b9b5d3')+'" stroke-width="'+(e[s]?2.5:2)+'"'+(e[s]?'':' stroke-dasharray="6 5"')+'/>';
+    for(let k=0;k<e[s];k++){const o=e[s]===2?(k?1:-1)*14:0;h+='<circle cx="'+(cx+p[0]*o)+'" cy="'+(cy+p[1]*o)+'" r="8.5" fill="'+NAVY+'"/>';}
+    h+='</g>';
   }
-  return false;
+  h+='<text x="'+EDC+'" y="'+EDC+'" dy="0.36em" text-anchor="middle" font-family=\''+FONT+'\' font-weight="800" font-size="'+(el.length>1?58:66)+'" fill="'+NAVY+'" pointer-events="none">'+el+'</text>';
+  if(sym==='H+')h+='<text x="'+(EDC+26)+'" y="'+(EDC-22)+'" text-anchor="middle" font-family=\''+FONT+'\' font-weight="800" font-size="30" fill="'+NAVY+'" pointer-events="none">+</text>';
+  sv.innerHTML=h;
 }
-function findBondPair(a,b){ // 不対電子と空きスロットがある原子どうしで、最も近い接触ペアを探す
-  let best=null,bd=Infinity;
-  for(let i=0;i<a.atoms.length;i++){
-    const A=a.atoms[i];
-    if(A.ue<1||!A.used.includes(false))continue;
-    for(let j=0;j<b.atoms.length;j++){
-      const B=b.atoms[j];
-      if(B.ue<1||!B.used.includes(false))continue;
-      const p=worldPos(a,i),q=worldPos(b,j);
-      const d2=(p.x-q.x)**2+(p.y-q.y)**2;
-      const rr=(EL[A.el].r+EL[B.el].r+6)**2;
-      if(d2<rr&&d2<bd){bd=d2;best={i,j};}
-    }
+$('ctl').addEventListener('click',e=>{
+  const g=e.target.closest&&e.target.closest('#ed .slot');if(!g||Q.mode!=='edit')return;
+  const s=+g.dataset.s;Q.e[Q.sel][s]=(Q.e[Q.sel][s]+1)%3;Q.st[Q.sel]=null;
+  if(Q.msg&&Q.msg.c==='ng')Q.msg=null;
+  CG.sfx.tap();render();
+});
+
+// ---- ① 電子式の判定 ----
+const GN=g=>g+'族';
+function hintAtom(i,type){
+  const sym=Q.m.a[i][0],el=elOf(sym),v=valOf(sym),u=unpOf(sym),tot=sumE(i);
+  Q.hl[type]=(Q.hl[type]||0)+1;const lv=Q.hl[type];
+  const nm='<b>'+el+'</b>';
+  if(type==='hplus')return 'H<sup>+</sup> は H が電子を1個失ったイオン。<b>電子をもたない</b>ので、まわりは空のまま。';
+  if(type==='oct')return nm+' に8個置いている。8個は<b>結合したあと</b>の数。ばらばらの原子の電子式に書くのは<b>価電子</b>だけ。'+(lv>1?el+' は'+GN(GROUP[el])+' → <b>'+v+'個</b>。':'');
+  if(type==='cnt')return nm+' の電子の数がちがう(いま '+tot+' 個)。原子の電子式に書くのは<b>価電子</b>(最外殻の電子)。価電子の数は<b>族の番号の一の位</b>。'+(lv>1?el+' は'+GN(GROUP[el])+' → <b>'+v+'個</b>。':'');
+  return nm+' の電子の置き方。電子は<b>まず4か所に1個ずつ</b>置き、5個目からは対にする。'+(lv>1?'すると不対電子は <b>'+u+'個</b>。<b>不対電子の数が結合の手の数(原子価)</b>。':'');
+}
+function judge(){
+  const n=Q.m.a.length;
+  const empty=[];for(let i=0;i<n;i++)if(valOf(Q.m.a[i][0])>0&&sumE(i)===0)empty.push(i);
+  if(empty.length){
+    Q.sel=empty[0];Q.msg={c:'ng',t:'まだ電子を置いていない原子がある。上の図の<b>赤い点線</b>の原子。'};
+    empty.forEach(i=>Q.st[i]='empty');CG.sfx.ng();render();return;
   }
+  let first=-1,ft=null,nng=0;
+  for(let i=0;i<n;i++){const t=atomErr(Q.m.a[i][0],Q.e[i]);Q.st[i]=t?t:'ok';if(t){nng++;if(first<0){first=i;ft=t;}}}
+  if(first<0){toLink();return;}
+  Q.miss++;Q.sel=first;
+  Q.msg={c:'ng',t:hintAtom(first,ft)+(nng>1?'<br>ほかにも ✕ の原子がある。':'')};
+  CG.sfx.ng();shake();render();
+}
+function shake(){const p=$('molp');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');}
+
+// ---- ② つなぐ ----
+function toLink(){
+  const Sx=Q.S;Q.L=[];
+  Sx.A.forEach((a,i)=>{
+    const el=elOf(a.s),tgt=arrange(Sx,i),su=[],sp=[],tu=[],tp=[];
+    Q.e[i].forEach((c,s)=>{if(c===1)su.push(s);if(c===2)sp.push(s);});
+    tgt.forEach((c,s)=>{if(c===1)tu.push(s);if(c===2)tp.push(s);});
+    const mu=matchSides(su,tu),mp=matchSides(sp,tp);
+    tu.forEach((s,k)=>Q.L.push({ai:i,dir:s,kind:'u',used:false,rel:sidePos(el,s,1,0),from:sidePos(el,mu[k],1,0)}));
+    tp.forEach((s,k)=>{for(let j=0;j<2;j++)Q.L.push({ai:i,dir:s,kind:'p',pid:i+':'+s,pk:j,used:false,rel:sidePos(el,s,2,j),from:sidePos(el,mp[k],2,j)});});
+  });
+  Q.st=Q.st.map(()=>'ok');Q.mode='orient';Q.msg=null;Q.t0=performance.now();
+  CG.sfx.ok(3);render();loop();
+}
+function epos(e){const a=Q.S.A[e.ai];return [a.x*SP+e.rel[0],a.y*SP+e.rel[1]];}
+function slotPos(ai){ // H+ の空き(配位してくる相手の方)
+  const a=Q.S.A[ai],n=a.nb[0];const r=sidePos('H',n.dir,1,0);return [a.x*SP+r[0],a.y*SP+r[1]];
+}
+function svgPt(ev){
+  const sv=$('mol'),pt=sv.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
+  const m=sv.getScreenCTM();if(!m)return [0,0];const r=pt.matrixTransform(m.inverse());return [r.x,r.y];
+}
+function hitLink(p){
+  let best=null,bd=19;
+  Q.L.forEach((e,id)=>{const q=epos(e),d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best={t:'e',id:id};}});
+  if(best)return best;
+  Q.S.A.forEach((a,i)=>{if(a.s!=='H+')return;const q=slotPos(i),c=[a.x*SP,a.y*SP];
+    if(Math.hypot(q[0]-p[0],q[1]-p[1])<22||Math.hypot(c[0]-p[0],c[1]-p[1])<24)best={t:'slot',ai:i};});
   return best;
 }
-function rotCW(x,y,k){for(let i=0;i<k;i++){const t=x;x=-y;y=t;}return [x,y];}
-function tryMerge(a,b,ai,bj){
-  const A=a.atoms[ai],B=b.atoms[bj];
-  const order=Math.min(A.ue,B.ue,3); // 結合次数
-  // Aの空き方向d × bクラスターの回転rot(90°刻み)から、
-  // 「Bの反対側スロットが空いていて、原子が重ならない」接続を探す
-  let cand=null,fallback=null;
-  for(let rot=0;rot<4&&!cand;rot++){
-    for(let d=0;d<4;d++){
-      if(A.used[d])continue;
-      const s=(d+2-rot+4)%4; // 回転後に(d+2)%4となるBの元スロット
-      if(B.used[s])continue;
-      const dir=DIRS[d],pa=worldPos(a,ai);
-      const tx=pa.x+dir[0]*BOND_LEN,ty=pa.y+dir[1]*BOND_LEN;
-      const [bx,by]=rotCW(B.dx,B.dy,rot);
-      const pos=b.atoms.map(at=>{
-        const [rx,ry]=rotCW(at.dx,at.dy,rot);
-        return {x:tx+(rx-bx),y:ty+(ry-by)};
-      });
-      // 既存原子との重なりチェック(結合ペア自身は34px離れるので引っかからない)
-      let clash=false;
-      outer:for(const q of pos){
-        for(let i1=0;i1<a.atoms.length;i1++){
-          const p=worldPos(a,i1);
-          if((p.x-q.x)**2+(p.y-q.y)**2<24*24){clash=true;break outer;}
-        }
-      }
-      const c={d,rot,pos};
-      if(!clash){cand=c;break;}
-      if(!fallback)fallback=c;
+function itemOf(h){if(h.t==='slot')return {ai:h.ai,kind:'slot'};const e=Q.L[h.id];return {ai:e.ai,kind:e.kind,used:e.used};}
+function sameHit(a,b){return a&&b&&a.t===b.t&&(a.t==='e'?a.id===b.id:a.ai===b.ai);}
+function linkMsg(r,x,y){
+  const A=Q.S.A,nm=i=>'<b>'+(A[i].s==='H+'?'H<sup>+</sup>':A[i].s)+'</b>';
+  switch(r.c){
+    case 'same':return '同じ原子の中どうしはつながない。<b>点線でつながる相手</b>の原子の不対電子へ。';
+    case 'used':return 'その電子はもう使った。<b>1本の線で電子2個 = 共有電子対1組</b>。まだ線のない電子をえらぼう。';
+    case 'lp':return Q.S.dat?'<b>非共有電子対</b>(紺の対の電子)は、ふつうの原子とはつながない。入れられるのは <b>H<sup>+</sup> の空いているところ</b>だけ。'
+                            :'つなげるのは<b>不対電子</b>(ピンクの点)だけ。対になっている電子(非共有電子対)は使わない。';
+    case 'far':return '線は<b>点線でつながる原子どうし</b>だけ。'+(x.kind==='slot'||y.kind==='slot'?'H<sup>+</sup> の点線の相手の非共有電子対をえらぼう。':'');
+    case 'hpu':return 'H<sup>+</sup> は電子をもたないので、<b>不対電子どうし</b>の結合はつくれない。'+nm(r.ai)+' の<b>非共有電子対</b>(紺の対)を H<sup>+</sup> の空きへ。これが<b>配位結合</b>。';
+    case 'over':{
+      const b=Q.S.B[r.bi],k=[b.i,b.j].find(i=>A[i].u>b.o)??b.i,a=A[k];
+      return nm(k)+' の手(不対電子)は <b>'+a.u+'本</b>。'+nm(b.i===k?b.j:b.i)+' と '+(b.o+1)+' 本つなぐと、<b>ほかの相手とつなぐ手が足りなくなる</b>。';
     }
   }
-  if(!cand)cand=fallback;
-  if(!cand){msg('結合できる向きがない…','var(--bad)');nudge(a,b);return;}
-  const {d:da,rot,pos}=cand;
-  A.used[da]=true;A.ue-=order;
-  const offset=a.atoms.length;
-  // bの原子を回転して取り込む(スロットも回転、B側は反対方向スロットを消費)
-  const newAtoms=a.atoms.concat(b.atoms.map((at,idx)=>{
-    const used=[false,false,false,false];
-    at.used.forEach((u,s2)=>{if(u)used[(s2+rot)%4]=true;});
-    return {el:at.el,ue:at.ue,used,dx:pos[idx].x-a.x,dy:pos[idx].y-a.y};
-  }));
-  const nb=newAtoms[offset+bj];
-  nb.used[(da+2)%4]=true;nb.ue-=order;
-  const newBonds=a.bonds.concat(b.bonds.map(bd=>({i:bd.i+offset,j:bd.j+offset,order:bd.order})));
-  newBonds.push({i:ai,j:bj+offset,order});
-  clusters=clusters.filter(c=>c!==a&&c!==b);
-  const totalUe=newAtoms.reduce((s,at)=>s+at.ue,0);
-  if(totalUe===0){
-    // 不対電子を使い切った → 分子完成、フィールドから消える
-    const comp={};newAtoms.forEach(at=>comp[at.el]=(comp[at.el]||0)+1);
-    const bonds=newAtoms.reduce((s,at)=>s+EL[at.el].u,0)/2;
-    const pts=bonds*50;
-    score+=pts;made++;
-    const key=compKey(comp);
-    if(!madeList[key])madeList[key]={label:formulaHTML(comp),n:0};
-    madeList[key].n++;
-    floats.push({segs:formulaSegs(comp),pts,x:a.x,y:a.y,life:70});
-    msg('分子完成！ +'+pts+'点','var(--ok)');
-    upd();
+  return '';
+}
+function attempt(h1,h2){
+  const x=itemOf(h1),y=itemOf(h2),ord=Q.S.B.map((b,bi)=>Q.lines.filter(l=>l.bi===bi).length);
+  const r=linkErr(Q.S,ord,x,y);
+  if(!r.ok){
+    if(r.c!=='same'&&r.c!=='used')Q.miss++;
+    Q.msg={c:'ng',t:linkMsg(r,x,y)};
+    const p1=h1.t==='e'?epos(Q.L[h1.id]):slotPos(h1.ai),p2=h2.t==='e'?epos(Q.L[h2.id]):slotPos(h2.ai);
+    Q.bad={p1:p1,p2:p2,until:performance.now()+700};setTimeout(()=>{Q.bad=null;draw();},720);
+    CG.sfx.ng();shake();Q.pick=null;render();return;
+  }
+  if(r.dat){
+    const eh=h1.t==='e'?h1:h2,e=Q.L[eh.id],acc=h1.t==='slot'?h1.ai:h2.ai;
+    const pair=Q.L.map((q,id)=>q.pid===e.pid?id:-1).filter(id=>id>=0);
+    pair.forEach(id=>Q.L[id].used=true);
+    Q.lines.push({dat:true,bi:r.bi,ids:pair,acc:acc});
   }else{
-    clusters.push({atoms:newAtoms,bonds:newBonds,needsLewis:false,x:a.x,y:a.y,vx:(a.vx+b.vx)/2,vy:(a.vy+b.vy)/2});
-    msg(order>1?('多重結合(結合次数'+order+')で連結！'):'連結！のこり不対電子を使い切ろう');
+    Q.L[h1.id].used=Q.L[h2.id].used=true;
+    Q.lines.push({dat:false,bi:r.bi,ids:[h1.id,h2.id]});
   }
+  Q.msg=null;Q.pick=null;CG.sfx.ok(Q.lines.length);
+  const done=Q.L.every(e=>e.kind!=='u'||e.used)&&Q.lines.filter(l=>l.dat).length===Q.S.dat;
+  if(done){Q.mode='wait';render();setTimeout(startAnim,380);}
+  else render();
 }
-function nudge(a,b){a.vx=-1;b.vx=1;}
-
-// ==== 電子式モーダル ====
-const SLOTS=[ // [x%, y%] 上2・右2・下2・左2
- [38,14],[62,14],[86,38],[86,62],[62,86],[38,86],[14,62],[14,38]
-];
-const SIDE=[0,0,1,1,2,2,3,3];
-let slotState=[];
-function openModal(c){
-  current=c;fails=0;
-  $('mtitle').innerHTML=c.atoms[0].el+' の電子式(最外殻電子 '+EL[c.atoms[0].el].v+' 個)';
-  $('hint').textContent='';
-  const box=$('lewis');box.innerHTML='<div class="sym">'+c.atoms[0].el+'</div>';
-  slotState=new Array(8).fill(false);
-  SLOTS.forEach((s,i)=>{
-    const d=document.createElement('div');
-    d.className='slot';d.style.left=s[0]+'%';d.style.top=s[1]+'%';
-    d.onclick=()=>{slotState[i]=!slotState[i];d.classList.toggle('on',slotState[i]);};
-    box.appendChild(d);
-  });
-  $('modal').classList.remove('hidden');
+function undo(){
+  const l=Q.lines.pop();if(!l)return;
+  l.ids.forEach(id=>Q.L[id].used=false);Q.msg=null;Q.pick=null;CG.sfx.tap();render();
 }
-function closeModal(){$('modal').classList.add('hidden');current=null;}
-function checkLewis(){
-  const v=EL[current.atoms[0].el].v;
-  const total=slotState.filter(Boolean).length;
-  const sides=[0,0,0,0];
-  slotState.forEach((on,i)=>{if(on)sides[SIDE[i]]++;});
-  let ok=false;
-  if(total===v){
-    if(v<=4) ok=sides.every(s=>s<=1);
-    else ok=(sides.filter(s=>s===2).length===v-4)&&sides.every(s=>s>=1);
+const molSvg=$('mol');
+molSvg.addEventListener('pointerdown',ev=>{
+  const p=svgPt(ev);
+  if(Q.mode==='edit'){
+    let bi=-1,bd=34;Q.S.A.forEach((a,i)=>{const d=Math.hypot(a.x*SP-p[0],a.y*SP-p[1]);if(d<bd){bd=d;bi=i;}});
+    if(bi>=0&&bi!==Q.sel){Q.sel=bi;CG.sfx.tap();renderCtl();draw();}
+    return;
   }
-  if(ok){
-    current.needsLewis=false;
-    current.atoms[0].ue=EL[current.atoms[0].el].u;
-    score+=10;upd();
-    msg('電子式OK！不対電子 '+current.atoms[0].ue+' 個で結合できる','var(--ok)');
-    closeModal();
-  }else{
-    fails++;
-    $('mbox').classList.add('shake');
-    setTimeout(()=>$('mbox').classList.remove('shake'),350);
-    $('hint').textContent=fails>=2
-      ?'ヒント:電子は全部で'+v+'個。まず上下左右に1個ずつ、5個目からペアに。'
-      :'ちがうみたい…電子の数と置き方を確認！';
-  }
-}
-
-// イベント登録
-window.addEventListener('load',()=>{
-  const f=$('field');
-  f.addEventListener('mousedown',down);f.addEventListener('mousemove',move);
-  window.addEventListener('mouseup',up);
-  f.addEventListener('touchstart',down,{passive:false});
-  f.addEventListener('touchmove',move,{passive:false});
-  f.addEventListener('touchend',up);
+  if(Q.mode==='anim'){skipAnim();return;}
+  if(Q.mode!=='link')return;
+  const h=hitLink(p);
+  if(!h){if(Q.pick){Q.pick=null;draw();}return;}
+  ev.preventDefault();
+  try{molSvg.setPointerCapture(ev.pointerId);}catch(e){}
+  Q.drag={from:h,p0:p,p:p,moved:false};
+  if(!Q.pick)CG.sfx.tap();
+  draw();
 });
+molSvg.addEventListener('pointermove',ev=>{
+  if(!Q||!Q.drag)return;
+  const p=svgPt(ev);Q.drag.p=p;
+  if(Math.hypot(p[0]-Q.drag.p0[0],p[1]-Q.drag.p0[1])>9)Q.drag.moved=true;
+  draw();
+});
+function endDrag(ev){
+  if(!Q||!Q.drag)return;
+  const d=Q.drag;Q.drag=null;
+  const h=hitLink(ev?svgPt(ev):d.p);
+  if(d.moved){if(h&&!sameHit(h,d.from))attempt(d.from,h);else draw();return;}
+  // タップ → タップ
+  if(Q.pick&&!sameHit(Q.pick,d.from)){const a=Q.pick;Q.pick=null;attempt(a,d.from);return;}
+  Q.pick=sameHit(Q.pick,d.from)?null:d.from;draw();
+}
+molSvg.addEventListener('pointerup',endDrag);
+molSvg.addEventListener('pointercancel',()=>{if(Q&&Q.drag){Q.drag=null;draw();}});
+molSvg.addEventListener('touchstart',ev=>{if(Q&&(Q.mode==='link'||Q.mode==='anim'))ev.preventDefault();},{passive:false});
+molSvg.addEventListener('touchmove',ev=>{if(Q&&Q.mode==='link')ev.preventDefault();},{passive:false});
+
+// ---- ③ 結合の演出 ----
+const TB0=0,TB1=.8,FL=.14,FL0=.92;
+function timeline(){
+  const nb=Q.S.B.length,na=Q.S.A.length,tr=FL0+nb*FL+.15;
+  return {tr:tr,end:tr+na*.1+.45};
+}
+function startAnim(){
+  const Sx=Q.S,E=[];
+  // 共有電子対・配位結合の電子の行き先
+  Q.lines.forEach((l,li)=>{
+    const b=Sx.B[l.bi],k=Q.lines.filter((q,j)=>j<li&&q.bi===l.bi).length,A=Sx.A[b.i],B=Sx.A[b.j];
+    const d=DIRS[b.di],p=perp(d),M=[(A.x+B.x)*L/2,(A.y+B.y)*L/2],off=(k-(b.o-1)/2)*9,C=[M[0]+d[0]*off,M[1]+d[1]*off];
+    l.k=k;
+    l.ids.forEach((id,j)=>{
+      const e=Q.L[id],side=l.dat?(e.pk?1:-1):(e.ai===b.i?-1:1);
+      E.push({id:id,ai:e.ai,kind:l.dat?'dat':'sh',bi:l.bi,k:k,end:side<0?0:1,
+        s:epos(e),f:[C[0]+p[0]*side*5.2,C[1]+p[1]*side*5.2]});
+    });
+  });
+  // 非共有電子対
+  Sx.A.forEach((a,i)=>{
+    const el=elOf(a.s),pr={};
+    Q.L.forEach((e,id)=>{if(e.ai===i&&e.kind==='p'&&!e.used)(pr[e.dir]=pr[e.dir]||[]).push(id);});
+    const src=Object.keys(pr).map(Number),m=matchSides(src,a.lps);
+    a.lps.forEach((s,k)=>{pr[m[k]].forEach(id=>{const e=Q.L[id];E.push({id:id,ai:i,kind:'lp',r0:e.rel,rf:sidePos(el,s,2,e.pk,5.2)});});});
+  });
+  Q.E=E;Q.mode='anim';Q.t0=performance.now();Q.fired={};
+  // 点数
+  const st=Q.miss===0?3:Q.miss===1?2:1;
+  S.combo=Q.miss===0?S.combo+1:0;
+  const pts=100+(st===3?50:st===2?20:0)+(Q.miss===0?Math.min(S.combo,10)*10:0);
+  S.score+=pts;Q.res={st:st,pts:pts};S.res.push({mi:Q.mi,st:st,pts:pts});
+  const sv=loadStars();if(!(sv[Q.m.id]>=st)){sv[Q.m.id]=st;saveStars(sv);}
+  render();loop();
+}
+function skipAnim(){const T=timeline();Q.t0=performance.now()-T.end*1000-10;Q.skipped=true;}
+function loop(){cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);}
+function tick(now){
+  let more=false;
+  if(Q.mode==='orient'){if((now-Q.t0)/1000>=(RM?0:.45)){Q.mode='link';render();}else more=true;}
+  if(Q.mode==='anim'){
+    const t=(now-Q.t0)/1000,T=timeline();
+    if(!Q.skipped){
+      Q.S.B.forEach((b,i)=>{const tf=FL0+i*FL;if(t>=tf&&!Q.fired['b'+i]){Q.fired['b'+i]=1;CG.sfx.ok(i+2);}});
+      Q.S.A.forEach((a,i)=>{const tf=T.tr+i*.1;if(t>=tf&&!Q.fired['r'+i]){Q.fired['r'+i]=1;CG.sfx.tick();}});
+    }
+    if(t>=T.end){Q.mode='done';CG.sfx.fin();render();}
+    else more=true;
+  }
+  if(Q.svA){const k=cl((now-Q.svA.t0)/(RM?1:420));Q.sv=lerp(Q.svA.from,Q.svT,sm(k));if(k<1)more=true;else Q.svA=null;}
+  draw();
+  if(more)raf=requestAnimationFrame(tick);
+}
+function toggleSv(){Q.svT=Q.svT?0:1;Q.svA={from:Q.sv,t0:performance.now()};renderCtl();loop();}
+
+// ---- 描画 ----
+const fx=n=>Math.round(n*10)/10;
+function txt(x,y,s,size,col,extra){
+  let h='<text x="'+fx(x)+'" y="'+fx(y)+'" dy="0.36em" text-anchor="middle" font-family=\''+FONT+'\' font-weight="800" font-size="'+size+'" fill="'+(col||NAVY)+'"'+(extra||'')+'>'+elOf(s)+'</text>';
+  if(s==='H+')h+='<text x="'+fx(x+size*.48)+'" y="'+fx(y-size*.42)+'" dy="0.36em" text-anchor="middle" font-family=\''+FONT+'\' font-weight="800" font-size="'+fx(size*.6)+'" fill="'+(col||NAVY)+'"'+(extra||'')+'>+</text>';
+  return h;
+}
+const dot=(p,r,c,extra)=>'<circle cx="'+fx(p[0])+'" cy="'+fx(p[1])+'" r="'+r+'" fill="'+c+'"'+(extra||'')+'/>';
+function bounds(sc,pad,minW,minH){
+  const xs=Q.S.A.map(a=>a.x*sc),ys=Q.S.A.map(a=>a.y*sc);
+  let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  if(x1-x0<minW){const c=(x0+x1)/2;x0=c-minW/2;x1=c+minW/2;}
+  if(y1-y0<minH){const c=(y0+y1)/2;y0=c-minH/2;y1=c+minH/2;}
+  return [x0,y0,x1-x0,y1-y0];
+}
+function skeleton(op){
+  let h='';
+  Q.S.B.forEach(b=>{const A=Q.S.A[b.i],B=Q.S.A[b.j];
+    h+='<line x1="'+A.x*SP+'" y1="'+A.y*SP+'" x2="'+B.x*SP+'" y2="'+B.y*SP+'" stroke="#c9c3ee" stroke-width="3" stroke-dasharray="5 7" stroke-linecap="round" opacity="'+op+'"/>';});
+  return h;
+}
+function curve(p1,p2,o1,o2,k){ // 電子どうしをつなぐ線(原子をよけるように外向きに出る)
+  const c1=[p1[0]+o1[0]*k,p1[1]+o1[1]*k],c2=[p2[0]+o2[0]*k,p2[1]+o2[1]*k];
+  return 'M'+fx(p1[0])+' '+fx(p1[1])+'C'+fx(c1[0])+' '+fx(c1[1])+' '+fx(c2[0])+' '+fx(c2[1])+' '+fx(p2[0])+' '+fx(p2[1]);
+}
+function outv(e){const r=e.rel,n=Math.hypot(r[0],r[1])||1;return [r[0]/n,r[1]/n];}
+function draw(){
+  if(!Q)return;
+  const sv=molSvg,A=Q.S.A;let h='',vb;
+  sv.classList.toggle('link',Q.mode==='link');
+  const md=Q.mode;
+  if(md==='edit'||md==='orient'||md==='link'||md==='wait'){
+    vb=bounds(SP,50,250,170);
+    h+=skeleton(1);
+    const ot=md==='orient'?sm(cl((performance.now()-Q.t0)/450)):1;
+    // つないだ線
+    if(md!=='edit')Q.lines.forEach(l=>{
+      if(l.dat){const e=Q.L[l.ids[0]],q=Q.L[l.ids[1]],m=L2(epos(e),epos(q),.5),s=slotPos(l.acc);
+        h+='<path d="'+curve(m,s,outv(e),[0,0],26)+'" fill="none" stroke="'+ORANGE+'" stroke-width="4" stroke-linecap="round"/>';}
+      else{const e=Q.L[l.ids[0]],q=Q.L[l.ids[1]];
+        h+='<path d="'+curve(epos(e),epos(q),outv(e),outv(q),30)+'" fill="none" stroke="'+PINK+'" stroke-width="4" stroke-linecap="round"/>';}
+    });
+    if(Q.bad&&performance.now()<Q.bad.until)h+='<line x1="'+fx(Q.bad.p1[0])+'" y1="'+fx(Q.bad.p1[1])+'" x2="'+fx(Q.bad.p2[0])+'" y2="'+fx(Q.bad.p2[1])+'" stroke="'+RED+'" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/>';
+    // 原子
+    A.forEach((a,i)=>{
+      const x=a.x*SP,y=a.y*SP,st=md==='edit'?Q.st[i]:null;
+      if(md==='edit'&&i===Q.sel)h+='<circle cx="'+x+'" cy="'+y+'" r="19" fill="#ffcc00" stroke="'+NAVY+'" stroke-width="2.5"/>';
+      else h+='<circle cx="'+x+'" cy="'+y+'" r="18" fill="#fdfcff"/>';
+      if(st&&st!=='ok')h+='<circle cx="'+x+'" cy="'+y+'" r="34" fill="none" stroke="'+RED+'" stroke-width="3"'+(st==='empty'?' stroke-dasharray="6 5"':'')+'/>';
+      h+=txt(x,y,a.s,a.s==='Cl'?27:30);
+      if(st==='ok')h+='<circle cx="'+(x+24)+'" cy="'+(y-24)+'" r="8" fill="'+GREEN+'" stroke="'+NAVY+'" stroke-width="2"/><path d="M'+(x+20)+' '+(y-24)+'l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>';
+      else if(st&&st!=='empty')h+='<circle cx="'+(x+24)+'" cy="'+(y-24)+'" r="8" fill="'+RED+'" stroke="'+NAVY+'" stroke-width="2"/><path d="M'+(x+21)+' '+(y-27)+'l6 6m0-6l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>';
+      // 電子(編集中)
+      if(md==='edit'){const el=elOf(a.s);Q.e[i].forEach((c,s)=>{for(let k=0;k<c;k++){const r=sidePos(el,s,c,k);h+=dot([x+r[0],y+r[1]],4.6,NAVY);}});}
+      // H+ の空き
+      if(md!=='edit'&&a.s==='H+'){const used=Q.lines.some(l=>l.dat&&l.acc===i),sp=slotPos(i),pk=Q.pick&&Q.pick.t==='slot'&&Q.pick.ai===i;
+        if(!used)h+='<circle cx="'+fx(sp[0])+'" cy="'+fx(sp[1])+'" r="9" fill="'+(pk?'#ffcc00':'#fff')+'" stroke="'+ORANGE+'" stroke-width="2.5" stroke-dasharray="4 3"/>';}
+    });
+    if(md!=='edit'){
+      Q.L.forEach((e,id)=>{
+        const a=A[e.ai],rel=md==='orient'?polar(e.from,e.rel,ot):e.rel,p=[a.x*SP+rel[0],a.y*SP+rel[1]];
+        const pk=Q.pick&&Q.pick.t==='e'&&Q.pick.id===id,dr=Q.drag&&Q.drag.from.t==='e'&&Q.drag.from.id===id;
+        if(pk||dr)h+=dot(p,10,'#ffcc00',' stroke="'+NAVY+'" stroke-width="2"');
+        else if(e.kind==='u'&&!e.used&&md==='link')h+=dot(p,8.5,'rgba(255,79,139,.22)');
+        const c=e.used?(Q.lines.some(l=>l.dat&&l.ids.indexOf(id)>=0)?ORANGE:PINK):(e.kind==='u'&&md!=='orient'?PINK:NAVY);
+        h+=dot(p,e.kind==='u'?5.2:4.6,c);
+      });
+      if(Q.drag&&Q.drag.moved){const f=Q.drag.from,p1=f.t==='e'?epos(Q.L[f.id]):slotPos(f.ai);
+        h+='<line x1="'+fx(p1[0])+'" y1="'+fx(p1[1])+'" x2="'+fx(Q.drag.p[0])+'" y2="'+fx(Q.drag.p[1])+'" stroke="'+NAVY+'" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" opacity=".7"/>'
+          +dot(Q.drag.p,6,'#ffcc00',' stroke="'+NAVY+'" stroke-width="2"');}
+    }
+    $('tapnote').textContent=md==='edit'?'図の原子をタップしてえらぶ':(md==='link'||md==='orient'?'不対電子から相手の不対電子へなぞる(タップ→タップでもOK)':'');
+  }else{
+    // 結合ができる演出と、完成した分子
+    const T=timeline(),t=md==='done'?99:(performance.now()-Q.t0)/1000;
+    const u=sm(cl((t-TB0)/(TB1-TB0))),s=Q.sv;
+    const vb0=bounds(SP,50,250,170),vb1=bounds(L,52,200,150);
+    vb=vb0.map((v,i)=>lerp(v,vb1[i],u));
+    h+=skeleton(1-u);
+    const P=A.map(a=>[lerp(a.x*SP,a.x*L,u),lerp(a.y*SP,a.y*L,u)]);
+    // オクテットの輪
+    A.forEach((a,i)=>{
+      const k=cl((t-(T.tr+i*.1))/.25);if(k<=0)return;
+      const r=(elOf(a.s)==='H'?35:39)*(.7+.3*sm(k)),op=k*(1-s);if(op<=0)return;
+      h+='<circle cx="'+fx(P[i][0])+'" cy="'+fx(P[i][1])+'" r="'+fx(r)+'" fill="none" stroke="'+GREEN+'" stroke-width="2.2" stroke-dasharray="5 4" opacity="'+fx(op)+'"/>';
+    });
+    // 線(つないだ線が縮んで消える)
+    if(u<1)Q.lines.forEach(l=>{
+      const pts=l.ids.map(id=>{const e=Q.E.find(q=>q.id===id);return L2(e.s,e.f,u);});
+      const o=l.dat?null:l.ids.map(id=>outv(Q.L[id]));
+      h+='<path d="'+(l.dat?'M'+pts[0].join(' ')+'L'+pts[1].join(' '):curve(pts[0],pts[1],o[0],o[1],30*(1-u)))+'" fill="none" stroke="'+(l.dat?ORANGE:PINK)+'" stroke-width="'+fx(4*(1-u))+'" stroke-linecap="round" opacity="'+fx(1-u)+'"/>';
+    });
+    // 構造式の価標
+    const bar={};
+    Q.E.forEach(e=>{if(e.kind==='lp')return;
+      const b=Q.S.B[e.bi],d=DIRS[b.di],p=perp(d),Ai=A[b.i],Bj=A[b.j];
+      const g1=gapSide(elOf(Ai.s),b.di),g2=gapSide(elOf(Bj.s),b.dj),off=(e.k-(b.o-1)/2)*7;
+      const a0=[Ai.x*L+d[0]*g1+p[0]*off,Ai.y*L+d[1]*g1+p[1]*off],b0=[Bj.x*L-d[0]*g2+p[0]*off,Bj.y*L-d[1]*g2+p[1]*off];
+      const q=L2(L2(e.s,e.f,u),e.end?b0:a0,s);e.q=q;
+      (bar[e.bi+':'+e.k]=bar[e.bi+':'+e.k]||{dat:e.kind==='dat',p:[]}).p.push(q);
+    });
+    if(s>0)Object.values(bar).forEach(b=>{if(b.p.length===2)h+='<line x1="'+fx(b.p[0][0])+'" y1="'+fx(b.p[0][1])+'" x2="'+fx(b.p[1][0])+'" y2="'+fx(b.p[1][1])+'" stroke="'+(s>.6?NAVY:(b.dat?ORANGE:PINK))+'" stroke-width="'+fx(3.6*s)+'" stroke-linecap="round"/>';});
+    // 原子
+    A.forEach((a,i)=>{h+='<circle cx="'+fx(P[i][0])+'" cy="'+fx(P[i][1])+'" r="16" fill="#fdfcff" opacity="'+fx(1-u)+'"/>'+txt(P[i][0],P[i][1],a.s==='H+'&&u>.5?'H':a.s,a.s==='Cl'?27:30);});
+    // 電子
+    Q.E.forEach(e=>{
+      if(e.kind==='lp'){
+        if(s>=1)return;
+        const p=polar(e.r0,e.rf,u),q=[P[e.ai][0]+p[0],P[e.ai][1]+p[1]];
+        h+=dot(q,fx(lerp(4.6,3.8,u)*(1-s)),u>=1?BLUE:NAVY,s>0?' opacity="'+fx(1-s)+'"':'');
+      }else{
+        if(s<1)h+=dot(e.q,fx(lerp(lerp(5,3.8,u),1.8,s)),s>.6?NAVY:(e.kind==='dat'?ORANGE:PINK));
+      }
+    });
+    // 結合のフラッシュ
+    Q.S.B.forEach((b,i)=>{
+      const k=(t-(FL0+i*FL))/.35;if(k<0||k>1)return;
+      const A1=A[b.i],B1=A[b.j],M=[(A1.x+B1.x)*L/2,(A1.y+B1.y)*L/2];
+      h+='<circle cx="'+M[0]+'" cy="'+M[1]+'" r="'+fx(6+20*k)+'" fill="none" stroke="#ffcc00" stroke-width="'+fx(6*(1-k)+1)+'" opacity="'+fx(1-k)+'"/>';
+    });
+    // 輪の電子の数
+    A.forEach((a,i)=>{
+      const k=cl((t-(T.tr+i*.1-.0))/.25);if(k<=0||s>=1)return;
+      const r=elOf(a.s)==='H'?35:39,x=P[i][0]+r*.7,y=P[i][1]-r*.7;
+      h+='<g opacity="'+fx(k*(1-s))+'"><circle cx="'+fx(x)+'" cy="'+fx(y)+'" r="8" fill="'+GREEN+'" stroke="'+NAVY+'" stroke-width="1.6"/>'
+        +'<text x="'+fx(x)+'" y="'+fx(y)+'" dy="0.36em" text-anchor="middle" font-family=\''+FONT+'\' font-weight="800" font-size="11" fill="#fff">'+a.ne+'</text></g>';
+    });
+    // イオンのかっこ
+    if(Q.S.A.some(a=>a.s==='H+')&&t>T.tr){
+      const k=cl((t-T.tr)/.3),xs=A.map(a=>a.x*L),ys=A.map(a=>a.y*L);
+      const x0=Math.min(...xs)-36,x1=Math.max(...xs)+36,y0=Math.min(...ys)-36,y1=Math.max(...ys)+36;
+      h+='<g opacity="'+fx(k)+'" fill="none" stroke="'+NAVY+'" stroke-width="2.6"><path d="M'+(x0+7)+' '+y0+'H'+x0+'V'+y1+'H'+(x0+7)+'M'+(x1-7)+' '+y0+'H'+x1+'V'+y1+'H'+(x1-7)+'"/></g>'
+        +'<text x="'+(x1+9)+'" y="'+(y0+4)+'" dy="0.36em" text-anchor="middle" font-family=\''+FONT+'\' font-weight="800" font-size="20" fill="'+NAVY+'" opacity="'+fx(k)+'">+</text>';
+      vb=[Math.min(vb[0],x0-14),Math.min(vb[1],y0-14),0,0];vb[2]=Math.max(vb1[2],x1+24-vb[0]);vb[3]=Math.max(vb1[3],y1+14-vb[1]);
+      if(u<1)vb=vb0.map((v,i)=>lerp(v,vb[i],u));
+    }
+    $('tapnote').textContent=md==='anim'?'タップで演出をとばす':(s>.5?'構造式(価標 1本 = 共有電子対1組。非共有電子対は書かない)':'電子式(ピンク = 共有電子対、青 = 非共有電子対'+(Q.S.dat?'、オレンジ = 配位結合':'')+')');
+  }
+  sv.setAttribute('viewBox',vb.map(fx).join(' '));
+  sv.innerHTML=h;
+}
+
+// ---- 結果 ----
+function finish(){
+  $('play').classList.add('hidden');$('end').classList.remove('hidden');window.scrollTo(0,0);
+  const sc=S.score,n=S.list.length,max=n*150+10*n*(n+1)/2;
+  CG.countUp($('fScore'),sc);
+  const rk=sc>=max*.85?'S':sc>=max*.65?'A':sc>=max*.45?'B':'C';
+  const el=$('fRank');el.textContent=rk;el.className='rank'+(rk==='A'?' r-a':rk==='B'?' r-b':rk==='C'?' r-c':'');
+  let bl='';
+  if(!S.single){
+    const sub=COURSES.find(c=>c.k===S.course).sub,b=CG.best(KEY,sc,sub);
+    if(b.ok){if(b.first)bl='<span>はじめての記録</span>';else if(b.isNew)bl='<span class="new">自己ベスト更新!</span> <span>これまで '+CG.fmt(b.prev)+'点</span>';else bl='<span>自己ベスト '+CG.fmt(b.prev)+'点</span>';}
+  }else bl='<span>練習(記録は残らない)</span>';
+  $('fBest').innerHTML=bl;
+  $('fList').innerHTML=S.res.map((r,i)=>'<div><span class="n">'+(i+1)+'</span><span class="t">'+MOLS[r.mi].nm+' '+MOLS[r.mi].f+'</span><span class="s">'+'★'.repeat(r.st)+'<i>'+'★'.repeat(3-r.st)+'</i></span><span class="p">+'+r.pts+'</span></div>').join('');
+  const say=rk==='S'?'見事。価電子 → 不対電子 → 結合の手。この3つがつながれば、どんな分子の電子式も書ける。'
+    :rk==='A'?'いい腕だ。「まず4か所に1個ずつ」と「不対電子の数 = 手の数」。ここを落とさなければ満点だ。'
+    :rk==='B'?'価電子は族の番号の一の位。そこから不対電子を数えて、何本つなげるか考えよう。'
+    :'1つずつでいい。原子の電子式を正しく書けば、つなぎ方は自然に決まる。';
+  $('fSay').innerHTML=CG.mascot(say);
+  CG.sfx.fin();
+}
+
+// ---- スタート画面 ----
+function renderStart(){
+  const st=loadStars();
+  $('courses').innerHTML=COURSES.map((c,i)=>{
+    const ms=MOLS.filter(m=>m.c===c.k),b=readBest(c.sub);
+    return '<button type="button" class="lb-cs'+(i===0?' main':'')+'" data-c="'+c.k+'"><span class="ic">'+c.ic+'</span><span class="tx"><span class="nm">'+c.nm+'('+ms.length+'問)</span>'
+      +'<span class="ms">'+ms.map(m=>m.f).join('・')+'</span>'+(b!==null?'<span class="bs">ベスト '+CG.fmt(b)+'点</span>':'')+'</span></button>';
+  }).join('');
+  $('plist').innerHTML=MOLS.map((m,i)=>{const s=st[m.id]||0;return '<button type="button" class="lb-pi" data-i="'+i+'">'+m.f+'<small>'+m.nm+'</small><span class="s">'+'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i></span></button>';}).join('');
+}
+$('courses').addEventListener('click',e=>{const b=e.target.closest('.lb-cs');if(b){CG.sfx.tap();startRun(b.dataset.c,null);}});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('.lb-pi');if(b){CG.sfx.tap();startRun(MOLS[+b.dataset.i].c,+b.dataset.i);}});
+$('bAgain').onclick=()=>{CG.sfx.tap();renderStart();$('end').classList.add('hidden');$('start').classList.remove('hidden');window.scrollTo(0,0);};
+document.querySelector('.top').appendChild(CG.soundButton());
+renderStart();
 </script>
 </body>
 </html>
