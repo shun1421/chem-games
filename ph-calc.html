@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pH 計算ドリル | 化学ゲームラボ</title>
+<link rel="stylesheet" href="common.css">
+<style>
+main.game{max-width:980px}
+#start,#end{max-width:560px;margin:0 auto}
+#play .hud{max-width:560px;margin:0 auto 12px}
+#play .hud b{font-size:21px}
+.pc-wrap{max-width:560px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pc-left{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+@media(min-width:900px){
+ #play .hud{max-width:none}
+ .pc-wrap{max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .pc-left{position:sticky;top:76px}
+}
+
+/* 問題文 */
+.pc-task{padding:11px 12px 12px}
+.pc-tag{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}
+.pc-tag span{font-size:10.5px;font-weight:900;color:#fff;background:var(--u);border:2px solid var(--navy);border-radius:99px;padding:1px 9px}
+.pc-tag span.lv{background:var(--navy)}
+.pc-tag b{font-size:13px;font-weight:900;margin-left:2px}
+.pc-qt{background:#fff7d1;border:2px solid var(--navy);border-radius:12px;padding:7px 10px;font-size:14px;font-weight:800;line-height:1.7}
+.pc-qt p{margin:0}
+.pc-qt p+p{margin-top:5px;padding-top:5px;border-top:2px dashed #e6d68a}
+.pc-qt p.past{color:var(--mut);font-size:12.5px}
+.pc-qt p.past .an{color:var(--navy)}
+.pc-qt .pn{display:inline-block;font-family:var(--numf);margin-right:3px}
+.pc-log{margin-top:6px;font-size:12px;font-weight:800;color:var(--navy);background:#f3f1ff;border-radius:9px;padding:3px 9px;display:inline-block}
+
+/* ビーカー */
+.pc-bk{padding:8px 8px 10px}
+.pc-cvw{position:relative}
+.pc-cv{display:block;margin:0 auto}
+.pc-skip{position:absolute;right:4px;top:4px;padding:5px 11px;font-size:12px;font-weight:900;color:var(--navy);background:#fff;border:2px solid var(--navy);
+ border-radius:99px;box-shadow:0 3px 0 var(--navy);cursor:pointer;touch-action:manipulation}
+.pc-skip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.pc-leg{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11.5px;font-weight:800;margin-top:4px;padding:0 4px;line-height:1.6}
+.pc-leg span{white-space:nowrap}
+.pc-leg i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--navy);vertical-align:-2px;margin-right:3px}
+.pc-leg i.mol{border-radius:4px;width:20px}
+.pc-note{font-size:11px;color:var(--mut);font-weight:700;line-height:1.55;margin:4px 4px 0}
+.pc-note b{color:var(--navy)}
+.pc-cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.pc-cmp div{background:#f3f1ff;border:2px solid var(--navy);border-radius:10px;padding:4px 2px;text-align:center;font-size:10.5px;font-weight:800;line-height:1.35}
+.pc-cmp b{display:block;font-size:16px;font-family:var(--numf)}
+.pc-cmp div.hl{background:#fff1a8;animation:cg-pop .35s}
+
+/* 段階 */
+.pc-steps{padding:11px 11px 13px;min-width:0}
+.pc-done{display:grid;gap:5px;margin-bottom:8px}
+.pc-done div{display:flex;align-items:center;gap:7px;background:#dcf7ea;border:2px solid var(--navy);border-radius:10px;padding:4px 8px;font-size:13px;font-weight:800;min-width:0}
+.pc-done div.rv{background:#ffe9c7}
+.pc-done div.nw{animation:cg-pop .35s}
+.pc-done .n{flex:0 0 auto;font-family:var(--numf);font-size:11px;color:#fff;background:var(--navy);border-radius:99px;padding:0 7px}
+.pc-done .v{flex:1;min-width:0;font-family:var(--numf);font-size:15px}
+.pc-done .tg{flex:0 0 auto;font-size:10px;font-weight:900;color:#fff;background:var(--ok);border:1.5px solid var(--navy);border-radius:99px;padding:0 6px}
+.pc-done div.rv .tg{background:#f0a800}
+.pc-sh{display:flex;align-items:center;gap:7px;margin:0 0 2px;font-size:15px;font-weight:900}
+.pc-sh .n{flex:0 0 auto;background:var(--u);color:#fff;border:2px solid var(--navy);border-radius:99px;padding:0 9px;font-size:11px;font-family:var(--numf)}
+.pc-sub{font-size:12px;font-weight:800;color:var(--mut);margin:0 0 4px}
+
+.pc-in{display:flex;align-items:center;justify-content:center;gap:4px;margin:6px 0 2px;font-size:17px;font-weight:900;white-space:nowrap}
+.pc-in .lhs{font-size:17px}
+.pc-in .x{font-family:var(--numf);font-size:21px;margin-left:1px}
+.pc-in .u{font-size:13px;color:var(--mut);margin-left:2px}
+.pc-fld{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pc-ud{width:54px;height:24px;border:2px solid var(--navy);border-radius:8px;background:#fff;box-shadow:0 2px 0 var(--navy);font-size:11px;
+ color:var(--navy);cursor:pointer;padding:0;touch-action:manipulation;line-height:1}
+.pc-ud:active{transform:translateY(2px);box-shadow:0 0 0 var(--navy)}
+.pc-box{min-width:62px;height:44px;border:2.5px dashed var(--navy);border-radius:11px;background:#fffdf3;display:flex;align-items:center;justify-content:center;
+ font-family:var(--numf);font-size:25px;font-weight:700;padding:0 6px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.pc-box .ph{color:#c9c4e8;font-family:"Times New Roman",serif;font-style:italic}
+.pc-box.sel .ph{color:#9a7a00}
+.pc-box .ph.w{font-family:inherit;font-style:normal;font-size:14px;font-weight:900}
+.pc-box.sel{border-style:solid;background:var(--yellow);outline:3px solid var(--pink);outline-offset:1px}
+.pc-box.ng{animation:cg-shake .35s;background:#ffe6e9}
+.pc-exp{display:flex;align-items:center;gap:1px;margin-bottom:34px}
+.pc-exp .m{font-family:var(--numf);font-size:19px}
+.pc-exp .pc-ud{width:42px;height:20px}
+.pc-exp .pc-box{min-width:44px;height:34px;font-size:20px}
+.pc-in.ph .pc-box{min-width:92px}
+
+.pc-say{display:flex;gap:7px;align-items:flex-start;margin-top:10px}
+.pc-say img{flex:0 0 40px;width:40px;height:40px}
+.pc-say div{flex:1;min-width:0;background:#fff;border:2px solid var(--navy);border-radius:12px;box-shadow:0 3px 0 var(--navy);padding:6px 9px;
+ font-size:12.5px;font-weight:700;line-height:1.7}
+.pc-say div.ng{background:#ffe6e9}.pc-say div.ok{background:#dcf7ea}.pc-say div.fm{background:#fff1a8}
+.pc-say b.t{display:inline-block;margin-right:5px;padding:0 8px;border:1.5px solid var(--navy);border-radius:99px;font-size:11.5px;background:#fff}
+.pc-hint{margin-top:9px;background:#eef7ff;border:2px solid var(--navy);border-radius:11px;padding:7px 10px;font-size:12.5px;font-weight:700;line-height:1.75}
+.pc-hint .hl{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;background:var(--blue);border:1.5px solid var(--navy);border-radius:99px;padding:0 8px;margin-right:4px}
+.pc-rv{margin-top:9px;background:#fff1d6;border:2px solid var(--navy);border-radius:11px;padding:8px 10px;font-size:12.5px;font-weight:700;line-height:1.8}
+.pc-rv .an{font-family:var(--numf);font-size:17px;font-weight:700}
+.pc-sol{font-size:12.5px;font-weight:700;line-height:1.85}
+.pc-sol .num{font-size:14px}
+
+.pc-keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.pc-keys button{height:42px;border:2.5px solid var(--navy);border-radius:11px;background:#fff;color:var(--navy);font-family:var(--numf);font-size:21px;font-weight:700;
+ box-shadow:0 3px 0 var(--navy);cursor:pointer;padding:0;touch-action:manipulation}
+.pc-keys button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.pc-keys .fn{font-family:inherit;font-size:15px;font-weight:900;background:#f3f1ff}
+.pc-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:9px;margin-top:11px}
+.pc-acts .btn{padding:11px 6px;font-size:15px;letter-spacing:.04em}
+.pc-acts .btn+.btn{margin-top:0}
+.pc-acts .btn.on{background:#eef7ff}
+
+.pc-clear{text-align:center;overflow:hidden;padding:2px 4px 6px}
+.pc-stamp{font-size:28px;font-weight:900;color:var(--ok);-webkit-text-stroke:1.5px var(--navy);paint-order:stroke fill;text-shadow:0 3px 0 var(--navy);
+ animation:cg-stamp .45s cubic-bezier(.3,1.6,.5,1) both;margin:2px 0}
+.pc-stamp.so{color:#f0a800}
+.pc-pts{font-family:var(--numf);font-size:19px;font-weight:700;margin-bottom:8px}
+.pc-pts small{font-family:inherit;font-size:12px;color:var(--mut);margin-left:6px}
+.pc-sum{text-align:left;background:#f3f1ff;border-radius:12px;padding:8px 11px;margin-bottom:12px}
+.pc-sum ol{margin:0;padding-left:20px}
+.pc-sum li+li{margin-top:3px}
+.pc-sum p{margin:7px 0 0;padding-top:6px;border-top:2px dashed #dcd8f2;font-size:12px;font-weight:700;line-height:1.7}
+
+/* スタート画面 */
+.pc-lv{margin:0 0 14px;border:2.5px solid var(--navy);border-radius:16px;padding:9px 9px 11px;background:#fff}
+.pc-lv.l1{background:#fff5f8}.pc-lv.l2{background:#f6f3ff}
+.pc-lvh{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.pc-lvn{flex:0 0 auto;font-size:15px;font-weight:900;color:#fff;background:var(--u);border:2.5px solid var(--navy);border-radius:12px;padding:3px 9px;transform:rotate(-4deg)}
+.pc-lv.l2 .pc-lvn{background:var(--purple)}
+.pc-lvh b{display:block;font-size:14.5px;font-weight:900}
+.pc-lvh small{display:block;font-size:11.5px;font-weight:800;color:var(--mut);line-height:1.5}
+.pc-sts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pc-st{display:flex;align-items:center;gap:7px;text-align:left;padding:8px 8px;background:#fff;border:2.5px solid var(--navy);border-radius:13px;
+ box-shadow:0 4px 0 var(--navy);font-size:12.5px;font-weight:900;color:var(--navy);cursor:pointer;line-height:1.35;touch-action:manipulation;min-width:0}
+.pc-st:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.pc-st .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--yellow);border:2px solid var(--navy);display:flex;align-items:center;justify-content:center;
+ font-family:var(--numf);font-size:14px}
+.pc-st .t{flex:1;min-width:0}
+.pc-st .t small{display:block;font-size:10.5px;color:var(--mut);font-weight:800}
+.pc-st .s{display:block;font-size:12px;color:#f0a800;letter-spacing:.04em;margin-top:2px}
+.pc-st .s i,.pc-rl .s i,.pc-estars i{font-style:normal;color:#d6d2ee}
+.pc-st .s em{font-style:normal;font-family:var(--numf);font-size:11px;color:var(--mut);margin-left:5px;letter-spacing:0}
+.pc-small{font-size:11.5px;color:var(--mut);font-weight:700;line-height:1.7;margin:0 0 12px}
+
+/* 結果 */
+.pc-estars{text-align:center;font-size:30px;letter-spacing:5px;color:#ffc400;-webkit-text-stroke:1.5px var(--navy);margin:4px 0 0}
+.pc-rl{text-align:left;margin:12px 0 6px;font-size:12.5px;font-weight:800}
+.pc-rl div{display:flex;align-items:center;gap:8px;padding:5px 2px;border-top:2px dashed #e3dff7}
+.pc-rl .n{flex:0 0 22px;font-family:var(--numf);color:var(--mut)}
+.pc-rl .t{flex:1;min-width:0}
+.pc-rl .m{flex:0 0 auto;font-size:11px;color:var(--mut)}
+.pc-rl .p{flex:0 0 44px;text-align:right;font-family:var(--numf)}
+.pc-elv{font-size:13px;font-weight:900;margin:2px 0 0}
+
+@media(max-width:400px){
+ .pc-in{font-size:15px;gap:3px}.pc-in .lhs{font-size:15px}
+ .pc-box{min-width:56px;font-size:23px}.pc-exp .pc-box{min-width:40px}
+ .pc-ud{width:48px}
+ .pc-st{font-size:12px;padding:7px 6px}
+}
+@media(max-width:350px){.pc-sts{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-u="rose" data-game="ph-calc">
+<header class="top"><a class="back" href="index.html" aria-label="一覧へ">‹</a><div class="ttl">pH 計算ドリル</div><span class="chip">酸と塩基</span></header>
+<main class="game">
+
+<section id="start" class="panel start">
+  <h1>pH 計算ドリル</h1>
+  <div class="mascot"><img src="img/gorilla.png" alt="" width="84" height="84"><div class="bubble">pH は <b>[H<sup>+</sup>]</b> で決まる。
+  問題を <b>段階</b> に分けて、1つずつ答えていこう。まちがえたら、その段階のヒントを出すぞ。</div></div>
+  <div id="lvs"></div>
+  <ul class="rules">
+    <li>強塩基なら <b>[OH<sup>−</sup>] → [H<sup>+</sup>] → pH</b> のように、段階ごとに答えて判定する</li>
+    <li>濃度は <b>a×10<sup>−n</sup></b> の形で答える(a は 1.0〜9.9)。a と n は ▲▼ か数字キーで入れる</li>
+    <li>1回まちがえるとヒントが出て、もう一度。2回まちがえたら答えと解き方を見て先へ進む</li>
+    <li>水でうすめる問題では、ビーカーに水を加える。粒子の数はそのまま、体積が増える</li>
+    <li>1段階でも まちがえる・ヒントを見ると減点。ミスなしで ★3</li>
+  </ul>
+  <p class="pc-small">ビーカーの粒子は、イオンの種類と数の比を見るための代表です(水分子はかいていません)。25 ℃、水のイオン積 K<sub>w</sub> = 1.0×10<sup>−14</sup> (mol/L)<sup>2</sup> で計算します。</p>
+</section>
+
+<section id="play" class="hidden">
+  <div class="hud">
+    <div><span class="lb">問題</span><b id="hNo">1/6</b></div>
+    <div><span class="lb">スコア</span><b id="hScore">0</b></div>
+    <div><span class="lb">コンボ</span><b id="hCombo">0</b></div>
+  </div>
+  <div class="pc-wrap">
+    <div class="pc-left">
+      <div class="panel pc-task" id="task"></div>
+      <div class="panel pc-bk">
+        <div class="pc-cvw" id="cvw"><canvas class="pc-cv" id="cv" aria-label="ビーカーの中のイオン"></canvas>
+          <button type="button" class="pc-skip hidden" id="bSkip">スキップ ▶▶</button></div>
+        <div class="pc-leg" id="leg"></div>
+        <div id="bkInfo"></div>
+      </div>
+    </div>
+    <div class="panel pc-steps" id="steps"></div>
+  </div>
+</section>
+
+<section id="end" class="panel res hidden">
+  <div class="lb">RESULT</div>
+  <div class="pc-elv" id="fLv"></div>
+  <div class="score num" id="fScore">0</div>
+  <div class="rank" id="fRank">A</div>
+  <div class="pc-estars" id="fStars"></div>
+  <div class="bestline" id="fBest"></div>
+  <div class="pc-rl" id="fList"></div>
+  <div id="fSay"></div>
+  <button class="btn" type="button" id="bAgain">もう一度</button>
+  <button class="btn white" type="button" id="bSel">ステージをえらぶ</button>
+  <a class="btn white" href="index.html">一覧へ戻る</a>
+</section>
+</main>
+
+<script src="common.js"></script>
+<script id="logic">
+// ===================== データと計算(画面に依存しない。node でも検算できる) =====================
+// 数は {m,e} = (m/10)×10^e で持つ。m は 10〜99 の整数(有効数字2桁)。小数の誤差を出さないため。
+//   例: 1.0×10^-3 = {m:10,e:-3}、0.050 = 5.0×10^-2 = {m:50,e:-2}
+const LG={2:0.30,3:0.48,5:0.70};          // 問題文に添える値。log10(5) = 1 − log10(2) = 0.70 はヒントで示す
+const KW={m:10,e:-14};                     // 水のイオン積 1.0×10^-14 (mol/L)^2(25 ℃)
+const MPH=[10,12,15,20,25,30,40,50,60,80,90]; // 2年: pH を出す [H+] の a(2・3・5 だけでできる数。log10 2, log10 3 で計算できる)
+const MRV=[10,20,25,40,50];                // 2年: pH から逆算する a / [OH-] の a(1/a も2桁で割り切れる)
+const ACID={
+ HCl:{nm:'塩酸',f:'HCl',v:1,an:'Cl',eq:'HCl → H<sup>+</sup> + Cl<sup>−</sup>'},
+ HNO3:{nm:'硝酸',f:'HNO<sub>3</sub>',v:1,an:'NO3',eq:'HNO<sub>3</sub> → H<sup>+</sup> + NO<sub>3</sub><sup>−</sup>'},
+ H2SO4:{nm:'硫酸',f:'H<sub>2</sub>SO<sub>4</sub>',v:2,an:'SO4',eq:'H<sub>2</sub>SO<sub>4</sub> → 2H<sup>+</sup> + SO<sub>4</sub><sup>2−</sup>'}
+};
+const BASE={
+ NaOH:{nm:'水酸化ナトリウム水溶液',f:'NaOH',v:1,ca:'Na',eq:'NaOH → Na<sup>+</sup> + OH<sup>−</sup>'},
+ KOH:{nm:'水酸化カリウム水溶液',f:'KOH',v:1,ca:'K',eq:'KOH → K<sup>+</sup> + OH<sup>−</sup>'},
+ BaOH2:{nm:'水酸化バリウム水溶液',f:'Ba(OH)<sub>2</sub>',v:2,ca:'Ba',eq:'Ba(OH)<sub>2</sub> → Ba<sup>2+</sup> + 2OH<sup>−</sup>'},
+ CaOH2:{nm:'水酸化カルシウム水溶液',f:'Ca(OH)<sub>2</sub>',v:2,ca:'Ca',cmax:0.010,eq:'Ca(OH)<sub>2</sub> → Ca<sup>2+</sup> + 2OH<sup>−</sup>'} // 水に溶けにくいので 0.010 mol/L まで
+};
+// 弱酸・弱塩基。K は「数値がそれらしいか」をみるためだけに使う(電離度 α が √(K/c) の 1/2〜2 倍の組だけ出す)
+const WEAK={
+ AcOH:{nm:'酢酸水溶液',sh:'酢酸',f:'CH<sub>3</sub>COOH',acid:true,K:2.7e-5,eq:'CH<sub>3</sub>COOH ⇄ CH<sub>3</sub>COO<sup>−</sup> + H<sup>+</sup>'},
+ NH3:{nm:'アンモニア水',sh:'アンモニア',f:'NH<sub>3</sub>',acid:false,K:2.3e-5,eq:'NH<sub>3</sub> + H<sub>2</sub>O ⇄ NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup>'}
+};
+const STN=['','[H<sup>+</sup>]・[OH<sup>−</sup>] から','強酸・強塩基','弱酸・弱塩基','ミックス'];
+const NQ=[0,6,6,6,8];                     // ステージごとの問題(セット)数
+
+// ---- 2桁の数の計算 ----
+function norm(N,k){ // N×10^k を {m,e} に。有効数字2桁で割り切れなければ null
+  if(!(N>0)||Math.abs(N-Math.round(N))>1e-9)return null;
+  N=Math.round(N);
+  while(N>=100){if(N%10)return null;N/=10;k++;}
+  while(N<10){N*=10;k--;}
+  return {m:N,e:k+1};
+}
+const num=n=>norm(n,0);
+const val=x=>x.m/10*Math.pow(10,x.e);
+const eqX=(a,b)=>!!a&&!!b&&a.m===b.m&&a.e===b.e;
+function mul(a,b){return a&&b?norm(a.m*b.m,a.e+b.e-2):null;}
+function div(a,b){if(!a||!b)return null;const N=a.m*10000;if(N%b.m)return null;return norm(N/b.m,a.e-b.e-4);}
+function gcd(a,b){while(b){const t=a%b;a=b;b=t;}return a;}
+function fac(n){const c={2:0,3:0,5:0};for(const p of [2,3,5])while(n%p===0){c[p]++;n/=p;}return n===1?c:null;}
+// log10(a) を log10 2・log10 3(と log10 5 = 1 − log10 2)で。a = m/10
+function logA(m){
+  const g=gcd(m,10),p=m/g,q=10/g,fp=fac(p),fq=fac(q);
+  if(!fp||!fq)return null;
+  let v=0;const tp=[],tq=[];
+  for(const k of [2,3,5]){v+=(fp[k]-fq[k])*LG[k];for(let i=0;i<fp[k];i++)tp.push(k);for(let i=0;i<fq[k];i++)tq.push(k);}
+  v=Math.round(v*100)/100;
+  return {v:v,p:p,q:q,tp:tp,tq:tq};
+}
+function pHof(H){ // {ex:正確な値, g:問題文の log の値で計算した値, p:答え(小数第1位)}
+  const L=logA(H.m),ex=-(Math.log10(H.m/10)+H.e);
+  const g=L?Math.round(-(L.v+H.e)*100)/100:null;
+  return {ex:ex,g:g,p:g==null?null:Math.round(g*10)/10};
+}
+function inR(x){const v=val(x);return v<=0.1*(1+1e-9)&&v>=1e-6*(1-1e-9);}  // [H+]・[OH-] は 1.0×10^-6〜0.10 mol/L
+
+// ---- 表記 ----
+const MI='−';
+function fa(x){return (x.m/10).toFixed(1);}
+function fx(x){return x.e===0?fa(x):fa(x)+'×10<sup>'+(x.e<0?MI:'')+Math.abs(x.e)+'</sup>';}
+function fdec(x){ // 与える濃度・電離度。0.0010 までは小数、それより小さいと a×10^-n
+  if(x.e>0||x.e<-3)return fx(x);
+  const d=String(x.m);
+  if(x.e===0)return d[0]+'.'+d[1];
+  return '0.'+'0'.repeat(-x.e-1)+d;
+}
+function fp(p,lv){return lv===1?String(Math.round(p)):p.toFixed(1);}
+const LOGT=k=>'log<sub>10</sub>'+k;
+const WN={H:'[H<sup>+</sup>]',OH:'[OH<sup>−</sup>]',c:'c',al:'α',pH:'pH'};
+
+// ---- 段階 ----
+// k: pH([H+]→pH) kwH([OH-]→[H+]) kwOH([H+]→[OH-]) strong(c→[H+]/[OH-]) weak(c,α→) fromPH(pH→[H+]) dil(うすめる) cFrom(→c) alFrom(→α)
+// wrong: よくあるまちがいの値と、そのときに出すヒントの種類
+function stPH(H,lv){
+  const r=pHof(H),w=[];
+  if(lv===2&&H.m!==10){
+    w.push({p:-H.e,code:'noLog'});
+    w.push({p:Math.round((-H.e+logA(H.m).v)*100)/100,code:'plusLog'});
+  }
+  if(r.g!=null)w.push({p:Math.round((14-r.g)*100)/100,code:'pOH'});
+  return {k:'pH',what:'pH',ans:r,from:H,lv:lv,wrong:w};
+}
+function stKw(from,what){
+  const ans=div(KW,from),w=[{x:from,code:'same'}];
+  if(ans){
+    if(from.m!==10)w.push({x:{m:from.m,e:-14-from.e},code:'noInv'});
+    if(ans.m!==10)w.push({x:{m:ans.m,e:ans.e+1},code:'shift'});
+  }
+  return {k:what==='H'?'kwH':'kwOH',what:what,ans:ans,from:from,wrong:w};
+}
+function stStrong(c,sp,what){
+  const ans=mul(num(sp.v),c),w=[];
+  if(sp.v===2)w.push({x:c,code:'noV'});
+  return {k:'strong',what:what,ans:ans,c:c,sp:sp,wrong:w};
+}
+function stWeak(c,al,sp,what){
+  return {k:'weak',what:what,ans:mul(c,al),c:c,al:al,sp:sp,wrong:[{x:c,code:'noAl'},{x:al,code:'noC'}]};
+}
+function stFromPH(H,p,lv){
+  const w=[];
+  if(lv===2&&H.m!==10){w.push({x:{m:10,e:-Math.ceil(p)},code:'intOnly'});w.push({x:{m:10,e:-Math.floor(p)},code:'intOnly'});}
+  return {k:'fromPH',what:'H',ans:H,p:p,lv:lv,wrong:w};
+}
+function stDil(from,f,what,V0,V1){
+  return {k:'dil',what:what,ans:div(from,num(f)),from:from,f:f,V0:V0,V1:V1,wrong:[{x:from,code:'noDil'},{x:mul(from,num(f)),code:'dilMul'}]};
+}
+function stCFrom(from,sp,fw){
+  const ans=div(from,num(sp.v)),w=[];
+  if(sp.v===2){w.push({x:from,code:'noDiv'});w.push({x:mul(from,num(2)),code:'cMul'});}
+  return {k:'cFrom',what:'c',ans:ans,from:from,fw:fw,sp:sp,wrong:w};
+}
+function stAlFrom(from,c,fw){
+  return {k:'alFrom',what:'al',ans:div(from,c),from:from,c:c,fw:fw,wrong:[{x:from,code:'alNoDiv'}]};
+}
+
+// ---- 乱数で問題をつくる ----
+function ri(R,a,b){return a+Math.floor(R()*(b-a+1));}
+function pk(R,a){return a[Math.floor(R()*a.length)];}
+function rndX(R,lv,set,emin,emax){
+  for(let t=0;t<300;t++){const x={m:lv===1?10:pk(R,set),e:ri(R,emin,emax)};if(inR(x))return x;}
+  return null;
+}
+const part=(q,steps,o)=>Object.assign({q:q,steps:steps},o||{});
+// うすめる連続問題の倍率。1年は 10 倍、2年は 10 倍か 2 倍×2
+function chainF(lv,R){return lv===1||R()<.5?[10]:[2,2];}
+function chainV(fs){return fs.length===1?[10,100]:[25,50,100];}
+// 酸 or 塩基の1つの溶液の「pH を出す」段階([H+] か [OH-] が分かったところから)
+function toPH(x,acid,lv){return acid?[stPH(x,lv)]:[stKw(x,'H'),stPH(div(KW,x),lv)];}
+function chainParts(lv,xs,fs,V,acid,first,qf){
+  const ps=[part(qf(V[0]),first,{V:V[0],x:xs[0]})];
+  for(let i=1;i<xs.length;i++){
+    const w=acid?'H':'OH';
+    ps.push(part('これに水を加えて <b>'+V[i]+' mL</b> にした('+fs[i-1]+' 倍にうすめた)。pH はいくらか。',
+      [stDil(xs[i-1],fs[i-1],w,V[i-1],V[i])].concat(toPH(xs[i],acid,lv)),{V:V[i],x:xs[i],f:fs[i-1]}));
+  }
+  return ps;
+}
+function chainXs(lv,x0,fs,set){
+  const xs=[x0];let x=x0;
+  for(const f of fs){x=div(x,num(f));if(!x||!inR(x)||(lv===2&&set.indexOf(x.m)<0)||(lv===1&&x.m!==10))return null;xs.push(x);}
+  return xs;
+}
+// 弱酸・弱塩基の [c, α] の組
+function combos(lv,acid){
+  const cm=lv===1?[10,20,50]:[10,15,20,25,30,40,50,60,80],am=lv===1?[10,20,50]:[10,12,15,20,25,30,40,50,60,80];
+  const K=(acid?WEAK.AcOH:WEAK.NH3).K,out=[];
+  for(const m1 of cm)for(let e1=-3;e1<=-1;e1++)for(const m2 of am)for(let e2=-3;e2<=-1;e2++){
+    const c={m:m1,e:e1},a={m:m2,e:e2},x=mul(c,a);
+    if(!x)continue;
+    const vc=val(c),va=val(a);
+    if(vc>0.5+1e-9||vc<0.001-1e-12||va>0.2+1e-9)continue;
+    const r=va/Math.sqrt(K/vc);
+    if(r<0.5||r>2)continue;
+    if(lv===1&&x.m!==10)continue;
+    if(lv===2&&(acid?MPH:MRV).indexOf(x.m)<0)continue;
+    if(!inR(x))continue;
+    out.push({c:c,al:a,x:x});
+  }
+  return out;
+}
+const CMB={};
+function cmb(lv,acid){const k=lv+(acid?'a':'b');return CMB[k]||(CMB[k]=combos(lv,acid));}
+
+const GEN={
+ // ステージ1: [H+]・[OH-] が分かっている
+ gH(lv,R){const H=rndX(R,lv,MPH,-5,-1);
+   return {kind:'gH',title:'[H<sup>+</sup>] → pH',sol:{t:'gen',acid:true},
+    parts:[part(WN.H+' = '+fx(H)+' mol/L の水溶液がある。この水溶液の pH はいくらか。',[stPH(H,lv)],{x:H})]};},
+ gOH(lv,R){const OH=rndX(R,lv,MRV,-5,-1),H=div(KW,OH);
+   return {kind:'gOH',title:'[OH<sup>−</sup>] → [H<sup>+</sup>] → pH',sol:{t:'gen',acid:false},
+    parts:[part(WN.OH+' = '+fx(OH)+' mol/L の水溶液がある。この水溶液の pH はいくらか。',[stKw(OH,'H'),stPH(H,lv)],{x:OH})]};},
+ pH_H(lv,R){const H=rndX(R,lv,MRV,-5,-1),p=pHof(H).p;
+   return {kind:'pH_H',title:'pH → [H<sup>+</sup>]',sol:{t:'gen',acid:true},
+    parts:[part('pH = '+fp(p,lv)+' の水溶液がある。この水溶液の '+WN.H+' は何 mol/L か。',[stFromPH(H,p,lv)],{x:H,pH:p})]};},
+ pH_OH(lv,R){const OH=rndX(R,lv,MRV,-5,-1),H=div(KW,OH),p=pHof(H).p;
+   return {kind:'pH_OH',title:'pH → [H<sup>+</sup>] → [OH<sup>−</sup>]',sol:{t:'gen',acid:false},
+    parts:[part('pH = '+fp(p,lv)+' の水溶液がある。この水溶液の '+WN.OH+' は何 mol/L か。',[stFromPH(H,p,lv),stKw(H,'OH')],{x:OH,pH:p})]};},
+ gC(lv,R){const acid=R()<.6,fs=chainF(lv,R),V=chainV(fs),set=acid?MPH:MRV;
+   const x0=rndX(R,lv,set,-4,-1),xs=x0&&chainXs(lv,x0,fs,set);if(!xs)return null;
+   const w=acid?'H':'OH';
+   return {kind:'gC',chain:true,title:'うすめる('+fs.join('倍→')+'倍)',sol:{t:'gen',acid:acid},
+    parts:chainParts(lv,xs,fs,V,acid,toPH(xs[0],acid,lv),v=>WN[w]+' = '+fx(xs[0])+' mol/L の'+(acid?'酸':'塩基')+'の水溶液が <b>'+v+' mL</b> ある。この水溶液の pH はいくらか。')};},
+
+ // ステージ2: 強酸・強塩基
+ sA(lv,R,v){const key=v===2?'H2SO4':pk(R,['HCl','HNO3']),sp=ACID[key];
+   const c=lv===1?{m:v===2?50:10,e:ri(R,-4,-1)}:{m:pk(R,[10,12,15,20,25,30,40,50,60,80,90]),e:ri(R,-4,-1)};
+   const st=stStrong(c,sp,'H'),H=st.ans;
+   if(!H||!inR(H)||(lv===1&&H.m!==10)||(lv===2&&MPH.indexOf(H.m)<0))return null;
+   return {kind:'sA'+v,title:sp.nm+'の pH',sol:{t:'s',acid:true,sp:key},
+    parts:[part(fdec(c)+' mol/L の'+sp.nm+'('+sp.f+')がある。この水溶液の pH はいくらか。'+(v===2?'ただし、硫酸は完全に電離するものとする。':''),[st,stPH(H,lv)],{x:H})]};},
+ sB(lv,R,v){const key=v===2?pk(R,['BaOH2','CaOH2']):pk(R,['NaOH','KOH']),sp=BASE[key];
+   const c=lv===1?{m:v===2?50:10,e:ri(R,-4,-1)}:{m:pk(R,[10,12,20,25,40,50]),e:ri(R,-4,-1)};
+   if(sp.cmax&&val(c)>sp.cmax*(1+1e-9))return null;
+   const st=stStrong(c,sp,'OH'),OH=st.ans;
+   if(!OH||!inR(OH)||(lv===1&&OH.m!==10)||(lv===2&&MRV.indexOf(OH.m)<0))return null;
+   return {kind:'sB'+v,title:sp.f+' の pH',sol:{t:'s',acid:false,sp:key},
+    parts:[part(fdec(c)+' mol/L の'+sp.nm+'('+sp.f+')がある。この水溶液の pH はいくらか。'+(v===2?'ただし、'+sp.f+' は完全に電離するものとする。':''),[st].concat(toPH(OH,false,lv)),{x:OH})]};},
+ sAc(lv,R){const key=pk(R,['HCl','H2SO4','H2SO4']),sp=ACID[key];
+   const H=rndX(R,lv,MRV,-4,-1),p=pHof(H).p,cf=stCFrom(H,sp,'H');
+   if(!cf.ans)return null;
+   return {kind:'sAc',title:sp.nm+'の濃度',sol:{t:'s',acid:true,sp:key},
+    parts:[part('pH = '+fp(p,lv)+' の'+sp.nm+'('+sp.f+')がある。この'+sp.nm+'のモル濃度 c は何 mol/L か。'+(sp.v===2?'ただし、硫酸は完全に電離するものとする。':''),[stFromPH(H,p,lv),cf],{x:H,pH:p})]};},
+ sBc(lv,R){const key=pk(R,['NaOH','BaOH2']),sp=BASE[key];
+   const OH=rndX(R,lv,MRV,-4,-1),H=div(KW,OH),p=pHof(H).p,cf=stCFrom(OH,sp,'OH');
+   if(!cf.ans||(sp.cmax&&val(cf.ans)>sp.cmax))return null;
+   return {kind:'sBc',title:sp.f+' の濃度',sol:{t:'s',acid:false,sp:key},
+    parts:[part('pH = '+fp(p,lv)+' の'+sp.nm+'('+sp.f+')がある。この水溶液の '+sp.f+' のモル濃度 c は何 mol/L か。'+(sp.v===2?'ただし、'+sp.f+' は完全に電離するものとする。':''),[stFromPH(H,p,lv),stKw(H,'OH'),cf],{x:OH,pH:p})]};},
+ sC(lv,R){const acid=R()<.55,key=acid?pk(R,['HCl','HCl','H2SO4']):pk(R,['NaOH','NaOH','BaOH2']),sp=acid?ACID[key]:BASE[key];
+   const fs=chainF(lv,R),V=chainV(fs),set=acid?MPH:MRV,w=acid?'H':'OH';
+   const c=lv===1?{m:sp.v===2?50:10,e:ri(R,-4,-1)}:{m:pk(R,[10,20,25,30,40,50,60,80]),e:ri(R,-4,-1)};
+   const st=stStrong(c,sp,w),x0=st.ans;
+   if(!x0||!inR(x0)||(lv===1&&x0.m!==10)||(lv===2&&set.indexOf(x0.m)<0))return null;
+   const xs=chainXs(lv,x0,fs,set);if(!xs)return null;
+   return {kind:'sC',chain:true,title:(acid?sp.nm:sp.f)+'をうすめる('+fs.join('倍→')+'倍)',sol:{t:'s',acid:acid,sp:key},
+    parts:chainParts(lv,xs,fs,V,acid,[st].concat(toPH(x0,acid,lv)),v=>fdec(c)+' mol/L の'+sp.nm+'('+sp.f+')が <b>'+v+' mL</b> ある。この水溶液の pH はいくらか。'+(sp.v===2?'ただし、完全に電離するものとする。':''))};},
+
+ // ステージ3: 弱酸・弱塩基
+ wA(lv,R){const o=pk(R,cmb(lv,true)),sp=WEAK.AcOH;
+   return {kind:'wA',title:'酢酸の pH',sol:{t:'w',acid:true,sp:'AcOH',al:o.al},
+    parts:[part(fdec(o.c)+' mol/L の酢酸水溶液がある。酢酸の電離度を '+fdec(o.al)+' とすると、この水溶液の pH はいくらか。',[stWeak(o.c,o.al,sp,'H'),stPH(o.x,lv)],{x:o.x})]};},
+ wB(lv,R){const o=pk(R,cmb(lv,false)),sp=WEAK.NH3;
+   return {kind:'wB',title:'アンモニア水の pH',sol:{t:'w',acid:false,sp:'NH3',al:o.al},
+    parts:[part(fdec(o.c)+' mol/L のアンモニア水がある。アンモニアの電離度を '+fdec(o.al)+' とすると、この水溶液の pH はいくらか。',[stWeak(o.c,o.al,sp,'OH')].concat(toPH(o.x,false,lv)),{x:o.x})]};},
+ wAa(lv,R){const l=cmb(lv,true).filter(o=>lv===1||MRV.indexOf(o.x.m)>=0),o=pk(R,l),p=pHof(o.x).p;
+   return {kind:'wAa',title:'酢酸の電離度',sol:{t:'w',acid:true,sp:'AcOH',al:o.al,ask:true},
+    parts:[part(fdec(o.c)+' mol/L の酢酸水溶液の pH は '+fp(p,lv)+' だった。酢酸の電離度 α はいくらか。',[stFromPH(o.x,p,lv),stAlFrom(o.x,o.c,'H')],{x:o.x,pH:p})]};},
+ wBa(lv,R){const o=pk(R,cmb(lv,false)),H=div(KW,o.x),p=pHof(H).p;
+   return {kind:'wBa',title:'アンモニアの電離度',sol:{t:'w',acid:false,sp:'NH3',al:o.al,ask:true},
+    parts:[part(fdec(o.c)+' mol/L のアンモニア水の pH は '+fp(p,lv)+' だった。アンモニアの電離度 α はいくらか。',[stFromPH(H,p,lv),stKw(H,'OH'),stAlFrom(o.x,o.c,'OH')],{x:o.x,pH:p})]};}
+};
+const KINDS={
+ gH:(lv,R)=>GEN.gH(lv,R),gOH:(lv,R)=>GEN.gOH(lv,R),pH_H:(lv,R)=>GEN.pH_H(lv,R),pH_OH:(lv,R)=>GEN.pH_OH(lv,R),gC:(lv,R)=>GEN.gC(lv,R),
+ sA1:(lv,R)=>GEN.sA(lv,R,1),sA2:(lv,R)=>GEN.sA(lv,R,2),sB1:(lv,R)=>GEN.sB(lv,R,1),sB2:(lv,R)=>GEN.sB(lv,R,2),sAc:(lv,R)=>GEN.sAc(lv,R),sBc:(lv,R)=>GEN.sBc(lv,R),sC:(lv,R)=>GEN.sC(lv,R),
+ wA:(lv,R)=>GEN.wA(lv,R),wB:(lv,R)=>GEN.wB(lv,R),wAa:(lv,R)=>GEN.wAa(lv,R),wBa:(lv,R)=>GEN.wBa(lv,R)
+};
+// 問題としてそろっているか: 答えがすべて2桁で出る・酸は pH 6 以下、塩基は pH 8 以上
+function partPH(pt){const s=pt.steps.find(s=>s.k==='pH');return s?s.ans.p:pt.pH;}
+function valid(P){
+  if(!P)return false;
+  for(const pt of P.parts){
+    for(const s of pt.steps){
+      if(s.what==='pH'){if(s.ans.p==null)return false;}
+      else if(!s.ans)return false;
+    }
+    const p=partPH(pt);
+    if(p==null)return false;
+    if(P.sol.acid?(p>6+1e-9||p<0):(p<8-1e-9||p>14))return false;
+  }
+  return true;
+}
+function make(kind,lv,R){
+  for(let t=0;t<500;t++){const P=KINDS[kind](lv,R);if(valid(P)){P.lv=lv;return P;}}
+  return null;
+}
+const PLAN={1:['gH','pH_H','gOH','pH_OH','gH|gOH','gC'],2:['sA1','sA2','sB1','sB2','sAc|sBc','sC'],3:['wA','wB','wA','wB','wAa','wBa']};
+function qkey(P){return P.parts.map(p=>p.q).join('|');}
+function makeStage(lv,st,R){
+  R=R||Math.random;
+  let kinds;
+  if(st<4)kinds=PLAN[st].map(k=>pk(R,k.split('|')));
+  else{ // ミックス: ステージ1から3つ、2から3つ、3から2つ(うすめる問題は2つまで)
+    const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+    const g1=sh(['gH','gOH','pH_H','pH_OH','gC']).slice(0,3),g2=sh(['sA1','sA2','sB1','sB2','sAc','sBc','sC']).slice(0,3),g3=sh(['wA','wB','wAa','wBa']).slice(0,2);
+    kinds=sh(g1.concat(g2,g3));
+  }
+  const out=[],seen={};
+  kinds.forEach(k=>{
+    let P=null;
+    for(let t=0;t<40;t++){P=make(k,lv,R);if(P&&!seen[qkey(P)])break;}
+    if(P){seen[qkey(P)]=1;P.st=st;out.push(P);}
+  });
+  return out;
+}
+
+// ---- 判定 ----
+// 濃度: a×10^-n の a(文字列)と n(文字列)
+function sigCount(s){const d=s.replace('.','').replace(/^0+/,'');return d.length;}
+function toX(aStr,n){
+  const a=parseFloat(aStr);if(!(a>0)||!isFinite(a))return null;
+  let k=Math.floor(Math.log10(a)+1e-12),m=Math.round(a/Math.pow(10,k)*10);
+  if(m>=100){m=10;k++;}
+  return {x:{m:m,e:k-n},normal:a>=1&&a<10,more:sigCount(aStr)>2};
+}
+function judgeConc(aStr,nStr,st){
+  aStr=String(aStr||'');nStr=String(nStr||'');
+  if(!/^\d+(\.\d*)?$/.test(aStr)||!/^\d+$/.test(nStr))return {code:'empty'};
+  const t=toX(aStr,+nStr);if(!t)return {code:'empty'};
+  const same=eqX(t.x,st.ans);
+  if(!t.normal)return {code:'form',same:same,x:t.x};
+  if(same)return {ok:true,code:t.more?'okMore':'ok'};
+  for(const w of st.wrong||[])if(w.x&&eqX(t.x,w.x)&&!eqX(w.x,st.ans))return {code:w.code,x:t.x};
+  if(t.x.m===st.ans.m)return {code:'aOK',x:t.x};
+  if(t.x.e===st.ans.e)return {code:'nOK',x:t.x};
+  return {code:'ng',x:t.x};
+}
+const PH_TOL=0.05;
+function judgePH(s,st){
+  s=String(s||'');
+  if(!/^\d+(\.\d*)?$/.test(s))return {code:'empty'};
+  const x=parseFloat(s),a=st.ans,near=(u,v)=>Math.abs(u-v)<=PH_TOL+1e-9;
+  if(near(x,a.ex)||near(x,a.g))return {ok:true,code:'ok'};
+  for(const w of st.wrong||[])if(near(x,w.p)&&!near(w.p,a.g))return {code:w.code};
+  return {code:'ng'};
+}
+
+// ---- 解き方の文(答えはすべてデータから計算した値) ----
+function logTxt(m){ // 「log10 6.0 = log10 2 + log10 3 = 0.30 + 0.48 = 0.78」
+  const L=logA(m);if(!L||m===10)return '';
+  const t1=[],t2=[];
+  L.tp.forEach((k,i)=>{t1.push((i?' + ':'')+LOGT(k));t2.push((i?' + ':'')+LG[k].toFixed(2));});
+  L.tq.forEach(k=>{t1.push(' − '+LOGT(k));t2.push(' − '+LG[k].toFixed(2));});
+  const one=L.tp.length+L.tq.length===1;
+  return LOGT((m/10).toFixed(1))+' = '+t1.join('')+(one?'':' = '+t2.join(''))+' = '+L.v.toFixed(2);
+}
+function decomp(m){const L=logA(m);if(!L)return '';
+  const a=(m/10).toFixed(1),p=L.tp.join('×')||'1';
+  return a+' = '+p+(L.tq.length?' ÷ '+L.tq.join('÷'):'');}
+function solTxt(s,P){
+  const lv=P.lv,u=' mol/L';
+  switch(s.k){
+  case 'pH':{const H=s.from,n=-H.e;
+    if(lv===1)return WN.H+' = '+fx(H)+u+' なので pH = <b>'+n+'</b>';
+    if(H.m===10)return 'pH = −'+LOGT('')+'('+fx(H)+') = <b>'+n+'.0</b>';
+    const L=logA(H.m),g=s.ans.g;
+    return 'pH = −'+LOGT('')+'('+fx(H)+') = '+n+' − '+LOGT(fa(H))+' = '+n+' − '+L.v.toFixed(2)+' = '+g.toFixed(2)+(Math.abs(g-s.ans.p)>1e-9?' ≒ <b>'+s.ans.p.toFixed(1)+'</b>':' → <b>'+s.ans.p.toFixed(1)+'</b>')
+      +'<br><small>('+logTxt(H.m)+')</small>';}
+  case 'kwH':return WN.H+' = K<sub>w</sub> ÷ '+WN.OH+' = 1.0×10<sup>−14</sup> ÷ ('+fx(s.from)+') = <b>'+fx(s.ans)+'</b>'+u;
+  case 'kwOH':return WN.OH+' = K<sub>w</sub> ÷ '+WN.H+' = 1.0×10<sup>−14</sup> ÷ ('+fx(s.from)+') = <b>'+fx(s.ans)+'</b>'+u;
+  case 'strong':return s.sp.eq+'(<b>'+s.sp.v+' 価</b>)なので '+WN[s.what]+' = '+s.sp.v+' × '+fdec(s.c)+' = <b>'+fx(s.ans)+'</b>'+u;
+  case 'weak':return WN[s.what]+' = cα = '+fdec(s.c)+' × '+fdec(s.al)+' = <b>'+fx(s.ans)+'</b>'+u;
+  case 'fromPH':{const H=s.ans,n=-H.e;
+    if(lv===1||H.m===10)return 'pH = '+fp(s.p,lv)+' なので '+WN.H+' = <b>'+fx(H)+'</b>'+u;
+    const L=logA(H.m);
+    return 'pH = '+fp(s.p,lv)+' = '+n+' − '+L.v.toFixed(2)+' = '+n+' − '+LOGT(fa(H))+' なので '+WN.H+' = <b>'+fx(H)+'</b>'+u
+      +'<br><small>('+logTxt(H.m)+')</small>';}
+  case 'dil':return '水を加えても '+(s.what==='H'?'H<sup>+</sup>':'OH<sup>−</sup>')+' の物質量は同じ。体積が '+s.V0+' mL → '+s.V1+' mL('+s.f+' 倍)なので、濃度は 1/'+s.f+'。'
+      +WN[s.what]+' = '+fx(s.from)+' ÷ '+s.f+' = <b>'+fx(s.ans)+'</b>'+u;
+  case 'cFrom':return s.sp.v===1?'1 価なので c = '+WN[s.fw]+' = <b>'+fx(s.ans)+'</b>'+u
+      :WN[s.fw]+' = 2c なので c = '+fx(s.from)+' ÷ 2 = <b>'+fx(s.ans)+'</b>'+u;
+  case 'alFrom':return 'α = '+WN[s.fw]+' ÷ c = '+fx(s.from)+' ÷ '+fdec(s.c)+' = <b>'+fx(s.ans)+'</b>(= '+fdec(s.ans)+')';
+  }
+  return '';
+}
+function ansTxt(s,P){return s.what==='pH'?'pH = '+fp(s.ans.p,P.lv):WN[s.what]+' = '+fx(s.ans)+(s.what==='al'?'':' mol/L');}
+
+if(typeof module!=='undefined')module.exports={norm,mul,div,val,eqX,logA,pHof,inR,fx,fdec,fp,GEN,KINDS,make,makeStage,valid,partPH,combos,
+  judgeConc,judgePH,solTxt,ansTxt,MPH,MRV,KW,ACID,BASE,WEAK,NQ,PLAN};
+</script>
+<script>
+// ===================== 画面 =====================
+const $=CG.$,KEY='ph-calc';
+const HEAD={pH:'pH を求める',H:'[H<sup>+</sup>] を求める',OH:'[OH<sup>−</sup>] を求める',c:'モル濃度 c を求める',al:'電離度 α を求める'};
+const SUBT={pH:'[H<sup>+</sup>] から pH へ',kwH:'[OH<sup>−</sup>] から [H<sup>+</sup>] へ',kwOH:'[H<sup>+</sup>] から [OH<sup>−</sup>] へ',
+  strong:'溶液の濃度 c から',weak:'濃度 c と電離度 α から',fromPH:'pH から [H<sup>+</sup>] へ',dil:'水でうすめたあと',cFrom:'電離のしかたから c へ',alFrom:'c と、電離した量から α へ'};
+const LV={1:{nm:'1年',sub:'化学基礎',def:'[H<sup>+</sup>] = 1.0×10<sup>−n</sup> mol/L のとき pH = n'},
+          2:{nm:'2年',sub:'化学',def:'pH = −log<sub>10</sub>[H<sup>+</sup>](log<sub>10</sub>2 = 0.30、log<sub>10</sub>3 = 0.48)'}};
+const P_MISS=30,P_HINT=15,P_REV=50;
+
+// ---- 記録(消えても困らないもの) ----
+function loadStars(){try{const v=JSON.parse(localStorage.getItem(CG.PRE+KEY+':stars')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}}
+function saveStar(k,n){try{const v=loadStars();if(!(v[k]>=n)){v[k]=n;localStorage.setItem(CG.PRE+KEY+':stars',JSON.stringify(v));}}catch(e){}}
+function bestOf(k){try{const v=parseInt(localStorage.getItem(CG.PRE+KEY+':best:'+k),10);return isFinite(v)?v:null;}catch(e){return null;}}
+
+// ---- スタート画面 ----
+function renderStart(){
+  const stars=loadStars();let h='';
+  [1,2].forEach(lv=>{
+    h+='<div class="pc-lv l'+lv+'"><div class="pc-lvh"><span class="pc-lvn">'+LV[lv].nm+'</span><div><b>'+LV[lv].sub+'</b><small>'+LV[lv].def+'</small></div></div><div class="pc-sts">';
+    for(let st=1;st<=4;st++){
+      const k=lv+'-'+st,s=Math.max(0,Math.min(3,stars[k]|0)),b=bestOf(k);
+      h+='<button type="button" class="pc-st" data-lv="'+lv+'" data-st="'+st+'"><span class="n">'+st+'</span><span class="t">'+STN[st]
+        +'<small>'+NQ[st]+' 問</small><span class="s">'+'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>'+(b!=null?'<em>'+CG.fmt(b)+'</em>':'')+'</span></span></button>';
+    }
+    h+='</div></div>';
+  });
+  $('lvs').innerHTML=h;
+}
+$('lvs').addEventListener('click',e=>{const b=e.target.closest('.pc-st');if(!b)return;CG.sfx.tap();startStage(+b.dataset.lv,+b.dataset.st);});
+
+// ---- 進行 ----
+let S=null,Q=null;
+function show(id){['start','play','end'].forEach(s=>$(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);}
+function startStage(lv,st){
+  S={lv:lv,st:st,list:makeStage(lv,st),i:0,score:0,combo:0,units:0,miss:0,rev:0,hint:0,res:[]};
+  show('play');BK.start();loadP();
+}
+function loadP(){
+  const P=S.list[S.i];
+  Q={P:P,pi:0,si:0,phase:'step',ss:P.parts.map(pt=>pt.steps.map(()=>({miss:0,hint:false,rev:false,done:false}))),
+     inp:{a:'',n:'',p:''},sel:'a',fb:null,hintOpen:false,pts:[],nw:-1,ng:null};
+  newStepInput();
+  BK.setup(P);
+  renderAll();
+}
+function cur(){return Q.P.parts[Q.pi].steps[Q.si];}
+function curS(){return Q.ss[Q.pi][Q.si];}
+function newStepInput(){Q.inp={a:'',n:'',p:''};Q.fresh=null;const s=Q.P.parts[Q.pi].steps[Q.si];Q.sel=s&&s.what==='pH'?'p':'a';Q.fb=null;Q.hintOpen=false;}
+function hud(){
+  $('hNo').textContent=(S.i+1)+'/'+S.list.length;
+  $('hScore').textContent=CG.fmt(S.score);
+  $('hCombo').textContent=S.combo;
+}
+function renderAll(){hud();renderTask();renderBkInfo();renderSteps();}
+
+function renderTask(){
+  const P=Q.P;let h='<div class="pc-tag"><span class="lv">'+LV[P.lv].nm+'</span><span>ステージ '+S.st+'</span><b>'+(S.i+1)+'. '+P.title+'</b></div><div class="pc-qt">';
+  P.parts.forEach((pt,i)=>{
+    if(i>Q.pi)return;
+    const past=i<Q.pi,pre=P.parts.length>1?'<span class="pn">('+(i+1)+')</span>':'';
+    let an='';
+    if(past){const ls=pt.steps[pt.steps.length-1];an=' <span class="an">→ '+ansTxt(ls,P)+'</span>';}
+    h+='<p'+(past?' class="past"':'')+'>'+pre+pt.q+an+'</p>';
+  });
+  h+='</div>';
+  if(P.lv===2)h+='<div class="pc-log">log<sub>10</sub>2 = 0.30、log<sub>10</sub>3 = 0.48</div>';
+  $('task').innerHTML=h;
+}
+
+// ---- 段階の画面 ----
+function renderSteps(){
+  const P=Q.P,pt=P.parts[Q.pi],ss=Q.ss[Q.pi];
+  let h='<div class="pc-done">';
+  pt.steps.forEach((s,i)=>{
+    if(!ss[i].done)return;
+    h+='<div class="'+(ss[i].rev?'rv':'')+(i===Q.nw?' nw':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+ansTxt(s,P)+'</span><span class="tg">'+(ss[i].rev?'答え':'✓')+'</span></div>';
+  });
+  h+='</div>';
+  if(Q.phase==='clear')h+=clearHTML();
+  else if(Q.phase==='anim')h+='<div class="pc-say"><img src="img/gorilla.png" alt=""><div>水を加えて '+P.parts[Q.pi+1].f+' 倍にうすめているところ。'
+    +'粒子の<b>数</b>と、ビーカーの<b>大きさ</b>に注目。</div></div>';
+  else{
+    const s=cur(),st=curS();
+    h+='<div class="pc-sh"><span class="n">STEP '+(Q.si+1)+'/'+pt.steps.length+'</span><span>'+HEAD[s.what]+'</span></div><p class="pc-sub">'+SUBT[s.k]+'</p>';
+    if(Q.phase==='reveal'){
+      h+='<div class="pc-rv">2回まちがえたので、答えと解き方を見ておこう。<br><span class="an">'+ansTxt(s,P)+'</span><div class="pc-sol">'+solTxt(s,P)+'</div></div>'
+        +'<div class="pc-acts" style="grid-template-columns:1fr"><button type="button" class="btn" data-act="revnext">わかった、つぎへ</button></div>';
+    }else{
+      h+=inputHTML(s);
+      if(Q.fb)h+='<div class="pc-say"><img src="img/gorilla.png" alt=""><div class="'+Q.fb.c+'">'+Q.fb.h+'</div></div>';
+      if(Q.hintOpen)h+='<div class="pc-hint"><span class="hl">ヒント</span>'+hintHTML(s,P)+'</div>';
+      h+='<div class="pc-keys" id="keys">'+['1','2','3','4','5','⌫','6','7','8','9','0','.'].map(k=>
+        '<button type="button" data-act="key" data-k="'+k+'"'+(k==='⌫'?' class="fn" aria-label="1字消す"':'')+'>'+k+'</button>').join('')+'</div>'
+        +'<div class="pc-acts"><button type="button" class="btn white'+(Q.hintOpen?' on':'')+'" data-act="hint">ヒント'+(st.hint||st.miss?'':' <small>−'+P_HINT+'</small>')+'</button>'
+        +'<button type="button" class="btn" data-act="go">答える</button></div>';
+    }
+  }
+  $('steps').innerHTML=h;
+  Q.nw=-1;Q.ng=null;
+}
+function box(f,v,ph){
+  const sel=Q.sel===f?' sel':'',ng=Q.ng===f?' ng':'';
+  return '<div class="pc-fld"><button type="button" class="pc-ud" data-act="up" data-f="'+f+'" aria-label="ふやす">▲</button>'
+    +'<div class="pc-box'+sel+ng+'" data-act="sel" data-f="'+f+'" role="textbox" aria-label="'+ph+'">'+(v!==''?v:'<span class="ph'+(ph.length>1?' w':'')+'">'+ph+'</span>')+'</div>'
+    +'<button type="button" class="pc-ud" data-act="dn" data-f="'+f+'" aria-label="へらす">▼</button></div>';
+}
+function inputHTML(s){
+  if(s.what==='pH')return '<div class="pc-in ph"><span class="lhs">pH =</span>'+box('p',Q.inp.p,Q.P.lv===1?'整数':'小数第1位')+'</div>';
+  const lhs=WN[s.what],unit=s.what==='al'?'':'<span class="u">mol/L</span>';
+  return '<div class="pc-in"><span class="lhs">'+lhs+' =</span>'+box('a',Q.inp.a,'a')+'<span class="x">×10</span>'
+    +'<span class="pc-exp"><span class="m">−</span>'+box('n',Q.inp.n,'n')+'</span>'+unit+'</div>';
+}
+
+// ---- ヒント(段階ごと) ----
+function hintHTML(s,P){
+  const lv=P.lv,K='K<sub>w</sub> = [H<sup>+</sup>][OH<sup>−</sup>] = 1.0×10<sup>−14</sup> (mol/L)<sup>2</sup>';
+  switch(s.k){
+  case 'pH':
+    if(lv===1)return '<b>定義</b>: [H<sup>+</sup>] = 1.0×10<sup>−n</sup> mol/L のとき <b>pH = n</b>。10 の右上の数(− をとったもの)が pH。';
+    return '<b>定義</b>: pH = −log<sub>10</sub>[H<sup>+</sup>]。[H<sup>+</sup>] = a×10<sup>−n</sup> なら <b>pH = n − log<sub>10</sub>a</b>。<br>'
+      +'log<sub>10</sub>2 = 0.30、log<sub>10</sub>3 = 0.48、log<sub>10</sub>5 = 1 − log<sub>10</sub>2 = 0.70'
+      +(s.from.m!==10?'<br>この問題の a は '+decomp(s.from.m)+' と分けて考える。答えは小数第1位まで。':'');
+  case 'kwH':return 'まずは水のイオン積を使って [H<sup>+</sup>] を求める。<br>'+K+'<br>→ <b>[H<sup>+</sup>] = K<sub>w</sub> ÷ [OH<sup>−</sup>]</b>'
+      +(s.from.m!==10?'<br>a どうし・10 の指数どうしで割る。0.50×10<sup>−12</sup> のように a が 1 より小さくなったら、5.0×10<sup>−13</sup> の形に直す。':'');
+  case 'kwOH':return 'まずは水のイオン積を使って [OH<sup>−</sup>] を求める。<br>'+K+'<br>→ <b>[OH<sup>−</sup>] = K<sub>w</sub> ÷ [H<sup>+</sup>]</b>'
+      +(s.from.m!==10?'<br>a どうし・10 の指数どうしで割る。a が 1 より小さくなったら正規の形に直す。':'');
+  case 'strong':return (s.what==='H'?'強酸':'強塩基')+'は水の中で<b>完全に電離</b>する。<b>'+WN[s.what]+' = 価数 × c</b>。<br>'+s.sp.eq
+      +'(<b>'+s.sp.v+' 価</b>)'+(s.sp.v===2?'<br>高校では、2価の'+(s.what==='H'?'酸':'塩基')+'も完全に電離するとみなす。':'');
+  case 'weak':return (s.what==='H'?'弱酸':'弱塩基')+'は<b>一部だけ</b>電離する。電離度 α は「溶かしたうちの電離した割合」。<br>'+s.sp.eq+'<br>→ <b>'+WN[s.what]+' = c × α</b>';
+  case 'fromPH':
+    if(lv===1)return '<b>定義</b>を逆にたどる: <b>pH = n なら [H<sup>+</sup>] = 1.0×10<sup>−n</sup> mol/L</b>。';
+    return '[H<sup>+</sup>] = 10<sup>−pH</sup>。pH を <b>n − log<sub>10</sub>a</b> の形に書きかえて a を見つける。<br>'
+      +'例: pH = 2.7 = 3 − 0.30 = 3 − log<sub>10</sub>2 → [H<sup>+</sup>] = 2.0×10<sup>−3</sup><br>log<sub>10</sub>2 = 0.30、log<sub>10</sub>4 = 0.60、log<sub>10</sub>5 = 0.70、log<sub>10</sub>2.5 = 0.40';
+  case 'dil':return '水を加えても '+(s.what==='H'?'H<sup>+</sup>':'OH<sup>−</sup>')+' の数(物質量)は<b>変わらない</b>。<br>体積が '+s.f+' 倍 → 濃度は <b>1/'+s.f+'</b>。ビーカーの粒子を見てみよう。';
+  case 'cFrom':return WN[s.fw]+' = 価数 × c だから <b>c = '+WN[s.fw]+' ÷ 価数</b>。<br>'+s.sp.eq+'(<b>'+s.sp.v+' 価</b>)';
+  case 'alFrom':return '<b>α = 電離した量 ÷ 溶かした量</b>。電離した分だけ '+(s.fw==='H'?'H<sup>+</sup>':'OH<sup>−</sup>')+' ができるので <b>α = '+WN[s.fw]+' ÷ c</b>。';
+  }
+  return '';
+}
+// まちがいの種類ごとのひとこと
+function diagHTML(code,s,P,x){
+  const W=WN[s.what];
+  switch(code){
+  case 'noV':return s.sp.f+' は <b>2 価</b>。1 個から '+(s.what==='H'?'H<sup>+</sup>':'OH<sup>−</sup>')+' が 2 個出るので、'+W+' = 2 × c。';
+  case 'noAl':return 'c をそのまま書いている。電離するのは α の割合だけ。';
+  case 'noC':return 'それは電離度 α そのもの。'+W+' = c × α。';
+  case 'same':return 'それは '+WN[s.k==='kwH'?'OH':'H']+' の値のまま。';
+  case 'noInv':return '10 の指数は合っている。a も割り算しよう(1.0 ÷ '+fa(s.from)+')。';
+  case 'shift':return 'おしい! a が 1 より小さくなったら、指数を 1 つずらして正規の形にする。';
+  case 'noDil':return 'うすめる前の濃度のまま。体積が '+s.f+' 倍になった。';
+  case 'dilMul':return 'うすめたのに濃くなっている。体積が '+s.f+' 倍なら濃度は 1/'+s.f+'。';
+  case 'noDiv':return 'それは '+WN[s.fw]+' の値。2 価なので c は '+WN[s.fw]+' の半分。';
+  case 'cMul':return W+' = 2c なので、c は 2 倍ではなく ÷2。';
+  case 'alNoDiv':return 'それは '+WN[s.fw]+'。c で割ると α になる。';
+  case 'intOnly':return 'pH が整数でないので、a は 1.0 ではない。';
+  case 'noLog':return 'a が 1.0 でないので、n から log<sub>10</sub>a を引く。';
+  case 'plusLog':return 'log<sub>10</sub>a は<b>引く</b>(pH = n − log<sub>10</sub>a)。';
+  case 'pOH':return '14 − pH(pOH)の値になっているかも。pH は [H<sup>+</sup>] から求める。';
+  case 'aOK':return 'a は合っている。10 の指数 n を見直そう。';
+  case 'nOK':return '10 の指数は合っている。a を見直そう。';
+  }
+  return 'ちがうみたい。';
+}
+
+// ---- 入力 ----
+function fld(){return Q.sel;}
+function typeKey(k){
+  if(Q.phase!=='step')return;
+  const f=fld();let v=Q.inp[f];
+  if(Q.fresh&&Q.fresh[f]&&k!=='⌫')v='';   // まちがえた直後は打ちなおし
+  if(Q.fresh)Q.fresh[f]=false;
+  if(k==='⌫'){v=v.slice(0,-1);}
+  else if(f==='n'){if(k==='.')return;if(v.length>=2)return;v=(v==='0'?'':v)+k;}
+  else{
+    if(k==='.'){if(v.indexOf('.')>=0)return;if(v==='')v='0';v+='.';}
+    else{if(v.length>=(f==='p'?5:4))return;v=(v==='0'?'':v)+k;}
+  }
+  Q.inp[f]=v;Q.ng=null;
+  if(f==='a'&&/^\d\.\d$/.test(v))Q.sel='n'; // 「2.0」まで入れたら指数へ
+  CG.sfx.tap();renderSteps();
+}
+function stepUD(f,d){
+  if(Q.phase!=='step')return;
+  let v=Q.inp[f];Q.sel=f;Q.ng=null;if(Q.fresh)Q.fresh[f]=false;
+  if(f==='a'){let x=parseFloat(v);if(!isFinite(x))x=d>0?0.9:10.1;x=Math.round((x+d*0.1)*10)/10;x=Math.max(1,Math.min(9.9,x));v=x.toFixed(1);}
+  else if(f==='n'){let x=parseInt(v,10);if(!isFinite(x))x=0;x=Math.max(1,Math.min(20,x+d));v=String(x);}
+  else{const lv=Q.P.lv,stp=lv===1?1:0.1;let x=parseFloat(v);if(!isFinite(x))x=7-d*stp;x=Math.round((x+d*stp)*10)/10;x=Math.max(0,Math.min(14,x));v=lv===1?String(Math.round(x)):x.toFixed(1);}
+  Q.inp[f]=v;CG.sfx.tick();renderSteps();
+}
+function answer(){
+  if(Q.phase!=='step')return;
+  const s=cur(),st=curS(),P=Q.P;
+  const r=s.what==='pH'?judgePH(Q.inp.p,s):judgeConc(Q.inp.a,Q.inp.n,s);
+  if(r.code==='empty'){
+    Q.fb={c:'fm',h:s.what==='pH'?'pH の数を入れてから「答える」。':'a と n の両方を入れてから「答える」。'};
+    Q.sel=s.what==='pH'?'p':(Q.inp.a===''||!/^\d/.test(Q.inp.a)?'a':'n');renderSteps();return;
+  }
+  if(r.code==='form'){ // 正規の形でない: まちがいにはしない
+    const a=parseFloat(Q.inp.a);
+    Q.fb={c:'fm',h:'<b class="t">形を直そう</b>a は <b>1.0 以上 10 未満</b>(正規の形)にする。'+(a>=10?'a を 1/10 にしたら、指数を 1 ふやす。':'a を 10 倍にしたら、指数を 1 へらす。')
+      +(r.same?'<br>値は合っている! '+fa(r.x)+'×10<sup>−'+(-r.x.e)+'</sup> と書こう。':'')};
+    Q.sel='a';Q.ng='a';Q.fresh={a:true,n:true,p:true};CG.sfx.tick();renderSteps();return;
+  }
+  if(r.ok){
+    st.done=true;Q.nw=Q.si;
+    CG.sfx.ok(S.combo);
+    advance(r.code==='okMore');
+    return;
+  }
+  // まちがい
+  st.miss++;S.miss++;CG.sfx.ng();
+  if(st.miss>=2){st.rev=true;S.rev++;Q.phase='reveal';Q.fb=null;renderSteps();return;}
+  Q.fb={c:'ng',h:'<b class="t">ちがう</b>'+diagHTML(r.code,s,P,r.x)+'<br>ヒントを見て、もう一度。'};
+  Q.hintOpen=true;Q.ng=s.what==='pH'?'p':(r.code==='aOK'?'n':r.code==='nOK'?'a':null);
+  Q.fresh={a:true,n:true,p:true};
+  renderSteps();
+}
+function advance(more){
+  const pt=Q.P.parts[Q.pi];
+  if(Q.si+1<pt.steps.length){
+    Q.si++;newStepInput();
+    if(more)Q.fb={c:'ok',h:'正解! (有効数字は2桁。a は「2.0」のように小数第1位まで書く)'};
+    renderSteps();renderBkInfo();
+  }else finishPart();
+}
+function finishPart(){
+  const ss=Q.ss[Q.pi];let ded=0,perfect=true;
+  ss.forEach(x=>{if(x.rev){ded+=P_REV;perfect=false;}else if(x.miss){ded+=P_MISS;perfect=false;}else if(x.hint)ded+=P_HINT;});
+  let pts=Math.max(0,100-ded),bonus=0;
+  if(perfect){S.combo++;bonus=Math.min(S.combo,10)*10;}else S.combo=0;
+  pts+=bonus;S.score+=pts;S.units++;
+  Q.pts.push({pts:pts,bonus:bonus,perfect:perfect,ded:ded});
+  Q.phase='clear';
+  if(perfect)setTimeout(()=>{try{CG.sfx.fin();}catch(e){}},120);
+  renderAll();
+  const h=$('hScore');h.classList.remove('bump');void h.offsetWidth;h.classList.add('bump');
+}
+function clearHTML(){
+  const P=Q.P,pt=P.parts[Q.pi],r=Q.pts[Q.pi],last=Q.pi===P.parts.length-1;
+  let h='<div class="pc-clear"><div class="pc-stamp'+(r.perfect?'':' so')+'">'+(r.perfect?'正解!':'クリア')+'</div>'
+    +'<div class="pc-pts">+'+r.pts+(r.bonus?'<small>コンボ ×'+S.combo+'</small>':'')+(r.ded?'<small>ミス・ヒント −'+r.ded+'</small>':'')+'</div>'
+    +'<div class="pc-sum pc-sol"><ol>'+pt.steps.map(s=>'<li>'+solTxt(s,P)+'</li>').join('')+'</ol>'+noteHTML()+'</div>';
+  let lb,act;
+  if(!last){lb='水を加えて '+P.parts[Q.pi+1].f+' 倍にうすめる ▶';act='dil';}
+  else if(S.i+1<S.list.length){lb='つぎの問題へ';act='nextP';}
+  else{lb='結果を見る';act='end';}
+  return h+'<button type="button" class="btn" data-act="'+act+'">'+lb+'</button></div>';
+}
+function noteHTML(){
+  const P=Q.P,pt=P.parts[Q.pi],last=Q.pi===P.parts.length-1,n=[];
+  if(P.sol.t==='s'){const sp=P.sol.acid?ACID[P.sol.sp]:BASE[P.sol.sp];if(sp.v===2)n.push(sp.f+' は 2 価。高校の計算では、2 段階とも完全に電離するとみなす。');}
+  if(P.sol.t==='w'){const al=P.sol.al;n.push('電離度 '+fdec(al)+' は、約 '+Math.round(1/val(al))+' 個に 1 個だけが電離しているということ。ほとんどは分子のまま。');}
+  if(P.chain&&Q.pi>0)n.push('体積が '+pt.f+' 倍 → 濃度 1/'+pt.f+' → pH は '+(pt.f===10?'1':'log<sub>10</sub>2 = 0.30')+' だけ 7 に近づいた。');
+  if(P.chain&&last)n.push(P.sol.acid?'酸をいくらうすめても、pH は 7 に近づくだけで 7 をこえない(水も少し電離して H<sup>+</sup> を出すため)。'
+    :'塩基をいくらうすめても、pH は 7 に近づくだけで 7 より小さくはならない。');
+  if(P.lv===2&&pt.steps.some(s=>s.k==='pH'&&s.from.m!==10))n.push('答えは小数第1位まで。±0.05 の範囲なら正解にしている。');
+  return n.length?'<p>'+n.join('<br>')+'</p>':'';
+}
+function openHint(){
+  if(Q.phase!=='step')return;
+  const st=curS();
+  if(!Q.hintOpen&&!st.hint&&!st.miss){st.hint=true;S.hint++;}
+  Q.hintOpen=!Q.hintOpen;CG.sfx.tap();renderSteps();
+}
+function revNext(){
+  const st=curS();st.done=true;Q.nw=Q.si;Q.phase='step';advance(false);
+}
+function doDilute(){
+  const P=Q.P,a=P.parts[Q.pi],b=P.parts[Q.pi+1];
+  Q.phase='anim';renderSteps();CG.sfx.tap();
+  BK.dilute(a.V,b.V,()=>{
+    Q.pi++;Q.si=0;Q.phase='step';newStepInput();renderAll();
+    const r=$('steps').getBoundingClientRect(),inp=$('steps').querySelector('.pc-acts');
+    if(inp&&inp.getBoundingClientRect().bottom>innerHeight)window.scrollBy({top:Math.min(r.top-70,inp.getBoundingClientRect().bottom-innerHeight+12),behavior:'smooth'});
+  });
+  renderBkInfo();
+}
+function nextP(){pushRes();S.i++;loadP();window.scrollTo(0,0);}
+
+$('steps').addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act;
+  if(a==='key')typeKey(t.dataset.k);
+  else if(a==='sel'){Q.sel=t.dataset.f;CG.sfx.tap();renderSteps();}
+  else if(a==='up')stepUD(t.dataset.f,1);
+  else if(a==='dn')stepUD(t.dataset.f,-1);
+  else if(a==='go')answer();
+  else if(a==='hint')openHint();
+  else if(a==='revnext')revNext();
+  else if(a==='dil')doDilute();
+  else if(a==='nextP'){CG.sfx.tap();nextP();}
+  else if(a==='end'){CG.sfx.tap();end();}
+});
+// パソコンのキーボードでも入れられる
+document.addEventListener('keydown',e=>{
+  if($('play').classList.contains('hidden')||!Q)return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(Q.phase==='step'){
+    if(/^[0-9.]$/.test(e.key)){typeKey(e.key);e.preventDefault();}
+    else if(e.key==='Backspace'){typeKey('⌫');e.preventDefault();}
+    else if(e.key==='Enter'){answer();e.preventDefault();}
+    else if(e.key==='ArrowUp'||e.key==='ArrowDown'){stepUD(Q.sel,e.key==='ArrowUp'?1:-1);e.preventDefault();}
+    else if((e.key==='Tab'||e.key==='ArrowRight'||e.key==='ArrowLeft')&&cur().what!=='pH'){Q.sel=Q.sel==='a'?'n':'a';renderSteps();e.preventDefault();}
+  }else if(e.key==='Enter'){
+    const b=$('steps').querySelector('.btn[data-act]');if(b){b.click();e.preventDefault();}
+  }
+});
+
+// ---- ビーカーの凡例・比較 ----
+const LEGN={H:'H<sup>+</sup>',OH:'OH<sup>−</sup>',Cl:'Cl<sup>−</sup>',NO3:'NO<sub>3</sub><sup>−</sup>',SO4:'SO<sub>4</sub><sup>2−</sup>',Na:'Na<sup>+</sup>',K:'K<sup>+</sup>',
+  Ba:'Ba<sup>2+</sup>',Ca:'Ca<sup>2+</sup>',A:'陰イオン',M:'陽イオン',Ac:'CH<sub>3</sub>COO<sup>−</sup>',AcH:'CH<sub>3</sub>COOH(分子)',NH3:'NH<sub>3</sub>(分子)',NH4:'NH<sub>4</sub><sup>+</sup>'};
+function renderBkInfo(){
+  const P=Q.P,sp=BK.species();
+  $('leg').innerHTML=sp.map(([k])=>{const d=BK.SP[k];return '<span><i class="'+(d.w?'mol':'')+'" style="background:'+d.c+'"></i>'+LEGN[k]+'</span>';}).join('');
+  const n=[];
+  if(P.sol.t==='w'){
+    const al=P.sol.al,askDone=!P.sol.ask||Q.phase==='clear';
+    n.push(askDone?'実際は約 <b>'+Math.round(1/val(al))+' 個に 1 個</b>だけが電離している(α = '+fdec(al)+')。見やすくするため、図ではイオンを多めにかいた。'
+      :'ほとんどが分子のまま。電離しているのはごく一部(図ではイオンを多めにかいた)。');
+  }
+  if(P.sol.t==='gen')n.push(P.sol.acid?'陰イオンの種類は酸によってちがう。':'陽イオンの種類は塩基によってちがう。');
+  n.push(P.sol.acid?'OH<sup>−</sup> もごくわずかにある(少なすぎて図にはかけない)。':'H<sup>+</sup> もごくわずかにある(少なすぎて図にはかけない)。');
+  let h='<p class="pc-note">'+n.join('<br>')+'</p>';
+  const pi=Q.phase==='anim'?Q.pi+1:Q.pi,pt=P.parts[pi];
+  if(P.chain&&pi>0&&BK.diluted()){
+    const ion=P.sol.acid?'H<sup>+</sup>':'OH<sup>−</sup>';
+    h+='<div class="pc-cmp"><div>'+ion+' の数(物質量)<b>同じ</b></div><div>体積<b>×'+pt.f+'</b></div><div class="hl">濃度<b>1/'+pt.f+'</b></div></div>';
+  }
+  $('bkInfo').innerHTML=h;
+}
+
+// ---- ビーカー(canvas 自作。粒子の数は代表) ----
+const BK=(function(){
+  const SP={
+    H:{c:'#ff4f5e',t:'H⁺',r:8,fg:'#fff'},OH:{c:'#3d8bff',t:'OH⁻',r:9,fg:'#fff'},
+    Cl:{c:'#2fbf71',t:'Cl⁻',r:9,fg:'#fff'},NO3:{c:'#10b3c7',t:'NO₃⁻',r:10,fg:'#fff'},SO4:{c:'#ffcc00',t:'SO₄²⁻',r:11,fg:'#1c1740'},
+    Na:{c:'#a070ff',t:'Na⁺',r:9,fg:'#fff'},K:{c:'#7a4fe0',t:'K⁺',r:9,fg:'#fff'},Ba:{c:'#6b6690',t:'Ba²⁺',r:10,fg:'#fff'},Ca:{c:'#8e8aad',t:'Ca²⁺',r:10,fg:'#fff'},
+    A:{c:'#c9c5df',t:'A⁻',r:9,fg:'#1c1740'},M:{c:'#d6ccff',t:'M⁺',r:9,fg:'#1c1740'},
+    Ac:{c:'#f08a24',t:'CH₃COO⁻',w:44,h:15,fg:'#fff'},AcH:{c:'#ece9f6',t:'CH₃COOH',w:44,h:15,fg:'#1c1740'},
+    NH3:{c:'#ece9f6',t:'NH₃',r:10,fg:'#1c1740'},NH4:{c:'#10b3c7',t:'NH₄⁺',r:10,fg:'#fff'}
+  };
+  const RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cv=null,cx=null,W=330,H=200,dpr=1,raf=0,P=null,mode='single',st=null,ps=[],an=null,ghost=false,done=false;
+  function species(){
+    if(!P)return [];
+    const s=P.sol,n=mode==='x10'?3:mode==='x2'?5:7;
+    if(s.t==='w')return s.acid?[['AcH',9],['H',2],['Ac',2]]:[['NH3',11],['OH',2],['NH4',2]];
+    if(s.t==='gen')return s.acid?[['H',n],['A',n]]:[['OH',n],['M',n]];
+    const sp=s.acid?ACID[s.sp]:BASE[s.sp];
+    if(sp.v===2){const k=mode==='x10'?2:mode==='x2'?3:4;return s.acid?[['H',2*k],['SO4',k]]:[['OH',2*k],[sp.ca,k]];}
+    return s.acid?[['H',n],[sp.an,n]]:[['OH',n],[sp.ca,n]];
+  }
+  function size(){
+    if(!cv)return;
+    const w=cv.parentNode.clientWidth||330;
+    W=Math.max(260,Math.min(520,w));H=Math.round(mode==='single'?Math.max(150,Math.min(230,W*0.47)):Math.max(180,Math.min(260,W*0.62)));
+    dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';
+    cx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  // 液の大きさ。並べるときは体積の比で大きさを変える(立体のビーカーとして、長さは体積の 1/3 乗に比例)
+  function dims(V,A,B){
+    const pair=B!=null,asp=pair?1.15:2.0,maxW=pair?W*0.5:W*0.8,maxH=H-(pair?52:44);
+    const h=Math.min(maxH/1.18,maxW/asp),Vm=pair?Math.max(A,B):A,s=pair?Math.cbrt(V/Vm):1;
+    return {w:asp*h*s,h:h*s};
+  }
+  const BOT=()=>H-(st&&st.B==null&&!(P&&P.chain)?14:24);
+  function slotX(which){return st.B==null?W/2:(which==='A'?W*0.22:W*0.67);}
+  function place(rect){ // 重ならないように置く(液の中の 0〜1 の座標)
+    const list=[];species().forEach(([k,n])=>{for(let i=0;i<n;i++)list.push(k);});
+    for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+    const out=[];
+    list.forEach(k=>{
+      const d=SP[k],hx=d.w?d.w/2:d.r,hy=d.w?d.h/2:d.r;
+      let best=null;
+      for(let t=0;t<400;t++){
+        const u=Math.random(),v=Math.random(),x=hx+1+u*(rect.w-2*hx-2),y=hy+1+v*(rect.h-2*hy-2);
+        let ok=true,gap=t<250?3:0;
+        for(const o of out){if(Math.abs(o.x-x)<o.hx+hx+gap&&Math.abs(o.y-y)<o.hy+hy+gap){ok=false;break;}}
+        if(ok){best={u:u,v:v,x:x,y:y};break;}
+        if(!best)best={u:u,v:v,x:x,y:y};
+      }
+      out.push({k:k,hx:hx,hy:hy,u:best.u,v:best.v,x:best.x,y:best.y,ph:Math.random()*6.28,sp:0.6+Math.random()*0.8});
+    });
+    return out;
+  }
+  function setup(p){
+    P=p;ghost=false;an=null;done=false;
+    const Vs=p.chain?p.parts.map(x=>x.V):null;
+    mode=!p.chain?'single':(p.parts[1].f===10?'x10':'x2');
+    st=p.chain?{A:Vs[0],B:Vs[1]}:{A:100,B:null};
+    size();
+    ps=place(dims(st.A,st.A,st.B));
+    $('bSkip').classList.add('hidden');
+  }
+  function tint(acid,x,k){
+    const lg=x?Math.log10(val(x)):-3,a=Math.max(0.08,Math.min(0.6,0.06+0.11*(lg+6)))*(k==null?1:k);
+    return acid?'rgba(255,95,147,'+a.toFixed(3)+')':'rgba(61,139,255,'+a.toFixed(3)+')';
+  }
+  function beaker(x,d,hl,fill,alpha,label,dashed){
+    const B=BOT(),l=x-d.w/2,r=x+d.w/2,top=B-d.h*1.18;
+    cx.save();cx.globalAlpha=alpha;
+    // 液
+    if(hl>0.5){
+      cx.save();cx.beginPath();cx.moveTo(l,B-hl);cx.lineTo(r,B-hl);cx.lineTo(r,B-6);cx.quadraticCurveTo(r,B,r-6,B);cx.lineTo(l+6,B);cx.quadraticCurveTo(l,B,l,B-6);cx.closePath();
+      cx.fillStyle=fill;cx.fill();
+      cx.strokeStyle='rgba(28,23,64,.35)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(l+1,B-hl);cx.lineTo(r-1,B-hl);cx.stroke();
+      cx.restore();
+    }
+    // ガラス
+    cx.beginPath();cx.moveTo(l-5,top-4);cx.lineTo(l,top);cx.lineTo(l,B-6);cx.quadraticCurveTo(l,B,l+6,B);cx.lineTo(r-6,B);cx.quadraticCurveTo(r,B,r,B-6);cx.lineTo(r,top);
+    cx.lineWidth=2.5;cx.strokeStyle='#1c1740';cx.lineJoin='round';
+    if(dashed)cx.setLineDash([6,5]);
+    cx.stroke();cx.setLineDash([]);
+    // 目盛り
+    cx.lineWidth=1.5;cx.strokeStyle='rgba(28,23,64,.45)';
+    for(let i=1;i<=3;i++){const y=B-d.h*i/3.5;cx.beginPath();cx.moveTo(r-9,y);cx.lineTo(r-2,y);cx.stroke();}
+    if(label){cx.fillStyle='#1c1740';cx.font='900 12px sans-serif';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText(label,x,B+16);}
+    cx.restore();
+  }
+  function pos(p,x,d,hl,t){
+    const B=BOT(),l=x-d.w/2,jx=RM?0:Math.sin(t*p.sp+p.ph)*1.3,jy=RM?0:Math.cos(t*p.sp*1.3+p.ph)*1.3;
+    const px=l+p.hx+1+p.u*(d.w-2*p.hx-2),room=Math.max(0,hl-2*p.hy-2);
+    return {x:px+jx,y:B-p.hy-1-p.v*room+jy};
+  }
+  function particle(p,X,Y,alpha){
+    const d=SP[p.k];
+    cx.save();cx.globalAlpha=alpha;cx.fillStyle=d.c;cx.strokeStyle='#1c1740';cx.lineWidth=1.6;
+    cx.beginPath();
+    if(d.w){const w=d.w,h=d.h,x=X-w/2,y=Y-h/2,r=h/2;cx.moveTo(x+r,y);cx.lineTo(x+w-r,y);cx.arc(x+w-r,Y,r,-Math.PI/2,Math.PI/2);cx.lineTo(x+r,y+h);cx.arc(x+r,Y,r,Math.PI/2,Math.PI*1.5);}
+    else cx.arc(X,Y,d.r,0,Math.PI*2);
+    cx.fill();cx.stroke();
+    cx.fillStyle=d.fg;cx.textAlign='center';cx.textBaseline='middle';
+    const fs=d.w?8:(d.t.length>=4?7.5:8.5);
+    cx.font='800 '+fs+'px sans-serif';cx.fillText(d.t,X,Y+0.5);
+    cx.restore();
+  }
+  function ease(k){return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;}
+  function partX(i){return P.parts[i]?P.parts[i].x:null;}
+  function draw(now){
+    if(!cv||!P)return;
+    const t=now/1000;
+    cx.clearRect(0,0,W,H);
+    const acid=P.sol.acid,pi=Q?Q.pi:0;
+    const lab=V=>V+' mL';
+    if(st.B==null){ // 1つだけ
+      const d=dims(st.A,st.A,null),x=slotX('A');
+      beaker(x,d,d.h,tint(acid,partX(pi)),1,P.chain?lab(st.A):'',false);
+      ps.forEach(p=>{const q=pos(p,x,d,d.h,t);particle(p,q.x,q.y,1);});
+      return;
+    }
+    const dA=dims(st.A,st.A,st.B),dB=dims(st.B,st.A,st.B),xA=slotX('A'),xB=slotX('B');
+    const iA=an?an.iA:pi;
+    if(!an&&!ghost){ // うすめる前: 右はこれから使うビーカー(点線)
+      beaker(xA,dA,dA.h,tint(acid,partX(iA)),1,lab(st.A),false);
+      beaker(xB,dB,0,'',0.35,'',true);
+      cx.save();cx.fillStyle='#6b6690';cx.font='900 12px sans-serif';cx.textAlign='center';
+      cx.fillText('＋水 →',(xA+dA.w/2+xB-dB.w/2)/2,BOT()-dA.h*0.6);cx.fillText(lab(st.B)+' に?',xB,BOT()-dB.h*0.55);cx.restore();
+      ps.forEach(p=>{const q=pos(p,xA,dA,dA.h,t);particle(p,q.x,q.y,1);});
+      return;
+    }
+    // アニメーション中 or うすめたあと
+    const D1=RM?0.25:1.0,D2=RM?0.35:1.8;
+    let k1=1,k2=1;
+    if(an){const e=(now-an.t0)/1000;k1=Math.min(1,e/D1);k2=Math.max(0,Math.min(1,(e-D1)/D2));if(e>=D1+D2+0.25)finish();}
+    const hB0=dB.h*st.A/st.B,hR=k1<1?hB0*k1:hB0+(dB.h-hB0)*ease(k2);
+    const xNew=partX(an?an.iA+1:pi),xOld=partX(an?an.iA:pi-1);
+    // 左: うすめる前(移したあとは薄く残す)
+    const leftH=k1<1?dA.h*(1-k1):dA.h;
+    beaker(xA,dA,leftH,tint(acid,xOld,k1<1?1:0.45),k1<1?1:0.45,k1<1?lab(st.A):'前 '+lab(st.A),false);
+    if(k1>=1)ps.forEach(p=>{const q=pos(p,xA,dA,dA.h,t);particle(p,q.x,q.y,0.3);});
+    // 右: うすめたあと
+    const fill=k2>0?tint(acid,xNew):tint(acid,xOld);
+    beaker(xB,dB,hR,fill,1,lab(st.B),false);
+    // 水
+    if(an&&k1>=1&&k2<1){
+      cx.save();cx.fillStyle='rgba(61,139,255,.55)';const sx=xB+dB.w*0.18,wob=Math.sin(t*20)*1.2;
+      cx.fillRect(sx-3+wob,0,6,BOT()-hR);cx.fillStyle='#1c1740';cx.font='900 12px sans-serif';cx.textAlign='left';cx.fillText('水',sx+7,14);cx.restore();
+    }
+    // 粒子
+    ps.forEach((p,i)=>{
+      const qB=pos(p,xB,dB,Math.max(hR,2*p.hy+2),t);
+      if(k1>=1){particle(p,qB.x,qB.y,1);return;}
+      const qA=pos(p,xA,dA,dA.h,t),dl=i/ps.length*0.45,q=Math.max(0,Math.min(1,(k1-dl)/0.55)),e=ease(q);
+      const cy=Math.min(qA.y,qB.y)-50,x=(1-e)*(1-e)*qA.x+2*(1-e)*e*((qA.x+qB.x)/2)+e*e*qB.x,y=(1-e)*(1-e)*qA.y+2*(1-e)*e*cy+e*e*qB.y;
+      particle(p,x,y,1);
+    });
+    if(!an){cx.save();cx.fillStyle='#1c1740';cx.font='900 12px sans-serif';cx.textAlign='center';
+      cx.fillText('×'+Math.round(st.B/st.A)+' →',(xA+dA.w/2+xB-dB.w/2)/2,BOT()-dA.h*0.6);cx.restore();}
+  }
+  function loop(now){draw(now);raf=requestAnimationFrame(loop);}
+  function start(){
+    if(!cv){cv=$('cv');cx=cv.getContext('2d');window.addEventListener('resize',()=>{size();});
+      $('bSkip').addEventListener('click',()=>{if(an){an.t0=-1e9;CG.sfx.tap();}});}
+    if(!raf)raf=requestAnimationFrame(loop);
+  }
+  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
+  function dilute(VA,VB,cb){
+    // 新しい組で並べ直す(左 = いまの溶液、右 = うすめたあと)
+    st={A:VA,B:VB};ghost=false;
+    an={t0:performance.now(),cb:cb,iA:Q.pi};
+    $('bSkip').classList.remove('hidden');
+  }
+  function finish(){
+    if(!an)return;const cb=an.cb;an=null;ghost=true;done=true;
+    $('bSkip').classList.add('hidden');
+    if(cb)setTimeout(cb,0);
+  }
+  return {SP:SP,start:start,stop:stop,setup:setup,dilute:dilute,species:species,diluted:()=>done||!!an};
+})();
+
+// ---- 結果 ----
+function maxScore(n){let s=0;for(let i=1;i<=n;i++)s+=100+Math.min(i,10)*10;return s;}
+function end(){
+  BK.stop();
+  // 最後の問題のぶんを記録
+  if(Q&&S.res.length<S.i+1)pushRes();
+  const sc=S.score,mx=maxScore(S.units),ratio=mx?sc/mx:0,rk=ratio>=.9?'S':ratio>=.7?'A':ratio>=.45?'B':'C';
+  const stars=S.miss===0&&S.rev===0?3:(S.rev===0&&S.miss<=3?2:1),key=S.lv+'-'+S.st;
+  const b=CG.best(KEY,sc,key);saveStar(key,stars);
+  show('end');
+  $('fLv').innerHTML=LV[S.lv].nm+'(' +LV[S.lv].sub+') ステージ '+S.st+': '+STN[S.st];
+  CG.countUp($('fScore'),sc);
+  const r=$('fRank');r.textContent=rk;r.className='rank'+(rk==='S'?'':' r-'+rk.toLowerCase());
+  $('fStars').innerHTML='★'.repeat(stars)+'<i>'+'★'.repeat(3-stars)+'</i>';
+  $('fBest').innerHTML=b.isNew?'<span class="new">NEW BEST!</span>':(b.prev!=null?'<span>自己ベスト '+CG.fmt(Math.max(b.prev,sc))+'</span>':(b.ok?'<span>はじめての記録</span>':''));
+  $('fList').innerHTML=S.res.map((x,i)=>'<div><span class="n">'+(i+1)+'</span><span class="t">'+x.t+'</span><span class="m">'+(x.miss?'ミス '+x.miss:x.hint?'ヒント':'')+'</span><span class="p">'+x.pts+'</span></div>').join('');
+  const say=stars===3?'ミスなし! 段階を1つずつ進めば、どんな pH も出せるな。'
+    :stars===2?'いい調子。まちがえた段階のヒントを思い出して、もう一回やってみよう。'
+    :'つまずいた段階が分かったのが収穫だ。ヒントの式を見ながら、同じステージをもう一度。';
+  $('fSay').innerHTML=CG.mascot(say+(S.st<4?'<br>つぎはステージ '+(S.st+1)+' へ。':S.lv===1?'<br>2年の問題にも挑戦できるぞ。':''));
+  CG.sfx.fin();
+}
+function pushRes(){
+  const ss=[].concat(...Q.ss);
+  S.res.push({t:Q.P.title,pts:Q.pts.reduce((a,b)=>a+b.pts,0),miss:ss.reduce((a,b)=>a+b.miss,0),hint:ss.some(x=>x.hint)});
+}
+$('bAgain').addEventListener('click',()=>{CG.sfx.tap();startStage(S.lv,S.st);});
+$('bSel').addEventListener('click',()=>{CG.sfx.tap();renderStart();show('start');});
+
+document.querySelector('.top').appendChild(CG.soundButton());
+renderStart();
+</script>
+</body>
+</html>
