@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>化学計算の苦手診断 | 化学ゲームラボ</title>
+<link rel="stylesheet" href="common.css">
+<style>
+/* ===== ARCADE POP に合わせる(部品) ===== */
+.cc-small{font-size:11.5px;color:var(--mut);font-weight:700;line-height:1.7;margin:10px 0 0}
+/* スタート: 層のカード */
+.cc-lys{display:grid;gap:10px;margin:0 0 14px}
+.cc-ly{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 10px;background:#fff;border:3px solid var(--navy);border-radius:16px;
+ box-shadow:0 5px 0 var(--navy);cursor:pointer;color:var(--navy);touch-action:manipulation;min-width:0}
+.cc-ly:active{transform:translateY(4px);box-shadow:0 1px 0 var(--navy)}
+.cc-ly .L{flex:0 0 46px;height:46px;display:flex;align-items:center;justify-content:center;background:var(--u);color:#fff;border:3px solid var(--navy);
+ border-radius:13px;font-family:var(--numf);font-size:26px;font-weight:700;transform:rotate(-5deg);-webkit-text-stroke:1px var(--navy)}
+.cc-ly .t{flex:1;min-width:0}
+.cc-ly .t b{display:block;font-size:15px;font-weight:900;line-height:1.35}
+.cc-ly .t small{display:block;font-size:10.5px;font-weight:800;color:var(--mut);line-height:1.5;margin-top:1px}
+.cc-ly .r{flex:0 0 62px;text-align:center;font-size:10px;font-weight:900;color:var(--mut);line-height:1.3}
+.cc-ly .r b{display:block;font-family:var(--numf);font-size:22px;font-weight:700;color:var(--navy)}
+.cc-ly .r b.lo{color:var(--bad)}
+.cc-ly .r i{font-style:normal;display:inline-block;margin-top:2px;padding:1px 7px;border-radius:99px;background:#f3f1ff}
+.cc-ly.done{background:#f6fff9}
+.cc-dgo{margin-bottom:14px}
+/* プレイ */
+#play .hud b{font-size:22px}
+.cc-dots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:12px 0 0}
+.cc-dots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--navy);background:#fff}
+.cc-dots i.ok{background:var(--ok)}.cc-dots i.ng{background:var(--bad)}.cc-dots i.now{background:var(--yellow);transform:scale(1.25)}
+.cc-qp{margin-top:14px;padding:12px 12px 14px}
+.cc-tag{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:7px}
+.cc-tag span{font-size:10.5px;font-weight:900;color:#fff;background:var(--u);border:2px solid var(--navy);border-radius:99px;padding:1px 9px}
+.cc-tag span.m{background:var(--pink)}.cc-tag span.c{background:var(--blue)}
+.cc-tag b{font-size:12.5px;font-weight:900;margin-left:2px}
+.cc-qt{background:#fff7d1;border:2px solid var(--navy);border-radius:12px;padding:9px 11px;font-size:15px;font-weight:800;line-height:1.75}
+.cc-qt .how{display:block;margin-top:5px;padding-top:5px;border-top:2px dashed #e6d68a;font-size:12.5px;color:#6b5a00}
+.cc-qt .eq{display:block;margin:4px 0;font-size:14.5px;text-align:center}
+.cc-ans{margin-top:12px}
+body[data-game] .cc-ans .choices{margin-top:0;grid-template-columns:1fr 1fr}
+body[data-game] .cc-ans .choices.wide{grid-template-columns:1fr}
+body[data-game] .cc-ans .choice{padding:13px 6px;font-size:16px;line-height:1.45;min-width:0}
+body[data-game] .cc-ans .choices.wide .choice{font-size:14.5px;padding:12px 10px}
+/* スライダー系 */
+.cc-sw{background:#fff;border:2.5px solid var(--navy);border-radius:14px;padding:6px 4px 4px;touch-action:none}
+.cc-sv{display:block;width:100%;height:auto;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+.cc-sv text{font-family:var(--numf);font-weight:700;fill:var(--navy)}
+.cc-sv .jp{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;font-weight:900}
+.cc-sv.lock{cursor:default}
+.cc-adj{display:flex;align-items:center;gap:8px;margin-top:9px}
+.cc-adj button{flex:0 0 58px;height:46px;border:3px solid var(--navy);border-radius:13px;background:#fff;box-shadow:0 4px 0 var(--navy);font-size:19px;
+ font-weight:900;color:var(--navy);cursor:pointer;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.cc-adj button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.cc-adj button:disabled{opacity:.4}
+.cc-adj .rd{flex:1;min-width:0;text-align:center;font-size:12px;font-weight:800;color:var(--mut);line-height:1.4}
+.cc-adj .rd b{display:block;font-family:var(--numf);font-size:22px;color:var(--navy);line-height:1.2}
+.cc-go{margin-top:12px}
+.cc-dx{text-align:center;font-size:24px;font-weight:900;margin:2px 0 4px;font-family:var(--numf)}
+.cc-dx .n{display:inline-block;min-width:44px;padding:0 6px;border:2.5px dashed var(--navy);border-radius:10px;background:#fffdf3;font-size:22px;vertical-align:10px}
+.cc-dx .n.set{border-style:solid;background:var(--yellow)}
+/* 回答のあと */
+.cc-fb{margin-top:14px;padding:12px 13px 14px}
+.cc-stamp{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.cc-stamp b{font-size:26px;font-weight:900;-webkit-text-stroke:1.5px var(--navy);paint-order:stroke fill;text-shadow:0 3px 0 var(--navy);
+ animation:cg-stamp .4s cubic-bezier(.3,1.6,.5,1) both;transform-origin:30% 50%}
+.cc-stamp b.ok{color:var(--ok)}.cc-stamp b.ng{color:var(--bad)}
+.cc-stamp span{font-size:14px;font-weight:900}
+.cc-stamp span .num{font-size:18px}
+.cc-mis{display:inline-block;margin:2px 0 6px;font-size:12px;font-weight:900;background:#ffe6e9;border:2px solid var(--navy);border-radius:99px;padding:2px 10px}
+.cc-ex{font-size:13px;font-weight:700;line-height:1.8}
+.cc-ar{margin-top:7px;background:#eef7ff;border:2px solid var(--navy);border-radius:11px;padding:6px 10px;font-size:12.5px;font-weight:700;line-height:1.75}
+.cc-ar .hl{display:inline-block;font-size:10.5px;font-weight:900;color:#fff;background:var(--blue);border:1.5px solid var(--navy);border-radius:99px;padding:0 8px;margin-right:4px}
+.cc-fb .btn{margin-top:12px}
+/* 結果 */
+.cc-lyn{font-size:14px;font-weight:900;margin:2px 0 0}
+.cc-ev{display:inline-block;margin:6px 0 2px;font-size:15px;font-weight:900;padding:3px 14px;border:2.5px solid var(--navy);border-radius:99px;background:#fff}
+.cc-ev.lo{background:#ffe6e9}.cc-ev.hi{background:#dcf7ea}
+.cc-sec{text-align:left;margin-top:14px}
+.cc-sec h3{margin:0 0 6px;font-size:13.5px;font-weight:900;display:flex;align-items:center;gap:6px}
+.cc-sec h3::before{content:'';width:10px;height:10px;border-radius:3px;background:var(--u);border:2px solid var(--navy);transform:rotate(-8deg)}
+.cc-bars{display:grid;gap:7px}
+.cc-bar .h{display:flex;align-items:baseline;gap:6px;font-size:12.5px;font-weight:900}
+.cc-bar .h .c{font-family:var(--numf);color:var(--mut);flex:0 0 auto}
+.cc-bar .h .nm{flex:1;min-width:0}
+.cc-bar .h .p{flex:0 0 auto;font-family:var(--numf);font-size:15px}
+.cc-bar .h .w{flex:0 0 auto;font-size:10px;color:#fff;background:var(--bad);border:1.5px solid var(--navy);border-radius:99px;padding:0 7px}
+.cc-bar .tr{height:14px;margin-top:3px;background:#fff;border:2px solid var(--navy);border-radius:99px;overflow:hidden}
+.cc-bar .tr i{display:block;height:100%;width:0;background:var(--ok);border-right:2px solid var(--navy);transition:width .8s cubic-bezier(.3,1.2,.5,1)}
+.cc-bar.lo .tr i{background:var(--bad)}
+.cc-bar.na{opacity:.5}
+.cc-bar .d{font-size:10.5px;font-weight:800;color:var(--mut);margin-top:2px}
+.cc-tags{display:grid;gap:5px}
+.cc-tags div{display:flex;align-items:center;gap:7px;background:#fff1f3;border:2px solid var(--navy);border-radius:11px;padding:5px 9px;font-size:12.5px;font-weight:800;line-height:1.5}
+.cc-tags div b{flex:0 0 auto;font-family:var(--numf);font-size:15px;background:var(--bad);color:#fff;border:1.5px solid var(--navy);border-radius:99px;padding:0 8px}
+.cc-tags div span{flex:1;min-width:0}
+.cc-pairs{display:grid;gap:6px}
+.cc-pairs div{background:#f3f1ff;border-radius:11px;padding:6px 9px;font-size:12.5px;font-weight:700;line-height:1.7}
+.cc-pairs div.ap{background:#fff4d6}.cc-pairs div.ma{background:#ffe6e9}.cc-pairs div.gd{background:#dcf7ea}
+.cc-pairs em{font-style:normal;font-weight:900;border-bottom:3px solid var(--yellow)}
+.cc-pairs div.ma em{border-color:var(--bad)}
+.cc-next{display:grid;gap:7px}
+.cc-next a{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--navy);background:#fff;border:2.5px solid var(--navy);border-radius:13px;
+ box-shadow:0 4px 0 var(--navy);padding:7px 10px;font-size:13px;font-weight:900}
+.cc-next a:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.cc-next a small{display:block;font-size:10.5px;color:var(--mut);font-weight:800}
+.cc-next a .no{flex:0 0 auto;font-family:var(--numf);font-size:11px;color:#fff;background:var(--u);border:2px solid var(--navy);border-radius:99px;padding:0 7px}
+.cc-none{font-size:12.5px;font-weight:800;color:var(--mut);padding:2px 2px}
+.cc-lsum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cc-lsum div{background:#f3f1ff;border:2px solid var(--navy);border-radius:11px;padding:4px 2px;text-align:center;font-size:10px;font-weight:900;line-height:1.3}
+.cc-lsum div b{display:block;font-family:var(--numf);font-size:21px}
+.cc-lsum div.lo b{color:var(--bad)}
+.cc-lsum div.na{background:#fff;opacity:.55}
+.cc-lsum div .L{display:inline-block;font-family:var(--numf);font-size:12px;background:var(--u);color:#fff;border-radius:6px;padding:0 5px;margin-bottom:1px}
+.cc-gl{font-size:12px;font-weight:900;color:var(--mut);margin:10px 0 4px}
+.cc-btns{margin-top:18px}
+/* 先生に見せる結果画面 */
+.cc-who{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 4px}
+.cc-who label{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:900}
+.cc-in{height:42px;border:2.5px solid var(--navy);border-radius:10px;padding:0 8px;font-size:16px;font-weight:800;color:var(--navy);background:#fffdf3;min-width:0}
+.cc-in.sm{flex:0 0 52px;width:52px;padding:0 4px;font-size:17px;text-align:center}
+.cc-in.nm{flex:1 1 150px}
+.cc-card{text-align:center}
+.cc-cttl{font-size:14px;font-weight:900;letter-spacing:.08em;color:var(--mut)}
+.cc-cwho{margin:8px 0 2px;font-size:25px;font-weight:900;line-height:1.35;word-break:break-word}
+.cc-cwho.none{font-size:15px;color:var(--bad)}
+.cc-cdate{font-size:13px;font-weight:700;color:var(--mut)}
+.cc-ct{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px;font-weight:800;text-align:left}
+.cc-ct th,.cc-ct td{border-top:2px dashed #dcd8f2;padding:5px 3px;vertical-align:top}
+.cc-ct th{white-space:nowrap;font-size:12.5px}
+.cc-ct th .L{display:inline-block;font-family:var(--numf);background:var(--u);color:#fff;border-radius:6px;padding:0 6px;margin-right:3px}
+.cc-ct td.p{font-family:var(--numf);font-size:17px;white-space:nowrap;text-align:right}
+.cc-ct td.p small{display:block;font-size:10px;color:var(--mut);font-family:inherit}
+.cc-cc{display:flex;flex-wrap:wrap;gap:3px}
+.cc-cc span{font-family:var(--numf);font-size:11.5px;border:1.5px solid var(--navy);border-radius:7px;padding:0 5px;background:#dcf7ea;white-space:nowrap}
+.cc-cc span.lo{background:#ffe6e9}
+.cc-note{font-size:11px;font-weight:700;color:var(--mut);line-height:1.6;margin:8px 0 0;text-align:left}
+@media(max-width:380px){
+ .cc-qt{font-size:14px}
+ body[data-game] .cc-ans .choice{font-size:15px}
+ .cc-ly .r{flex-basis:54px}
+}
+</style>
+</head>
+<body data-u="teal" data-game="calc-check">
+<header class="top"><a class="back" href="index.html" aria-label="一覧へ">‹</a><div class="ttl">化学計算の苦手診断</div><span class="chip">物質量</span></header>
+<main class="game">
+
+<section id="start" class="panel start">
+  <h1>化学計算の苦手診断</h1>
+  <div class="mascot"><img src="img/gorilla.png" alt="" width="84" height="84"><div class="bubble" id="sSay">化学の計算でつまずくのは、<b>算数</b>のせい? それとも<b>化学</b>のせい?
+  5つの層に分けて調べるぞ。1回 10問ちょっと、時間制限なし。どの層からでもいい。</div></div>
+  <div class="cc-lys" id="lys"></div>
+  <button class="btn white cc-dgo" type="button" id="toDiag">総合診断を見る</button>
+  <ul class="rules">
+    <li>えらぶ問題と、<b>矢印やダイヤルを動かして答える</b>問題がある。動かしたら「これで決定」</li>
+    <li>1問ごとに正解と、<b>同じ計算の算数の形</b>を見せる</li>
+    <li>まちがえ方から「×と÷の逆」「mL→L の直し忘れ」などの<b>つまずき</b>を数える</li>
+    <li>層の結果はこの端末に残る(先生からは見えない)。5層そろうと総合診断</li>
+  </ul>
+  <p class="cc-small">原子量は H=1.0, C=12, N=14, O=16, Na=23, Mg=24, Al=27, S=32, Cl=35.5, K=39, Ca=40, Zn=65。
+  アボガドロ定数 6.0×10<sup>23</sup>/mol、標準状態の気体 22.4 L/mol。化学の答えは有効数字2桁。</p>
+</section>
+
+<section id="play" class="hidden">
+  <div class="hud">
+    <div><span class="lb">層</span><b id="hLy">A</b></div>
+    <div><span class="lb">問題</span><b id="hNo">1/11</b></div>
+    <div><span class="lb">正解</span><b id="hOk">0</b></div>
+  </div>
+  <div class="cc-dots" id="dots"></div>
+  <div class="panel cc-qp" id="qp">
+    <div class="cc-tag" id="qTag"></div>
+    <div class="cc-qt" id="qText"></div>
+    <div class="cc-ans" id="qAns"></div>
+  </div>
+  <div class="panel cc-fb hidden" id="fb"></div>
+</section>
+
+<section id="end" class="panel res hidden">
+  <div class="lb">RESULT</div>
+  <div class="cc-lyn" id="eLy"></div>
+  <div class="score num"><span id="ePct">0</span><small style="font-size:30px">%</small></div>
+  <div class="rank" id="eRank">A</div><br>
+  <div class="cc-ev" id="eEv"></div>
+  <div class="cc-sec"><h3>分類ごとの正答率</h3><div class="cc-bars" id="eBars"></div></div>
+  <div class="cc-sec"><h3>こんなまちがいが多い</h3><div class="cc-tags" id="eTags"></div></div>
+  <div class="cc-sec"><h3>算数と化学をくらべると</h3><div class="cc-pairs" id="ePairs"></div></div>
+  <div class="cc-sec"><h3>次にやるとよいアプリ</h3><div class="cc-next" id="eNext"></div></div>
+  <div id="eSay"></div>
+  <div class="cc-btns">
+    <button class="btn" type="button" id="eDiag">総合診断を見る</button>
+    <button class="btn white" type="button" id="eCard">先生に見せる結果画面</button>
+    <button class="btn white" type="button" id="eAgain">この層をもう一度</button>
+    <button class="btn white" type="button" id="eTop">層をえらぶ</button>
+  </div>
+</section>
+
+<section id="diag" class="panel res hidden">
+  <div class="lb">DIAGNOSIS</div>
+  <h1 id="dTtl" style="margin:4px 0 8px">総合診断</h1>
+  <div class="cc-lsum" id="dSum"></div>
+  <div id="dSay"></div>
+  <div class="cc-sec"><h3>分類ごとの正答率</h3><div id="dBars"></div></div>
+  <div class="cc-sec"><h3>こんなまちがいが多い</h3><div class="cc-tags" id="dTags"></div></div>
+  <div class="cc-sec"><h3>算数と化学をくらべると</h3><div class="cc-pairs" id="dPairs"></div></div>
+  <div class="cc-sec"><h3>次にやるとよいアプリ</h3><div class="cc-next" id="dNext"></div></div>
+  <div class="cc-btns">
+    <button class="btn" type="button" id="dCard">先生に見せる結果画面</button>
+    <button class="btn white" type="button" id="dTop">層をえらぶ</button>
+  </div>
+  <p class="cc-note">この端末のこのブラウザに保存した、層ごとの最新の結果から出しています(先生からは見えません)。
+  <button type="button" id="dClr" style="background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;cursor:pointer;padding:0">記録を消す</button></p>
+</section>
+
+<section id="card" class="hidden">
+  <div class="panel" id="whoForm">
+    <h1>先生に見せる結果画面</h1>
+    <p class="desc" style="font-size:13px">年・組・番号と名前を入れて「表示する」(空欄のままでも表示できる)</p>
+    <div class="cc-who">
+      <label><input class="cc-in sm" id="wY" inputmode="numeric" autocomplete="off" maxlength="2">年</label>
+      <label><input class="cc-in sm" id="wC" autocomplete="off" maxlength="4">組</label>
+      <label><input class="cc-in sm" id="wN" inputmode="numeric" autocomplete="off" maxlength="3">番</label>
+      <input class="cc-in nm" id="wName" autocomplete="off" maxlength="20" placeholder="名前" aria-label="名前">
+    </div>
+    <p class="cc-note">この端末には保存しない。このページを開いているあいだは覚えているので、続けて別の層を受けたときは入れなおさなくてよい。ページを閉じると消える。</p>
+    <div class="cc-btns">
+      <button class="btn" type="button" id="wOk">表示する</button>
+      <button class="btn white" type="button" id="wCancel">もどる</button>
+    </div>
+  </div>
+  <div id="cardBody" class="hidden">
+    <div class="panel cc-card">
+      <div class="cc-cttl">化学計算の苦手診断 結果</div>
+      <div class="cc-cwho" id="cWho"></div>
+      <div class="cc-cdate num" id="cDate"></div>
+      <table class="cc-ct" id="cTbl"></table>
+      <div class="cc-sec"><h3>多かったまちがい</h3><div class="cc-tags" id="cTags"></div></div>
+      <div class="cc-sec"><h3>算数と化学をくらべると</h3><div class="cc-pairs" id="cPairs"></div></div>
+      <p class="cc-note">各層の、この端末での最新の結果。分類の数字は「正解 / 出題」。赤は正答率 60% 未満(要練習)。</p>
+    </div>
+    <div class="cc-btns">
+      <button class="btn white" type="button" id="cEdit">年・組・番号・名前を直す</button>
+      <button class="btn white" type="button" id="cBack">もどる</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="common.js"></script>
+<script id="logic">
+// ===================== データと計算(画面に依存しない。node でも検算できる) =====================
+// 答えはすべてデータ(問題のパラメーター)から計算する。選択肢の誤答も「つまずきのルール」から計算し、タグをつける。
+const NA=6.0e23, VM=22.4;
+const AM={H:1.0,C:12,N:14,O:16,Na:23,Mg:24,Al:27,S:32,Cl:35.5,K:39,Ca:40,Zn:65};
+const AMT={H:'1.0',C:'12',N:'14',O:'16',Na:'23',Mg:'24',Al:'27',S:'32',Cl:'35.5',K:'39',Ca:'40',Zn:'65'};
+const CP={
+ H2O:{n:'水',c:{H:2,O:1}}, CO2:{n:'二酸化炭素',c:{C:1,O:2}}, O2:{n:'酸素',c:{O:2}}, N2:{n:'窒素',c:{N:2}}, H2:{n:'水素',c:{H:2}},
+ CH4:{n:'メタン',c:{C:1,H:4}}, NaOH:{n:'水酸化ナトリウム',c:{Na:1,O:1,H:1}}, NaCl:{n:'塩化ナトリウム',c:{Na:1,Cl:1}},
+ KOH:{n:'水酸化カリウム',c:{K:1,O:1,H:1}}, CaCO3:{n:'炭酸カルシウム',c:{Ca:1,C:1,O:3}}, C6H12O6:{n:'グルコース',c:{C:6,H:12,O:6}},
+ H2SO4:{n:'硫酸',c:{H:2,S:1,O:4}}, HCl:{n:'塩化水素',c:{H:1,Cl:1}}, HNO3:{n:'硝酸',c:{H:1,N:1,O:3}}, NH3:{n:'アンモニア',c:{N:1,H:3}},
+ Zn:{n:'亜鉛',c:{Zn:1}}, Mg:{n:'マグネシウム',c:{Mg:1}}, Al:{n:'アルミニウム',c:{Al:1}}
+};
+const dsp=d=>d<1?d.toFixed(2):Number.isInteger(d)?d.toFixed(1):String(d);
+const fm=k=>k.replace(/(\d+)/g,'<sub>$1</sub>');
+const cl=x=>Number((+x).toPrecision(12));
+function MM(k){let s=0;for(const e in CP[k].c)s+=AM[e]*CP[k].c[e];return cl(s);}
+function MMbad(k){let s=0;for(const e in CP[k].c)s+=AM[e];return cl(s);} // 右下の数を見落とす
+const amOf=k=>'原子量 '+Object.keys(CP[k].c).map(e=>e+'='+AMT[e]).join(', ');
+
+// ---- 数の表示 ----
+const neg=n=>n<0?'−'+(-n):String(n);
+const pn=n=>n<0?'('+neg(n)+')':String(n);
+function sci(v,n){const s=v.toExponential(n-1).split('e');return s[0]+'×10<sup>'+neg(+s[1])+'</sup>';}
+function sg(v,n){ // 有効数字 n 桁。けたが大きすぎる・小さすぎるときは a×10^k
+  if(v===0)return '0';
+  const s=v.toExponential(n-1).split('e'),k=+s[1];
+  if(k>=n||k<-3)return sci(v,n);
+  const r=Number(s[0]+'e'+k);
+  return k>=n-1?String(Math.round(r)):r.toFixed(n-1-k);
+}
+const S2=v=>sg(v,2), S3=v=>sg(v,3);
+const fx=v=>String(cl(v));                    // ちょうどの値(算数)
+const fx3=v=>String(Number((+v).toPrecision(3)));   // 割り切れない誤答は3桁で
+const sci2=v=>sci(v,2);
+const pw=v=>'10<sup>'+neg(v)+'</sup>';
+function sigOf(str){ // 文字列の数の有効数字の桁数
+  let s=str.replace(/^[-+]/,'');
+  const dot=s.indexOf('.')>=0;
+  s=s.replace('.','').replace(/^0+/,'');
+  if(!dot)s=s.replace(/0+$/,'');
+  return s.length;
+}
+function sciStr(str){ // 文字列の数 → [仮数の文字列, 指数]
+  const v=+str,n=sigOf(str),s=v.toExponential(n-1).split('e');return [s[0],+s[1]];
+}
+function decs(x){const s=String(x);return s.indexOf('.')<0?0:s.length-s.indexOf('.')-1;}
+
+// ---- 分類 ----
+const CATS={A1:'小数・分数',A2:'10の累乗',A3:'有効数字・概算',B1:'単位の換算',B2:'単位の意味を読む',
+ C1:'比例式',C2:'割合を求める(部分÷全体)',C3:'全体×割合=部分',C4:'部分÷割合=全体',C5:'1あたりの量',C6:'重みつき平均',
+ D1:'質量↔物質量',D2:'粒子数↔物質量',D3:'気体の体積↔物質量',D4:'モル濃度',D5:'密度で質量↔体積',
+ E1:'2段以上の換算',E2:'質量%→モル濃度',E3:'うすめる・混ぜる',E4:'反応式の量的関係'};
+const LAYERS=[
+ {id:'A',nm:'数の計算',cats:[['A1',4],['A2',4],['A3',3]]},
+ {id:'B',nm:'単位',cats:[['B1',5],['B2',5]]},
+ {id:'C',nm:'比・割合',cats:[['C1',2],['C2',2],['C3',2],['C4',2],['C5',2],['C6',2]],pair:true},
+ {id:'D',nm:'化学の1段の換算',cats:[['D1',3],['D2',2],['D3',2],['D4',2],['D5',2]]},
+ {id:'E',nm:'多段・複合',cats:[['E1',3],['E2',2],['E3',3],['E4',2]]}
+];
+// つまずきタグ
+const TAGS={
+ inv:'×と÷を逆にした', recip:'「1あたり」を逆数にした(割る数と割られる数が逆)', dec:'小数点の位置(けた)がずれた',
+ frac:'分数を「分子.分母」と読んだ', exp:'10の累乗の指数の足し引きのまちがい', norm:'a×10ⁿ の a を 1以上10未満に直していない',
+ zero:'有効数字を「小数点以下の桁数」と取りちがえた', sig:'有効数字の桁数・丸め方のまちがい', est:'答えのおよその大きさ(桁)の見積もりちがい',
+ unit:'単位の換算の倍率(1000倍か100倍か、かけるか割るか)のまちがい', uread:'単位の「/」(1あたり)の読みちがえ', mlL:'mL→L(L→mL)の直し忘れ',
+ pct:'割合を%のまま使った(0.20 にしていない)', rest:'割合を「残りの部分」と取りちがえた', solv:'÷溶液ではなく÷水(溶液と溶媒の取りちがえ)',
+ avg:'重みを無視した単純平均', wrev:'重み(人数・存在比)を反対側につけた', coef:'反応式の係数の比を使っていない',
+ mm:'モル質量の計算ちがい(化学式の右下の数を見落とす)', step:'途中の段で止まった(最後まで換算していない)', mol1:'物質量(mol)をはさまずに換算した',
+ dens:'密度を使わず、溶液 1 L を 1000 g とした', dilv:'加えた水の量と全体の体積を取りちがえた', same:'溶質の量が変わらないことを使っていない'
+};
+// 化学の分類 → 土台になる分類(算数・数・単位)
+const BASES={D1:['C5','C1'],D2:['A2','C5'],D3:['C5'],D4:['C5','B1'],D5:['C5','B1'],
+ E1:['D1','D4','B1'],E2:['C3','D5','D1'],E3:['D4','C6'],E4:['C1','D1']};
+const APPS={'sig-figs':['有効数字ドリル',15],'mol-sprint':['モル換算スプリント',16],'stoichiometry':['量的関係マスター',18],
+ 'excess-reagent':['過不足ある反応',19],'solubility-ratio':['溶解度は比でとく',55],'ph-target':['pH ねらい撃ち',30],'ph-calc':['pH 計算ドリル',29]};
+const NEXT={A2:['sig-figs'],A3:['sig-figs'],B1:['mol-sprint'],B2:['mol-sprint'],C1:['stoichiometry'],C2:['solubility-ratio'],
+ C3:['solubility-ratio'],C4:['solubility-ratio'],C5:['mol-sprint'],D1:['mol-sprint'],D2:['mol-sprint','sig-figs'],D3:['mol-sprint'],
+ D4:['mol-sprint','ph-calc'],D5:['mol-sprint'],E1:['mol-sprint'],E3:['ph-target'],E4:['stoichiometry','excess-reagent']};
+
+// ---- 線分・数直線の目盛り ----
+function labsEvery(min,max,every,f){const a=[];for(let v=min;v<=max+1e-9;v+=every)a.push({v:cl(v),t:f(cl(v))});return a;}
+
+// ===================== 問題バンク =====================
+// テンプレート: {id, kind:'m'(算数)|'c'(化学)|''(数・単位), type:'choice'|'slider', P:[パラメーター…], mk:p=>問題}
+// 問題: {q, ans, fmt, u, wrong:[{v,tag}], ex, ar(同じ計算の算数の形), wide, sl(スライダー)}
+const BANK={};
+function T(cat,list){BANK[cat]=list.map((t,i)=>Object.assign({id:cat+'_'+(i+1)},t));}
+
+// ---------- A1 小数・分数 ----------
+T('A1',[
+ {kind:'',type:'choice',P:[[0.25,40],[0.4,35],[1.5,0.6],[0.12,50],[0.75,24],[2.5,0.8]],mk:([a,b])=>({
+  q:fx(a)+' × '+fx(b)+' は?',ans:a*b,fmt:fx3,
+  wrong:[{v:a*b*10,tag:'dec'},{v:a*b/10,tag:'dec'},{v:a/b,tag:'inv'},{v:a+b,tag:null}],
+  ex:fx(a)+' × '+fx(b)+' = '+fx(a*b)+'。小数点以下の桁数は「かける数どうしの小数点以下の桁数の和」で決まる。'})},
+ {kind:'',type:'choice',P:[[3,0.6],[1.2,0.4],[4.5,0.15],[0.36,1.2],[2.4,0.08],[7,0.35]],mk:([a,b])=>{
+  const k=Math.pow(10,decs(b));
+  return {q:fx(a)+' ÷ '+fx(b)+' は?',ans:a/b,fmt:fx3,
+  wrong:[{v:a/b*10,tag:'dec'},{v:a/b/10,tag:'dec'},{v:a*b,tag:'inv'},{v:b/a,tag:'recip'}],
+  ex:'割る数を整数にする。両方を '+k+' 倍して '+fx(a*k)+' ÷ '+fx(b*k)+' = '+fx(a/b)+'。'};}},
+ {kind:'',type:'choice',P:[[3,8],[1,4],[5,8],[3,5],[7,20],[1,8],[2,5]],mk:([a,b])=>({
+  q:'分数 <span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:17px"><span>'+a+'</span><span style="border-top:2px solid;padding:0 3px">'+b+'</span></span> を小数にすると?',
+  ans:a/b,fmt:fx3,
+  wrong:[{v:b/a,tag:'recip'},{v:+(a+'.'+b),tag:'frac'},{v:a/b*10,tag:'dec'},{v:a/b/10,tag:'dec'}],
+  ex:a+'/'+b+' = '+a+' ÷ '+b+' = '+fx(a/b)+'。分数の横線は「÷」。分子を分母で割る。'})}
+]);
+
+// ---------- A2 10の累乗 ----------
+T('A2',[
+ {kind:'',type:'slider',P:[[2.0,-3,5.0,2],[3.0,4,2.0,-7],[4.0,-2,3.0,5],[2.5,3,4.0,-6],[1.5,-4,2.0,-3],[6.0,23,2.0,-1]],mk:([a,p,b,q])=>{
+  let m=a*b,e=p+q;const carry=m>=10;if(carry){m/=10;e++;}
+  const w=[{v:p-q,tag:'exp'},{v:p*q,tag:'exp'},{v:q-p,tag:'exp'}];if(carry)w.unshift({v:p+q,tag:'norm'});
+  return {q:'('+a.toFixed(1)+'×'+pw(p)+') × ('+b.toFixed(1)+'×'+pw(q)+') = '+m.toFixed(1)+' × 10<sup>□</sup>',
+   ans:e,wrong:w,sl:{k:'dial',min:-30,max:30,step:1,pre:m.toFixed(1)+' × 10',post:''},
+   ex:'仮数どうし '+a.toFixed(1)+'×'+b.toFixed(1)+' = '+fx(a*b)+'、指数は足して '+neg(p)+' + '+pn(q)+' = '+neg(p+q)+'。'
+    +(carry?fx(a*b)+' は 10 以上なので '+m.toFixed(1)+'×10 として、指数を 1 ふやす → '+neg(e)+'。':'')};}},
+ {kind:'',type:'slider',P:[[6.0,23,3.0,22],[1.2,24,6.0,23],[3.0,-2,6.0,3],[9.0,4,3.0,-2],[1.8,24,6.0,23],[2.0,-3,4.0,2]],mk:([a,p,b,q])=>{
+  let m=a/b,e=p-q;const bor=m<1;if(bor){m*=10;e--;}
+  const w=[{v:p+q,tag:'exp'},{v:q-p,tag:'exp'}];if(bor)w.unshift({v:p-q,tag:'norm'});
+  return {q:'('+a.toFixed(1)+'×'+pw(p)+') ÷ ('+b.toFixed(1)+'×'+pw(q)+') = '+m.toFixed(1)+' × 10<sup>□</sup>',
+   ans:e,wrong:w,sl:{k:'dial',min:-30,max:30,step:1,pre:m.toFixed(1)+' × 10',post:''},
+   ex:'仮数どうし '+a.toFixed(1)+'÷'+b.toFixed(1)+' = '+fx(a/b)+'、指数は引いて '+neg(p)+' − '+pn(q)+' = '+neg(p-q)+'。'
+    +(bor?fx(a/b)+' は 1 より小さいので '+m.toFixed(1)+'×10<sup>−1</sup> として、指数を 1 へらす → '+neg(e)+'。':'')};}},
+ {kind:'',type:'choice',P:[[3,-5,2],[4,2,-3],[-2,-3,4],[5,-1,-2],[2,6,3]],mk:([a,b,c])=>({
+  q:pw(a)+' × '+pw(b)+' ÷ '+pw(c)+' は?',ans:a+b-c,fmt:pw,
+  wrong:[{v:a+b+c,tag:'exp'},{v:a-b-c,tag:'exp'},{v:a*b-c,tag:'exp'},{v:-(a+b-c),tag:'exp'}],
+  ex:'かけ算は指数を足す、割り算は指数を引く: '+neg(a)+' + '+pn(b)+' − '+pn(c)+' = '+neg(a+b-c)+'。'})},
+ {kind:'',type:'choice',P:['0.0030','45000','0.00056','250000','0.012','0.000802'],mk:s=>{
+  const [m,k]=sciStr(s),f=e=>m+'×10<sup>'+neg(e)+'</sup>';
+  return {q:s+' を a×10<sup>n</sup> の形(1 ≦ a < 10)にすると?',ans:k,fmt:f,
+   wrong:[{v:k+1,tag:'dec'},{v:k-1,tag:'dec'},{v:-k,tag:'exp'},{v:k+2,tag:'dec'}],
+   ex:'小数点を '+Math.abs(k)+' けた'+(k<0?'右':'左')+'へ動かすと '+m+' になる → '+f(k)+'。'+(k<0?'1 より小さい数は指数がマイナス。':'')};}}
+]);
+
+// ---------- A3 有効数字・概算 ----------
+function trunc2(v){const s=v.toExponential(10).split('e'),k=+s[1];const d=s[0].replace('.','').slice(0,2);const r=Number(d[0]+'.'+d[1]+'e'+k);
+  return k>=1?String(Math.round(r)):r.toFixed(1-k);}
+T('A3',[
+ {kind:'',type:'choice',P:[0.0456,1.249,0.3051,0.004449,6.738,0.1985,0.07208],mk:v=>({
+  q:fx(v)+' を有効数字 2 桁にすると?',ans:sg(v,2),
+  wrong:[{v:+v.toFixed(2)?v.toFixed(2):null,tag:'zero'},{v:trunc2(v),tag:'sig'},{v:sg(v,3),tag:'sig'},{v:sg(v,1),tag:'sig'},{v:fx(v),tag:'sig'}],
+  ex:'左から見て最初の 0 でない数字から数えて 2 桁。3 桁目を四捨五入して '+sg(v,2)+'。前の 0 は桁に数えない。'})},
+ {kind:'',type:'choice',P:[['0.0250','0.0250'],['1.20×10<sup>3</sup>','1.20'],['0.0040','0.0040'],['20.05','20.05'],['0.300','0.300'],['5.0×10<sup>−2</sup>','5.0'],['100.0','100.0']],mk:([h,s])=>{
+  const n=sigOf(s),all=s.replace('.','').length,nt=sigOf(s.replace(/0+$/,'').replace(/\.$/,'')||'0');
+  return {q:h+' の有効数字は何桁?',ans:n,fmt:x=>x+' 桁',
+   wrong:[{v:all,tag:'zero'},{v:nt,tag:'sig'},{v:n+1,tag:null},{v:n-1,tag:null},{v:n+2,tag:null}],
+   ex:'前の 0 は位取りなので数えない。最後の 0 は「そこまで測った」印なので数える → '+n+' 桁。'};}},
+ {kind:'',type:'choice',P:[['19.8 × 0.051',19.8*0.051,'20 × 0.05 = 1'],['3.2 ÷ 0.041',3.2/0.041,'3.2 ÷ 0.04 = 320 ÷ 4 = 80'],
+   ['0.48 × 250',0.48*250,'0.5 × 250 ≒ 125'],['2.4 ÷ 0.0060',2.4/0.006,'2.4 ÷ 0.006 = 2400 ÷ 6 = 400'],
+   ['22.4 × 0.0050',22.4*0.005,'20 × 0.005 = 0.1'],['5.85 ÷ 58.5',5.85/58.5,'分子は分母の 1/10']],mk:([h,v,e])=>({
+  q:h+' の答えにいちばん近いのは?(およその大きさ)',ans:v,fmt:S2,
+  wrong:[{v:v*10,tag:'est'},{v:v/10,tag:'est'},{v:v*100,tag:'est'},{v:v/100,tag:'est'}],
+  ex:'がい数で見積もる: '+e+'。答えは '+sg(v,2)+'。ふつうの数にしてから桁を合わせると、けたのまちがいに気づける。'})}
+]);
+
+// ---------- B1 単位の換算 ----------
+const UF={'mL>L':1e-3,'kg>g':1e3,'L>mL':1e3,'g>kg':1e-3,'cm³>mL':1,'L>cm³':1e3,'mg>g':1e-3,'mL>cm³':1};
+const URULE={'mL>L':'1 L = 1000 mL','kg>g':'1 kg = 1000 g','L>mL':'1 L = 1000 mL','g>kg':'1 kg = 1000 g','cm³>mL':'1 cm³ = 1 mL',
+ 'L>cm³':'1 L = 1000 mL = 1000 cm³','mg>g':'1 g = 1000 mg','mL>cm³':'1 mL = 1 cm³'};
+T('B1',[
+ {kind:'',type:'choice',P:[['250','mL','L'],['1.5','kg','g'],['50','mL','L'],['0.30','L','mL'],['750','g','kg'],['2.0','cm³','mL'],['0.50','L','cm³'],['25','mg','g']],mk:([s,a,b])=>{
+  const v=+s,f=UF[a+'>'+b],w=f===1?[{v:v*1000,tag:'unit'},{v:v/1000,tag:'unit'},{v:v*100,tag:'unit'}]
+   :[{v:v/f,tag:'unit'},{v:v*f*10,tag:'unit'},{v:v*f/10,tag:'unit'},{v:v*f*100,tag:'unit'}];
+  const ns=sigOf(s),fU=x=>(Math.abs(x)>=1&&Math.abs(x)<1e6&&Number.isInteger(cl(x))&&String(cl(x)).length>=ns)?String(cl(x)):sg(x,ns);
+  return {q:s+' '+a+' は何 '+b+'?',ans:v*f,fmt:fU,u:b,wrong:w,
+   ex:URULE[a+'>'+b]+'。'+(f===1?'cm³ と mL は同じ体積。':(f>1?'大きい単位 → 小さい単位は ×1000。':'小さい単位 → 大きい単位は ÷1000。'))+' → '+fx(v*f)+' '+b+'。'};}},
+ {kind:'',type:'slider',P:[['250','mL','L'],['1.5','kg','g'],['0.040','L','mL'],['500','mL','L'],['3.2','g','kg'],['20','mL','L']],mk:([s,a,b])=>{
+  const f=UF[a+'>'+b],k0=sciStr(s)[1],m=(+s).toExponential(Math.max(1,sigOf(s)-1)).split('e')[0],df=Math.round(Math.log10(f)),k=k0+df;
+  return {q:s+' '+a+' = '+m+' × 10<sup>□</sup> '+b,ans:k,
+   wrong:[{v:k0-df,tag:'unit'},{v:k+1,tag:'unit'},{v:k-1,tag:'unit'}],sl:{k:'dial',min:-30,max:30,step:1,pre:m+' × 10',post:' '+b},
+   ex:URULE[a+'>'+b]+' = 10<sup>'+neg(Math.abs(df))+'</sup>。'+s+' = '+m+'×10<sup>'+neg(k0)+'</sup> を '+(df>0?'10<sup>3</sup> 倍':'10<sup>3</sup> で割る')+' → 指数は '+neg(k0)+(df>0?' + 3':' − 3')+' = '+neg(k)+'。'};}}
+]);
+
+// ---------- B2 単位の意味を読む ----------
+function uParse(s){const o={};const [nu,de]=s.split('/');if(nu&&nu!=='1')o[nu]=(o[nu]||0)+1;if(de)o[de]=(o[de]||0)-1;return o;}
+function uOp(a,b,sign){const o=Object.assign({},a);for(const k in b){o[k]=(o[k]||0)+sign*b[k];if(!o[k])delete o[k];}return o;}
+function uStr(o){const p=[],n=[];for(const k in o){const e=Math.abs(o[k]),t=k+(e>1?'<sup>'+e+'</sup>':'');(o[k]>0?p:n).push(t);}
+  if(!p.length&&!n.length)return '(単位なし)';return (p.join('·')||'1')+(n.length?'/'+n.join('·'):'');}
+T('B2',[
+ {kind:'',type:'choice',P:[['水のモル質量','18','g','mol'],['水溶液のモル濃度','0.20','mol','L'],['アルミニウムの密度','2.7','g','cm³'],
+   ['標準状態の気体のモル体積','22.4','L','mol'],['アボガドロ定数','6.0×10<sup>23</sup>','個','mol'],['標準状態の窒素の密度','1.25','g','L']],mk:([nm,v,a,b])=>({
+  q:nm+' <b>'+v+' '+(a==='個'?'':a)+'/'+b+'</b> の意味は?',ans:'1 '+b+' あたり '+v+' '+a,wide:true,
+  wrong:[{v:'1 '+a+' あたり '+v+' '+b,tag:'recip'},{v:v+' '+b+' あたり 1 '+a,tag:'recip'},{v:a+' と '+b+' をかけると '+v,tag:'uread'}],
+  ex:'「/」は「1 … あたり」と読む。'+a+'/'+b+' は「1 '+b+' あたり何 '+a+'」。'})},
+ {kind:'',type:'choice',P:[['g','÷','g/mol','質量','モル質量'],['mol/L','×','L','モル濃度','体積'],['g','÷','g/cm³','質量','密度'],['L','÷','L/mol','気体の体積','モル体積'],
+   ['mol','×','g/mol','物質量','モル質量'],['mol','÷','L','物質量','体積'],['個','÷','個/mol','粒子の数','アボガドロ定数'],['g/cm³','×','cm³','密度','体積']],mk:([a,op,b,na,nb])=>{
+  const A=uParse(a),B=uParse(b),sg1=op==='×'?1:-1,ans=uStr(uOp(A,B,sg1));
+  return {q:na+' ['+a+'] '+op+' '+nb+' ['+b+'] の答えの単位は?',ans:ans,
+   wrong:[{v:uStr(uOp(A,B,-sg1)),tag:'uread'},{v:uStr(uOp(B,A,-1)),tag:'recip'},{v:uStr(A),tag:'uread'},{v:uStr(B),tag:'uread'}],
+   ex:'単位も数と同じように計算して約分する: '+a+' '+op+' '+b+(op==='÷'?' = '+a+' × '+uStr(uOp({},B,-1)).replace(/^1\//,'1/'):'')+' → '+ans+'。'};}}
+]);
+
+// ---------- C1 比例式 ----------
+T('C1',[
+ {kind:'m',type:'slider',P:[[3,120,7,'個','円','りんご',400,20,100],[4,200,10,'本','円','ペン',600,20,100],[12,3,20,'分','km','歩く道のり',6,0.25,1],[5,150,8,'枚','円','シール',300,10,50]],
+  mk:([a,A,b,ua,uA,it,max,step,lab])=>{const x=A*b/a;
+  return {q:it+'は '+a+' '+ua+'で '+A+' '+uA+'。'+b+' '+ua+'では何 '+uA+'?<span class="how">下の線('+uA+')で、答えの位置に矢印を動かそう。上の線('+ua+')は '+a+' '+ua+'の所だけ書いてある。</span>',
+   ans:x,wrong:[{v:A*a/b,tag:'inv'},{v:A+(b-a),tag:null}],
+   sl:{k:'dnl',min:0,max:max,step:step,topU:ua,botU:uA,ka:a,kA:A,labs:labsEvery(0,max,lab,fx),read:v=>fx(v)+' '+uA,readTop:v=>fx(v*a/A)+' '+ua},
+   ex:a+' '+ua+' : '+A+' '+uA+' = '+b+' '+ua+' : x → x = '+A+' × '+b+'/'+a+' = '+fx(x)+' '+uA+'。1'+ua+'あたり '+fx(A/a)+' '+uA+'と考えてもよい。'};}},
+ {kind:'c',type:'choice',P:[['N2+3H2→2NH3','N<sub>2</sub>','H<sub>2</sub>',1,3,1.5],['2H2+O2→2H2O','O<sub>2</sub>','H<sub>2</sub>O',1,2,0.30],['2CO+O2→2CO2','CO','O<sub>2</sub>',2,1,0.40],
+   ['CH4+2O2→CO2+2H2O','CH<sub>4</sub>','O<sub>2</sub>',1,2,0.25],['4Al+3O2→2Al2O3','Al','O<sub>2</sub>',4,3,0.80],['N2+3H2→2NH3','NH<sub>3</sub>','H<sub>2</sub>',2,3,1.0]],
+  mk:([eq,X,Y,a,b,n])=>({q:'<span class="eq">'+eq.replace(/(\d*)([A-Z][A-Za-z0-9]*)/g,(m0,c,f)=>c+fm(f)).replace('→',' → ').replace(/\+/g,' + ')+'</span>'
+    +X+' '+n.toFixed(n<1?2:1)+' mol が反応すると、'+Y+' は何 mol 反応(生成)する?',ans:n*b/a,fmt:S2,u:'mol',
+   wrong:[{v:n,tag:'coef'},{v:n*a/b,tag:'inv'},{v:n*b,tag:'coef'},{v:n*(a+b),tag:null}],
+   ex:'物質量の比 = 係数の比。'+X+' : '+Y+' = '+a+' : '+b+' → '+n+' × '+b+'/'+a+' = '+sg(n*b/a,2)+' mol。',
+   ar:'「'+a+'個で'+b+'円なら '+n+'個では?」と同じ比例式: '+a+' : '+b+' = '+n+' : x'})}
+]);
+
+// ---------- C2 割合を求める ----------
+const PCT={k:'line',min:0,max:100,step:5,labs:labsEvery(0,100,10,v=>String(v)),endR:'全体',read:v=>fx(v)+' %'};
+T('C2',[
+ {kind:'m',type:'slider',P:[[40,10,'人','クラス','メガネをかけている人'],[20,7,'人','班','自転車通学の人'],[80,12,'人','学年','部活に入っていない人'],[16,12,'本','シュート','成功したシュート'],[50,20,'回','じゃんけん','勝った回数']],
+  mk:([W,p,u,wn,pn])=>({q:wn+' '+W+' '+u+'のうち、'+pn+'は '+p+' '+u+'。'+pn+'は全体の何 %?<span class="how">線分の全体を 100 % として、答えの位置に矢印を動かそう。</span>',
+   ans:p/W*100,wrong:[{v:p/(W-p)*100,tag:'rest'}],sl:Object.assign({},PCT,{endR:'全体 '+W+u}),
+   ex:'割合 = 部分 ÷ 全体 = '+p+' ÷ '+W+' = '+fx(p/W)+' → '+fx(p/W*100)+' %。'})},
+ {kind:'c',type:'slider',P:[[120,30],[85,15],[150,50],[160,40],[70,30],[60,15]],
+  mk:([w,s])=>({q:'水 '+w+' g に食塩 '+s+' g を溶かした。この食塩水の質量パーセント濃度は何 %?<span class="how">線分の全体を 100 % として、答えの位置に矢印を動かそう。</span>',
+   ans:s/(w+s)*100,wrong:[{v:s/w*100,tag:'solv'},{v:w/(w+s)*100,tag:'rest'}],sl:Object.assign({},PCT),
+   ex:'全体は溶液(水 + 食塩) = '+(w+s)+' g。'+s+' ÷ '+(w+s)+' = '+fx(s/(w+s))+' → '+fx(s/(w+s)*100)+' %。水 '+w+' g で割るのはまちがい。',
+   ar:'「'+(w+s)+'人中 '+s+'人は何%?」と同じ: 部分 ÷ 全体'})}
+]);
+
+// ---------- C3 全体×割合=部分 ----------
+function qtyLine(W,u){return {k:'line',min:0,max:100,step:5,labs:labsEvery(0,100,20,v=>fx(W*v/100)),endR:'全体 '+W+' '+u,read:v=>fx(W*v/100)+' '+u};}
+T('C3',[
+ {kind:'m',type:'slider',P:[[200,15,'円','お菓子のねだん','消費税ではなく値引き'],[300,20,'円','本のねだん','ポイント'],[500,30,'円','おこづかい','貯金'],[80,25,'人','学年','メガネの人'],[400,35,'円','おこづかい','本代']],
+  mk:([W,r,u,wn,pn])=>({q:W+' '+u+'の '+r+' % は何 '+u+'?<span class="how">線分の全体が '+W+' '+u+'。答えの位置に矢印を動かそう(矢印の上に、その位置の量が出る)。</span>',
+   ans:r,wrong:[{v:100-r,tag:'rest'}],sl:qtyLine(W,u),
+   ex:'部分 = 全体 × 割合 = '+W+' × '+fx(r/100)+' = '+fx(W*r/100)+' '+u+'。'+r+' % は '+fx(r/100)+' にしてからかける。'})},
+ {kind:'c',type:'slider',P:[[150,20],[200,15],[300,5],[120,25],[400,10]],
+  mk:([W,r])=>({q:r+' % の食塩水 '+W+' g の中に、食塩は何 g ある?<span class="how">線分の全体が食塩水 '+W+' g。食塩の量の位置に矢印を動かそう。</span>',
+   ans:r,wrong:[{v:100-r,tag:'rest'}],sl:qtyLine(W,'g'),
+   ex:'食塩 = 食塩水 × 濃度 = '+W+' × '+fx(r/100)+' = '+fx(W*r/100)+' g。',
+   ar:W+' の '+r+' % → '+W+' × '+fx(r/100)})},
+ {kind:'c',type:'choice',P:[[10,'O<sub>2</sub>',21],[2.0,'O<sub>2</sub>',21],[10,'N<sub>2</sub>',78],[20,'O<sub>2</sub>',21],[50,'N<sub>2</sub>',78]],
+  mk:([V,g,r])=>({q:'空気は体積で '+g+' を '+r+' % ふくむ。空気 '+(V<10?V.toFixed(1):V)+' L 中の '+g+' は何 L?',ans:V*r/100,fmt:S2,u:'L',
+   wrong:[{v:V*r,tag:'pct'},{v:V/(r/100),tag:'inv'},{v:V*(100-r)/100,tag:'rest'},{v:V*r/10,tag:'dec'}],
+   ex:V+' × '+fx(r/100)+' = '+sg(V*r/100,2)+' L。% は 100 で割って 0.'+r+' にしてからかける。',
+   ar:'「'+V+' の '+r+' %」→ '+V+' × '+fx(r/100)+'(C3 全体×割合)'})}
+]);
+
+// ---------- C4 部分÷割合=全体 ----------
+T('C4',[
+ {kind:'m',type:'slider',P:[[6,15,'人',60,2,10],[30,15,'人',300,10,50,'学年'],[12,40,'人',50,2,10],[9,30,'人',40,1,10],[14,35,'人',60,2,10]],
+  mk:([p,r,u,max,step,lab,g])=>({q:'ある'+(g||'クラス')+'の '+r+' % にあたる人数が '+p+' '+u+'。'+(g||'クラス')+'全体は何 '+u+'?<span class="how">旗の位置が '+p+' '+u+' = '+r+' %。線分の右はし(全体 = 100 %)を、正しい長さまでのばそう。</span>',
+   ans:p*100/r,wrong:[{v:p*r/100,tag:'inv'},{v:p*100/(100-r),tag:'rest'},{v:p*r,tag:'pct'}],
+   sl:{k:'end',min:p+step,max:max,step:step,part:p,rate:r,u:u,labs:labsEvery(0,max,lab,fx),read:v=>'全体 '+fx(v)+' '+u},
+   ex:'全体 = 部分 ÷ 割合 = '+p+' ÷ '+fx(r/100)+' = '+fx(p*100/r)+' '+u+'。たしかめ: '+fx(p*100/r)+' × '+fx(r/100)+' = '+p+'。'})},
+ {kind:'c',type:'choice',P:[[30,15],[12,8],[18,6],[45,15],[10,4]],
+  mk:([s,r])=>({q:'食塩 '+s+' g をふくむ '+r+' % の食塩水は何 g?',ans:s*100/r,fmt:S2,u:'g',
+   wrong:[{v:s*r/100,tag:'inv'},{v:s/r,tag:'pct'},{v:s*100/r-s,tag:'solv'},{v:s*r,tag:'pct'}],
+   ex:'食塩水 × '+fx(r/100)+' = '+s+' なので、食塩水 = '+s+' ÷ '+fx(r/100)+' = '+sg(s*100/r,2)+' g。(水は '+sg(s*100/r-s,2)+' g)',
+   ar:'「'+r+' % にあたるのが '+s+'人。全体は?」と同じ: 部分 ÷ 割合'})},
+ {kind:'c',type:'choice',P:[[4.2,21,'O<sub>2</sub>'],[7.8,78,'N<sub>2</sub>'],[2.1,21,'O<sub>2</sub>']],
+  mk:([v,r,g])=>({q:'空気は体積で '+g+' を '+r+' % ふくむ。'+g+' '+v.toFixed(1)+' L をふくむ空気は何 L?',ans:v*100/r,fmt:S2,u:'L',
+   wrong:[{v:v*r/100,tag:'inv'},{v:v/r,tag:'pct'},{v:v*100/(100-r),tag:'rest'},{v:v*r,tag:'pct'}],
+   ex:'空気 × '+fx(r/100)+' = '+v+' → 空気 = '+v+' ÷ '+fx(r/100)+' = '+sg(v*100/r,2)+' L。',
+   ar:'「'+r+' % にあたるのが '+v+'。全体は?」→ '+v+' ÷ '+fx(r/100)})}
+]);
+
+// ---------- C5 1あたりの量 ----------
+T('C5',[
+ {kind:'m',type:'choice',P:[[120,2],[90,1.5],[150,2.5],[200,4]],mk:([d,t])=>({
+  q:d+' km を '+t+' 時間で走る車。1 時間あたり何 km 進む?',ans:d/t,fmt:fx3,u:'km',wrong:[{v:d*t,tag:'inv'},{v:t/d,tag:'recip'},{v:d/t/10,tag:'dec'}],
+  ex:'1 時間あたり = 道のり ÷ 時間 = '+d+' ÷ '+t+' = '+fx(d/t)+' km。'})},
+ {kind:'m',type:'choice',P:[[800,0.3],[600,0.25],[1200,0.15]],mk:([pr,w])=>({
+  q:'1 kg あたり '+pr+' 円の肉を '+w+' kg 買うと何円?',ans:pr*w,fmt:fx3,u:'円',wrong:[{v:pr/w,tag:'inv'},{v:w/pr,tag:'recip'},{v:pr*w*10,tag:'dec'}],
+  ex:'1 あたりの量 × いくつ分 = '+pr+' × '+w+' = '+fx(pr*w)+' 円。'})},
+ {kind:'m',type:'choice',P:[[150,600],[80,360],[250,1500]],mk:([pr,y])=>({
+  q:'1 m あたり '+pr+' 円のリボン。'+y+' 円では何 m 買える?',ans:y/pr,fmt:fx3,u:'m',wrong:[{v:y*pr,tag:'inv'},{v:pr/y,tag:'recip'},{v:y/pr*10,tag:'dec'}],
+  ex:'いくつ分 = 全部の量 ÷ 1 あたりの量 = '+y+' ÷ '+pr+' = '+fx(y/pr)+' m。'})},
+ {kind:'c',type:'choice',P:[['アルミニウム',2.7,'V',54],['鉄',7.9,'m',10],['銅',9.0,'V',45],['エタノール',0.79,'m',20],['氷',0.92,'m',50],['ある金属',0,'d',[39,5.0]]],
+  mk:([nm,d,mode,x])=>{
+   if(mode==='V')return {q:'密度 '+dsp(d)+' g/cm³ の'+nm+' '+x+' g の体積は何 cm³?',ans:x/d,fmt:S2,u:'cm³',wrong:[{v:x*d,tag:'inv'},{v:d/x,tag:'recip'},{v:x/d*10,tag:'dec'}],
+    ex:'密度 '+d+' g/cm³ は「1 cm³ あたり '+d+' g」。体積 = 質量 ÷ 密度 = '+x+' ÷ '+d+' = '+sg(x/d,2)+' cm³。',ar:'「1 m あたり '+d+' 円のリボンを '+x+' 円分」と同じ: '+x+' ÷ '+d};
+   if(mode==='m')return {q:'密度 '+dsp(d)+' g/cm³ の'+nm+' '+x+' cm³ の質量は何 g?',ans:x*d,fmt:S2,u:'g',wrong:[{v:x/d,tag:'inv'},{v:d/x,tag:'recip'},{v:x*d*10,tag:'dec'}],
+    ex:'密度は「1 cm³ あたり '+d+' g」。質量 = 密度 × 体積 = '+d+' × '+x+' = '+sg(x*d,2)+' g。',ar:'「1 kg あたり '+d+' 円を '+x+' kg」と同じ: '+d+' × '+x};
+   const [m,V]=x;
+   return {q:nm+'の質量は '+m+' g、体積は '+V.toFixed(1)+' cm³。密度は何 g/cm³?',ans:m/V,fmt:S2,u:'g/cm³',wrong:[{v:m*V,tag:'inv'},{v:V/m,tag:'recip'},{v:m/V/10,tag:'dec'}],
+    ex:'密度 = 1 cm³ あたりの質量 = '+m+' ÷ '+V+' = '+sg(m/V,2)+' g/cm³。',ar:'「'+m+' km を '+V+' 時間 → 1 時間あたり?」と同じ: '+m+' ÷ '+V};}}
+]);
+
+// ---------- C6 重みつき平均 ----------
+function wmean(a,wa,b,wb){return cl((a*wa+b*wb)/(wa+wb));}
+T('C6',[
+ {kind:'m',type:'slider',P:[[30,60,10,80],[20,70,30,80],[10,50,30,70],[25,64,15,72],[12,55,28,75]],mk:([na,a,nb,b])=>{
+  const x=wmean(a,na,b,nb);
+  return {q:'1組 '+na+' 人の平均点は '+a+' 点、2組 '+nb+' 人の平均点は '+b+' 点。2クラス全体の平均点は?<span class="how">てこの支点を動かして、全体の平均の位置に合わせよう。おもりは人数。</span>',
+   ans:x,wrong:[{v:(a+b)/2,tag:'avg'},{v:wmean(a,nb,b,na),tag:'wrev'}],
+   sl:{k:'lever',min:a,max:b,step:1,wl:na,wr:nb,wlT:na+'人',wrT:nb+'人',labs:labsEvery(a,b,5,fx),read:v=>fx(v)+' 点'},
+   ex:'合計点 ÷ 人数 = ('+a+'×'+na+' + '+b+'×'+nb+') ÷ '+(na+nb)+' = '+fx(x)+' 点。人数の多い組の平均に近くなる。'};}},
+ {kind:'c',type:'slider',P:[['塩素','Cl',35,75,37,25,0.1],['銅','Cu',63,70,65,30,0.1],['ホウ素','B',10,20,11,80,0.05],['空気の平均分子量','air',28,80,32,20,0.2]],mk:([nm,el,a,pa,b,pb,step])=>{
+  const x=wmean(a,pa,b,pb),air=el==='air';
+  return {q:(air?'空気を N<sub>2</sub>(分子量 28)と O<sub>2</sub>(分子量 32)が 体積で '+pa+' : '+pb+' の混合気体とする。空気の平均分子量は?'
+     :nm+'の同位体 <sup>'+a+'</sup>'+el+'(相対質量 '+a+')が '+pa+' %、<sup>'+b+'</sup>'+el+'(相対質量 '+b+')が '+pb+' %。'+el+' の原子量は?')
+     +'<span class="how">てこの支点を動かして、平均の位置に合わせよう。おもりは'+(air?'体積の割合(物質量の割合)':'存在比')+'。</span>',
+   ans:x,wrong:[{v:(a+b)/2,tag:'avg'},{v:wmean(a,pb,b,pa),tag:'wrev'}],
+   sl:{k:'lever',min:a,max:b,step:step,wl:pa,wr:pb,wlT:(air?'N₂ ':'')+pa+'%',wrT:(air?'O₂ ':'')+pb+'%',labs:labsEvery(a,b,(b-a)/4,fx),read:v=>fx(v)},
+   ex:a+' × '+fx(pa/100)+' + '+b+' × '+fx(pb/100)+' = '+fx(x)+'。'+(air?'':'相対質量は質量数とほぼ同じとした。')+'多い方('+(pa>pb?a:b)+')に近くなる。',
+   ar:'「'+pa+'人の平均 '+a+'点と '+pb+'人の平均 '+b+'点 → 全体の平均」と同じ重みつき平均'};}}
+]);
+
+// ---------- D1 質量↔物質量 ----------
+T('D1',[
+ {kind:'c',type:'slider',P:[['CO2',0.25,'n'],['H2O',27,'m'],['O2',8.0,'m'],['CH4',0.75,'n'],['NaOH',0.30,'n']],mk:([k,x,mode])=>{
+  const M=MM(k),f=fm(k);
+  if(mode==='n'){ // mol → g。下の線は g
+   const ans=x*M;
+   return {q:f+'(モル質量 '+fx(M)+' g/mol)'+x.toFixed(2)+' mol は何 g?<span class="how">上の線は mol、下の線は g。答えの g の位置に矢印を動かそう。</span>',
+    ans:ans,wrong:[{v:M/x,tag:'recip'}],
+    sl:{k:'dnl',min:0,max:2*M,step:M/20,topU:'mol',botU:'g',ka:1,kA:M,labs:labsEvery(0,2*M,M/2,fx),read:v=>fx(v)+' g',readTop:v=>fx(v/M)+' mol'},
+    ex:'1 mol あたり '+fx(M)+' g。質量 = '+fx(M)+' × '+x+' = '+sg(ans,2)+' g。',ar:'「1個 '+fx(M)+'円のものを '+x+'個分」と同じ: '+fx(M)+' × '+x};}
+  const ans=x/M;
+  return {q:f+'(モル質量 '+fx(M)+' g/mol)'+(x<10?x.toFixed(1):String(x))+' g は何 mol?<span class="how">上の線は g、下の線は mol。答えの mol の位置に矢印を動かそう。</span>',
+   ans:ans,wrong:[{v:M/x,tag:'recip'}],
+   sl:{k:'dnl',min:0,max:2,step:0.05,topU:'g',botU:'mol',ka:M,kA:1,labs:labsEvery(0,2,0.5,fx),read:v=>fx(v)+' mol',readTop:v=>fx(v*M)+' g'},
+   ex:'物質量 = 質量 ÷ モル質量 = '+x+' ÷ '+fx(M)+' = '+sg(ans,2)+' mol。',ar:'「1個 '+fx(M)+'円のあめを '+x+'円分 → 何個?」と同じ: '+x+' ÷ '+fx(M)};}},
+ {kind:'c',type:'choice',P:[['H2O',9.0,'m'],['O2',8.0,'m'],['NaOH',0.25,'n'],['CO2',0.50,'n'],['N2',14,'m'],['CaCO3',0.20,'n'],['H2',3.0,'m']],mk:([k,x,mode])=>{
+  const M=MM(k),B=MMbad(k),f=fm(k);
+  if(mode==='m')return {q:f+' '+(x<10?x.toFixed(1):String(x))+' g は何 mol?('+amOf(k)+')',ans:x/M,fmt:S2,u:'mol',
+   wrong:[{v:x*M,tag:'inv'},{v:M/x,tag:'recip'},{v:x/B,tag:'mm'},{v:x/M*10,tag:'dec'}],
+   ex:f+' のモル質量は '+fx(M)+' g/mol。'+x+' ÷ '+fx(M)+' = '+sg(x/M,2)+' mol。',ar:'「1個 '+fx(M)+'円のあめを '+x+'円分 → 何個?」: '+x+' ÷ '+fx(M)};
+  return {q:f+' '+x.toFixed(2)+' mol は何 g?('+amOf(k)+')',ans:x*M,fmt:S2,u:'g',
+   wrong:[{v:x/M,tag:'inv'},{v:M/x,tag:'recip'},{v:x*B,tag:'mm'},{v:x*M*10,tag:'dec'}],
+   ex:f+' のモル質量は '+fx(M)+' g/mol。'+fx(M)+' × '+x+' = '+sg(x*M,2)+' g。',ar:'「1個 '+fx(M)+'円を '+x+'個分」: '+fx(M)+' × '+x};}}
+]);
+
+// ---------- D2 粒子数↔物質量 ----------
+T('D2',[
+ {kind:'c',type:'choice',P:[0.50,2.0,0.25,1.5],mk:n=>({q:'分子 '+n.toFixed(n<1?2:1)+' mol にふくまれる分子の数は?',ans:n*NA,fmt:sci2,u:'個',
+   wrong:[{v:n/NA,tag:'inv'},{v:NA/n,tag:'recip'},{v:n*NA/10,tag:'norm'},{v:n*NA*10,tag:'exp'}],
+   ex:'1 mol あたり 6.0×10<sup>23</sup> 個。'+n+' × 6.0×10<sup>23</sup> = '+sci2(n*NA)+' 個。',ar:'「1箱 6.0×10²³ 個入りが '+n+' 箱」: かけ算'})},
+ {kind:'c',type:'choice',P:[[1.2,23],[3.0,24],[1.8,23],[9.0,22]],mk:([a,e])=>{const N=a*Math.pow(10,e);
+  return {q:'分子 '+a.toFixed(1)+'×'+pw(e)+' 個は何 mol?',ans:N/NA,fmt:S2,u:'mol',
+   wrong:[{v:N*NA,tag:'inv'},{v:NA/N,tag:'recip'},{v:N/NA*10,tag:'exp'},{v:N/NA/10,tag:'exp'}],
+   ex:a.toFixed(1)+'×'+pw(e)+' ÷ 6.0×10<sup>23</sup> = '+sg(N/NA,2)+' mol。',ar:'「1箱 6.0×10²³ 個入り。'+a+'×10^'+e+' 個は何箱?」: 割り算'};}},
+ {kind:'c',type:'slider',P:['2.0','0.020','0.50','0.0030'],mk:n=>{
+  const [ms,p]=sciStr(n);
+  let m=+ms*6.0,e=p+23;const carry=m>=10;if(carry){m/=10;e++;}
+  const w=23-p+(carry?1:0)!==e?[{v:23-p+(carry?1:0),tag:'exp'}]:[{v:e+1,tag:'exp'}];if(carry)w.unshift({v:e-1,tag:'norm'});
+  return {q:'分子 '+n+' mol の分子の数は '+m.toFixed(1)+' × 10<sup>□</sup> 個',ans:e,wrong:w,sl:{k:'dial',min:-30,max:30,step:1,pre:m.toFixed(1)+' × 10',post:' 個'},
+   ex:n+' × 6.0×10<sup>23</sup> = '+ms+'×'+pw(p)+' × 6.0×10<sup>23</sup> = '+fx(+ms*6)+'×'+pw(p+23)+(carry?' = '+m.toFixed(1)+'×'+pw(e):'')+' 個。',
+   ar:'指数のかけ算: 10<sup>'+neg(p)+'</sup> × 10<sup>23</sup> = 10<sup>'+neg(p+23)+'</sup>(A2 と同じ)'};}}
+]);
+
+// ---------- D3 気体の体積↔物質量 ----------
+T('D3',[
+ {kind:'c',type:'choice',P:[0.25,2.0,0.10,1.5],mk:n=>({q:'標準状態で、気体 '+n.toFixed(n<1?2:1)+' mol の体積は何 L?',ans:n*VM,fmt:S2,u:'L',
+   wrong:[{v:n/VM,tag:'inv'},{v:VM/n,tag:'recip'},{v:n*VM*1000,tag:'mlL'},{v:n*VM*10,tag:'dec'}],
+   ex:'1 mol あたり 22.4 L。22.4 × '+n+' = '+sg(n*VM,2)+' L。',ar:'「1箱 22.4 L 入りが '+n+' 箱」: 22.4 × '+n})},
+ {kind:'c',type:'choice',P:[['11.2','L'],['5.6','L'],['4.48','L'],['224','mL'],['33.6','L'],['448','mL']],mk:([s,u])=>{
+  const V=+s,L=u==='mL'?V/1000:V;
+  return {q:'標準状態で '+s+' '+u+' の気体は何 mol?',ans:L/VM,fmt:S2,u:'mol',
+   wrong:u==='mL'?[{v:V/VM,tag:'mlL'},{v:L*VM,tag:'inv'},{v:VM/L,tag:'recip'},{v:L/VM*10,tag:'dec'}]
+    :[{v:V*VM,tag:'inv'},{v:VM/V,tag:'recip'},{v:V/VM/1000,tag:'mlL'},{v:V/VM*10,tag:'dec'}],
+   ex:(u==='mL'?s+' mL = '+fx(L)+' L。':'')+fx(L)+' ÷ 22.4 = '+sg(L/VM,2)+' mol。',ar:'「1箱 22.4 L 入り。'+fx(L)+' L は何箱?」: '+fx(L)+' ÷ 22.4'};}}
+]);
+
+// ---------- D4 モル濃度 ----------
+T('D4',[
+ {kind:'c',type:'choice',P:[[0.20,250],[0.50,40],[0.10,300],[1.0,25]],mk:([c,V])=>({q:c.toFixed(c<1?2:1)+' mol/L の水溶液 '+V+' mL にふくまれる溶質は何 mol?',ans:c*V/1000,fmt:S2,u:'mol',
+   wrong:[{v:c*V,tag:'mlL'},{v:c/(V/1000),tag:'inv'},{v:(V/1000)/c,tag:'recip'},{v:c*V/100,tag:'unit'}],
+   ex:V+' mL = '+fx(V/1000)+' L。'+c+' × '+fx(V/1000)+' = '+sg(c*V/1000,2)+' mol。',ar:'「1 L あたり '+c+' mol を '+fx(V/1000)+' L 分」: 1あたり × いくつ分(L に直してから)'})},
+ {kind:'c',type:'choice',P:[[0.10,500],[0.050,200],[0.030,150],[0.20,400]],mk:([n,V])=>({q:'溶質 '+n.toFixed(n<0.1?3:2)+' mol を溶かして '+V+' mL にした水溶液のモル濃度は何 mol/L?',ans:n/(V/1000),fmt:S2,u:'mol/L',
+   wrong:[{v:n/V,tag:'mlL'},{v:n*(V/1000),tag:'inv'},{v:(V/1000)/n,tag:'recip'},{v:n/(V/100),tag:'unit'}],
+   ex:V+' mL = '+fx(V/1000)+' L。'+n+' ÷ '+fx(V/1000)+' = '+sg(n/(V/1000),2)+' mol/L。',ar:'「'+fx(V/1000)+' 時間で '+n+' km → 1 時間あたり?」: '+n+' ÷ '+fx(V/1000)})},
+ {kind:'c',type:'choice',P:[[0.50,0.10],[0.20,0.010],[0.25,0.050]],mk:([c,n])=>({q:c.toFixed(2)+' mol/L の水溶液から溶質 '+n.toFixed(n<0.1?3:2)+' mol をとりたい。何 mL 必要?',ans:n/c*1000,fmt:S2,u:'mL',
+   wrong:[{v:n/c,tag:'mlL'},{v:n*c*1000,tag:'inv'},{v:c/n*1000,tag:'recip'},{v:n/c*100,tag:'unit'}],
+   ex:n+' ÷ '+c+' = '+fx(n/c)+' L = '+sg(n/c*1000,2)+' mL。',ar:'「1 m あたり '+c+' 円。'+n+' 円で何 m?」: '+n+' ÷ '+c})}
+]);
+
+// ---------- D5 密度で質量↔体積 ----------
+T('D5',[
+ {kind:'c',type:'choice',P:[['ある水溶液',1.2,'m',500,'mL'],['濃硫酸',1.8,'m',10,'mL'],['水',1.0,'m',1.5,'L'],['エタノール',0.80,'V',40,'mL'],['塩酸',1.1,'V',100,'mL'],['ある水溶液',1.2,'V',300,'L']],
+  mk:([nm,d,mode,x,uu])=>{
+   if(mode==='m'){const cm=uu==='L'?x*1000:x;
+    return {q:'密度 '+dsp(d)+' g/cm³ の'+nm+' '+x+' '+uu+' の質量は何 g?',ans:d*cm,fmt:S2,u:'g',
+     wrong:[{v:cm/d,tag:'inv'},{v:d/cm,tag:'recip'},{v:uu==='L'?d*x:d*x/1000,tag:'mlL'},{v:d*cm*10,tag:'dec'}],
+     ex:(uu==='L'?x+' L = '+fx(cm)+' cm³。':x+' mL = '+x+' cm³。')+d+' × '+fx(cm)+' = '+sg(d*cm,2)+' g。',ar:'「1 kg あたり '+d+' 円を '+fx(cm)+' kg」: '+d+' × '+fx(cm)};}
+   const m=uu==='L'?x:x; // 質量 x g → 体積(mL)。uu は答えの単位
+   const v=m/d;
+   return {q:'密度 '+dsp(d)+' g/cm³ の'+nm+' '+m+' g の体積は何 '+uu+'?',ans:uu==='L'?v/1000:v,fmt:S2,u:uu,
+    wrong:uu==='L'?[{v:v,tag:'mlL'},{v:m*d/1000,tag:'inv'},{v:d/m,tag:'recip'},{v:v/100,tag:'unit'}]
+     :[{v:m*d,tag:'inv'},{v:d/m,tag:'recip'},{v:v/1000,tag:'mlL'},{v:v*10,tag:'dec'}],
+    ex:m+' ÷ '+d+' = '+sg(v,2)+' cm³'+(uu==='L'?' = '+sg(v/1000,2)+' L':'(= mL)')+'。',ar:'「1 m あたり '+d+' 円。'+m+' 円で何 m?」: '+m+' ÷ '+d};}},
+ {kind:'c',type:'choice',P:[['窒素 N<sub>2</sub>',1.25,'m',5.6],['酸素 O<sub>2</sub>',1.43,'V',16],['二酸化炭素 CO<sub>2</sub>',1.96,'V',22]],mk:([nm,d,mode,x])=>{
+   if(mode==='m')return {q:'標準状態での密度が '+d+' g/L の'+nm+' '+x+' L の質量は何 g?',ans:d*x,fmt:S2,u:'g',
+    wrong:[{v:x/d,tag:'inv'},{v:d/x,tag:'recip'},{v:d*x/1000,tag:'mlL'},{v:d*x*10,tag:'dec'}],
+    ex:'1 L あたり '+d+' g。'+d+' × '+x+' = '+sg(d*x,2)+' g。',ar:'「1 kg あたり '+d+' 円を '+x+' kg」: '+d+' × '+x};
+   return {q:'標準状態での密度が '+d+' g/L の'+nm+' '+x+' g の体積は何 L?',ans:x/d,fmt:S2,u:'L',
+    wrong:[{v:x*d,tag:'inv'},{v:d/x,tag:'recip'},{v:x/d*1000,tag:'mlL'},{v:x/d*10,tag:'dec'}],
+    ex:'1 L あたり '+d+' g。'+x+' ÷ '+d+' = '+sg(x/d,2)+' L。',ar:'「1 m あたり '+d+' 円。'+x+' 円で何 m?」: '+x+' ÷ '+d};}}
+]);
+
+// ---------- E1 2段以上の換算 ----------
+T('E1',[
+ {kind:'c',type:'choice',P:[['NaOH',4.0,500],['NaCl',11.7,200],['C6H12O6',9.0,250],['KOH',5.6,100]],mk:([k,m,V])=>{
+  const M=MM(k),n=m/M,L=V/1000;
+  return {q:CP[k].n+' '+fm(k)+'(モル質量 '+fx(M)+' g/mol)'+m.toFixed(1)+' g を水に溶かして '+V+' mL にした。モル濃度は何 mol/L?',ans:n/L,fmt:S2,u:'mol/L',
+   wrong:[{v:n,tag:'step'},{v:n/V,tag:'mlL'},{v:m/L,tag:'mol1'},{v:n*L,tag:'inv'}],
+   ex:'① '+m+' ÷ '+fx(M)+' = '+sg(n,2)+' mol ② '+V+' mL = '+fx(L)+' L ③ '+sg(n,2)+' ÷ '+fx(L)+' = '+sg(n/L,2)+' mol/L。',
+   ar:'D1(g→mol)のあと D4(÷L)。それぞれ「1あたりの量」の割り算'};}},
+ {kind:'c',type:'choice',P:[['CO2',11],['O2',16],['N2',7.0],['H2',1.0],['CH4',4.0]],mk:([k,m])=>{
+  const M=MM(k),n=m/M;
+  return {q:fm(k)+' '+(m<10?m.toFixed(1):m)+' g は、標準状態で何 L?('+amOf(k)+')',ans:n*VM,fmt:S2,u:'L',
+   wrong:[{v:n,tag:'step'},{v:m*VM,tag:'mol1'},{v:n/VM,tag:'inv'},{v:M/m*VM,tag:'recip'}],
+   ex:'① '+m+' ÷ '+fx(M)+' = '+sg(n,2)+' mol ② '+sg(n,2)+' × 22.4 = '+sg(n*VM,2)+' L。g と L は直接つながらない。mol をはさむ。',
+   ar:'「1個 '+fx(M)+'円のあめを '+m+'円分 → 何個? → 1個 22.4 g なら何 g?」の2段'};}},
+ {kind:'c',type:'choice',P:[['H2O',9.0],['CO2',22],['O2',8.0]],mk:([k,m])=>{
+  const M=MM(k),n=m/M;
+  return {q:fm(k)+' '+(m<10?m.toFixed(1):m)+' g にふくまれる分子の数は?('+amOf(k)+')',ans:n*NA,fmt:sci2,u:'個',
+   wrong:[{v:n,tag:'step'},{v:m*NA,tag:'mol1'},{v:M/m*NA,tag:'recip'},{v:n/NA,tag:'inv'}],
+   ex:'① '+m+' ÷ '+fx(M)+' = '+sg(n,2)+' mol ② '+sg(n,2)+' × 6.0×10<sup>23</sup> = '+sci2(n*NA)+' 個。',
+   ar:'D1(g→mol)のあと D2(mol→個)。mol をはさむ2段'};}}
+]);
+
+// ---------- E2 質量%→モル濃度 ----------
+T('E2',[
+ {kind:'c',type:'choice',P:[['H2SO4',98,1.8],['HCl',36.5,1.2],['HNO3',63,1.4],['NaOH',20,1.2],['NH3',17,0.93],['H2SO4',49,1.4]],mk:([k,p,d])=>{
+  const M=MM(k),ms=1000*d*p/100,c=ms/M;
+  return {q:'質量パーセント濃度 '+p+' %、密度 '+d+' g/cm³ の'+(k==='NH3'?'アンモニア水':k==='HCl'?'濃塩酸':k==='NaOH'?'水酸化ナトリウム水溶液':CP[k].n)+'('+fm(k)+' のモル質量 '+fx(M)+' g/mol)のモル濃度は何 mol/L?',
+   ans:c,fmt:S2,u:'mol/L',
+   wrong:[{v:1000*p/100/M,tag:'dens'},{v:1000*d*p/M,tag:'pct'},{v:d*p/100/M,tag:'mlL'},{v:ms,tag:'step'}],
+   ex:'溶液 1 L(= 1000 cm³)で考える。① 溶液の質量 1000 × '+d+' = '+fx(1000*d)+' g ② 溶質 '+fx(1000*d)+' × '+fx(p/100)+' = '+fx(ms)+' g ③ '+fx(ms)+' ÷ '+fx(M)+' = '+sg(c,2)+' mol。→ '+sg(c,2)+' mol/L。',
+   ar:'② は「'+fx(1000*d)+' の '+p+' %」→ '+fx(1000*d)+' × '+fx(p/100)+'(C3 全体×割合)'};}}
+]);
+
+// ---------- E3 うすめる・混ぜる ----------
+T('E3',[
+ {kind:'c',type:'choice',P:[[1.0,20,100],[0.50,10,50],[2.0,25,500],[0.10,50,250],[6.0,50,300]],mk:([c,v1,v2])=>({
+  q:c.toFixed(c<1?2:1)+' mol/L の水溶液 '+v1+' mL に水を加えて、全体を '+v2+' mL にした。モル濃度は何 mol/L?',ans:c*v1/v2,fmt:S2,u:'mol/L',
+  wrong:[{v:c*v2/v1,tag:'inv'},{v:c*v1/(v1+v2),tag:'dilv'},{v:c,tag:'same'},{v:c*v1,tag:'mlL'}],
+  ex:'溶質は変わらない: '+c+' × '+fx(v1/1000)+' = '+fx(c*v1/1000)+' mol。これが '+fx(v2/1000)+' L に → '+sg(c*v1/v2,2)+' mol/L。体積が '+fx(v2/v1)+' 倍なので濃度は 1/'+fx(v2/v1)+'。',
+  ar:'「'+v1+'人で分けていたお菓子を '+v2+'人で分ける → 1人分は '+v1+'/'+v2+' 倍」'})},
+ {kind:'c',type:'choice',P:[[2.0,0.10,200],[1.0,0.20,250],[6.0,0.30,100]],mk:([c1,c2,V2])=>({
+  q:c1.toFixed(1)+' mol/L の水溶液をうすめて、'+c2.toFixed(2)+' mol/L の水溶液を '+V2+' mL つくる。もとの水溶液は何 mL 必要?',ans:c2*V2/c1,fmt:S2,u:'mL',
+  wrong:[{v:c1*V2/c2,tag:'inv'},{v:c2*V2/c1/1000,tag:'mlL'},{v:V2,tag:'same'},{v:c2*V2/c1*10,tag:'dec'}],
+  ex:'つくる液の溶質 '+c2+' × '+fx(V2/1000)+' = '+fx(c2*V2/1000)+' mol。これをふくむ原液は '+fx(c2*V2/1000)+' ÷ '+c1+' = '+fx(c2*V2/c1/1000)+' L = '+sg(c2*V2/c1,2)+' mL。',
+  ar:'溶質の量 = 1あたり × いくつ分 で、両方の液で同じ'})},
+ {kind:'c',type:'slider',P:[[10,100,20,300],[5,300,15,200],[4,150,12,50],[20,100,8,200]],mk:([pa,ma,pb,mb])=>{
+  const lo=Math.min(pa,pb),hi=Math.max(pa,pb),L=pa<pb,x=wmean(pa,ma,pb,mb);
+  return {q:pa+' % の食塩水 '+ma+' g と '+pb+' % の食塩水 '+mb+' g を混ぜた。何 % の食塩水になる?<span class="how">てこの支点を動かして答えよう。おもりは食塩水の質量。</span>',
+   ans:x,wrong:[{v:(pa+pb)/2,tag:'avg'},{v:wmean(pa,mb,pb,ma),tag:'wrev'}],
+   sl:{k:'lever',min:lo,max:hi,step:0.5,wl:L?ma:mb,wr:L?mb:ma,wlT:(L?ma:mb)+'g',wrT:(L?mb:ma)+'g',labs:labsEvery(lo,hi,(hi-lo)/4,fx),read:v=>fx(v)+' %'},
+   ex:'食塩 '+fx(ma*pa/100)+' + '+fx(mb*pb/100)+' = '+fx((ma*pa+mb*pb)/100)+' g、食塩水 '+(ma+mb)+' g → '+fx((ma*pa+mb*pb)/100)+' ÷ '+(ma+mb)+' = '+fx(x/100)+' → '+fx(x)+' %。',
+   ar:'C6 の重みつき平均と同じ(おもり = 食塩水の質量)'};}}
+]);
+
+// ---------- E4 反応式の量的関係 ----------
+const RXR={CaCO3HCl:['HCl'],ZnHCl:['HCl'],MgHCl:['HCl'],H2O2:['H2'],CH4O2:['O2'],AlHCl:['HCl']}; // 反応物
+const RX={
+ CaCO3HCl:'CaCO<sub>3</sub> + 2HCl → CaCl<sub>2</sub> + H<sub>2</sub>O + CO<sub>2</sub>', ZnHCl:'Zn + 2HCl → ZnCl<sub>2</sub> + H<sub>2</sub>',
+ MgHCl:'Mg + 2HCl → MgCl<sub>2</sub> + H<sub>2</sub>', H2O2:'2H<sub>2</sub> + O<sub>2</sub> → 2H<sub>2</sub>O', CH4O2:'CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O',
+ AlHCl:'2Al + 6HCl → 2AlCl<sub>3</sub> + 3H<sub>2</sub>'};
+T('E4',[
+ {kind:'c',type:'choice',P:[['CaCO3HCl','CaCO3',10,1,'HCl',2,'mol'],['CaCO3HCl','CaCO3',5.0,1,'CO2',1,'L'],['ZnHCl','Zn',6.5,1,'H2',1,'L'],['MgHCl','Mg',2.4,1,'HCl',2,'mol'],
+   ['H2O2','O2',16,1,'H2O',2,'g'],['CH4O2','CH4',8.0,1,'O2',2,'L'],['AlHCl','Al',5.4,2,'H2',3,'mol']],mk:([rx,X,m,a,Y,b,u])=>{
+  const M=MM(X),n=m/M,ny=n*b/a,cv=v=>u==='L'?v*VM:u==='g'?v*MM(Y):v,uu=u==='L'?'L(標準状態)':u;
+  return {q:'<span class="eq">'+RX[rx]+'</span>'+fm(X)+' '+(m<10?m.toFixed(1):m)+' g と'+(RXR[rx].indexOf(Y)>=0?'反応する ':'反応して生じる ')+fm(Y)+' は何 '+uu+'?('+amOf(X)+(u==='g'?'、'+fm(Y)+' = '+fx(MM(Y))+' g/mol':'')+')',
+   ans:cv(ny),fmt:S2,u:u,
+   wrong:[{v:cv(n),tag:'coef'},{v:cv(n*a/b),tag:'inv'},{v:n,tag:'step'},{v:cv(m*b/a),tag:'mol1'},{v:u==='L'?ny/VM:null,tag:'inv'},{v:cv(ny)*10,tag:'dec'}],
+   ex:'① '+m+' ÷ '+fx(M)+' = '+sg(n,2)+' mol ② 係数の比 '+fm(X)+' : '+fm(Y)+' = '+a+' : '+b+' → '+sg(ny,2)+' mol'+(u!=='mol'?' ③ '+(u==='L'?'× 22.4':'× '+fx(MM(Y)))+' = '+sg(cv(ny),2)+' '+u:'')+'。',
+   ar:'② は比例式 '+a+' : '+b+' = '+sg(n,2)+' : x(C1 と同じ)'};}}
+]);
+
+// ===================== 問題の組み立て =====================
+function snapI(sp,v){return Math.round((v-sp.min)/sp.step+1e-9);}
+function make(t,i){
+  const q=t.mk(t.P[i]);
+  q.id=t.id+':'+i;q.cat=t.id.slice(0,2);q.kind=t.kind;q.type=t.type;
+  if(t.type==='choice')q.opts=buildOpts(q);
+  return q;
+}
+function buildOpts(q){
+  const f=q.fmt||(v=>String(v)),u=q.u?' '+q.u:'';
+  const seen=new Set([f(q.ans)]),list=[{h:f(q.ans)+u,ok:true,tag:null}];
+  for(const w of q.wrong){
+    if(list.length>=4)break;
+    if(w.v==null||(typeof w.v==='number'&&!isFinite(w.v)))continue;
+    const k=f(w.v);if(seen.has(k))continue;
+    seen.add(k);list.push({h:k+u,ok:false,tag:w.tag});
+  }
+  q.fallback=list.length<4;
+  return list;
+}
+// スライダーの判定。{ok, tag}
+function judgeSl(q,v){
+  const sp=q.sl,iv=snapI(sp,v),ia=snapI(sp,q.ans);
+  if(iv===ia)return {ok:true,tag:null};
+  for(const w of q.wrong){if(w.v!=null&&isFinite(w.v)&&snapI(sp,w.v)===iv&&snapI(sp,w.v)!==ia)return {ok:false,tag:w.tag};}
+  return {ok:false,tag:null};
+}
+// 層の問題を引く。last = 前回出した問題の id(なるべく避ける)
+function shuffleR(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pickFrom(tpls,n,last,used,r){
+  const order=shuffleR(tpls.slice(),r),res=[];
+  for(let g=0;g<20&&res.length<n;g++){
+    for(const t of order){
+      if(res.length>=n)break;
+      const cand=t.P.map((p,i)=>i).filter(i=>!used.has(t.id+':'+i));
+      if(!cand.length)continue;
+      const fresh=cand.filter(i=>!last.has(t.id+':'+i)),pool=fresh.length?fresh:cand;
+      const i=pool[Math.floor(r()*pool.length)];
+      used.add(t.id+':'+i);res.push(make(t,i));
+    }
+  }
+  return res;
+}
+function buildLayer(lid,last,r){
+  r=r||Math.random;last=last||new Set();
+  const L=LAYERS.find(x=>x.id===lid),used=new Set(),out=[];
+  for(const [cat,n] of L.cats){
+    const tp=BANK[cat];
+    if(L.pair){
+      const two=[...pickFrom(tp.filter(t=>t.kind==='m'),1,last,used,r),...pickFrom(tp.filter(t=>t.kind==='c'),n-1,last,used,r)];
+      out.push(...shuffleR(two,r));
+    }else out.push(...pickFrom(tp,n,last,used,r));
+  }
+  return out;
+}
+function poolSize(cat,kind){return BANK[cat].filter(t=>kind==null||t.kind===kind).reduce((s,t)=>s+t.P.length,0);}
+
+// ===================== 診断(結果のまとめ) =====================
+// R = {A:{t, cats:{A1:{n,ok,mn,mok,cn,cok}}, tags:{inv:2}}, ...}
+function catRate(R,c){
+  const L=R[c[0]];if(!L||!L.cats[c])return null;const x=L.cats[c];return x.n?x.ok/x.n:null;
+}
+function pairDiag(R,cats){
+  const out=[];
+  for(const c of cats){
+    const L=R[c[0]];if(!L||!L.cats[c])continue;const x=L.cats[c];
+    if(c[0]==='C'&&x.mn&&x.cn){
+      const m=x.mok===x.mn,ch=x.cok===x.cn;
+      if(m&&!ch)out.push({c:c,k:'ap',t:'算数の問題はできた → 化学の問題で不正解',v:'化学の場面への当てはめ'});
+      else if(!m&&!ch)out.push({c:c,k:'ma',t:'算数の問題も化学の問題も不正解',v:'算数の段階から'});
+      else if(!m&&ch)out.push({c:c,k:'',t:'化学の問題はできたが、算数の形で不正解',v:'考え方はあるので、落ち着いて'});
+      continue;
+    }
+    if(!BASES[c])continue;
+    const rt=x.n?x.ok/x.n:1;if(rt>=0.6)continue;
+    const bs=BASES[c].map(b=>({b:b,r:catRate(R,b)}));
+    const weak=bs.filter(o=>o.r!=null&&o.r<0.6),okb=bs.filter(o=>o.r!=null&&o.r>=0.6),na=bs.filter(o=>o.r==null);
+    const nm=o=>o.b+' '+CATS[o.b];
+    if(weak.length)out.push({c:c,k:'ma',t:'土台の '+weak.map(nm).join('・')+' も 60% 未満',v:(weak[0].b[0]==='D'?'1段の換算':'算数・計算')+'の段階から'});
+    else if(okb.length&&!na.length)out.push({c:c,k:'ap',t:okb.map(nm).join('・')+' はできている → '+c+' で不正解',v:'化学の場面への当てはめ'});
+    else if(okb.length)out.push({c:c,k:'ap',t:okb.map(nm).join('・')+' はできている(まだ受けていない層: '+[...new Set(na.map(o=>o.b[0]))].join('・')+')',v:'当てはめの可能性'});
+    else out.push({c:c,k:'',t:'土台の '+na.map(nm).join('・')+' の層('+[...new Set(na.map(o=>o.b[0]))].join('・')+')を受けると、原因が分かる',v:'原因はまだ分からない'});
+  }
+  return out;
+}
+function topTags(R,ids){
+  const t={};for(const id of ids){const L=R[id];if(!L)continue;for(const k in L.tags)t[k]=(t[k]||0)+L.tags[k];}
+  return Object.keys(t).sort((a,b)=>t[b]-t[a]).map(k=>({k:k,n:t[k]}));
+}
+function nextApps(R,cats){
+  const ws=cats.filter(c=>{const r=catRate(R,c);return r!=null&&r<0.6;});
+  const seen=[];for(const c of ws)for(const a of (NEXT[c]||[]))if(seen.indexOf(a)<0)seen.push(a);
+  return {apps:seen,weak:ws};
+}
+function rankOf(p){return p>=0.9?['S','','ばっちり','hi']:p>=0.75?['A','r-a','だいたいOK','hi']:p>=0.6?['B','r-b','もう一歩','']:['C','r-c','要練習','lo'];}
+
+if(typeof module!=='undefined')module.exports={BANK,LAYERS,CATS,TAGS,BASES,NEXT,APPS,make,buildOpts,judgeSl,snapI,buildLayer,poolSize,pairDiag,topTags,nextApps,sg,sci,MM,MMbad,sigOf,sciStr,wmean};
+</script>
+<script>
+// ===================== 画面 =====================
+const $=CG.$,G='calc-check';
+document.querySelector('.top').appendChild(CG.soundButton());
+let R={};          // 層ごとの最新結果(保存できない環境でも、開いているあいだは持つ)
+let LAST={};       // 層ごとの前回の問題 id
+try{const v=JSON.parse(CG.load(G+':res')||'null');if(v&&typeof v==='object')R=v;}catch(e){}
+try{const v=JSON.parse(CG.load(G+':last')||'null');if(v&&typeof v==='object')LAST=v;}catch(e){}
+const WHO={y:'',c:'',n:'',name:''};   // 年組番号・名前。保存しない
+function show(id){['start','play','end','diag','card'].forEach(s=>$(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);}
+const pct=r=>Math.round(r*100);
+const two=n=>String(n).padStart(2,'0');
+const fdate=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+two(d.getHours())+':'+two(d.getMinutes());};
+
+// ---------- スタート ----------
+function paintStart(){
+  $('lys').innerHTML=LAYERS.map(L=>{
+    const n=L.cats.reduce((s,c)=>s+c[1],0),r=R[L.id],p=r&&r.n?r.ok/r.n:null;
+    return '<button type="button" class="cc-ly'+(r?' done':'')+'" data-l="'+L.id+'"><span class="L">'+L.id+'</span><span class="t"><b>'+L.nm+'</b><small>'
+      +L.cats.map(c=>c[0]+' '+CATS[c[0]]).join(' / ')+' ・ '+n+'問</small></span>'
+      +'<span class="r">'+(r?'<b class="'+(p<0.6?'lo':'')+'">'+pct(p)+'%</b>'+fdate(r.t):'<i>まだ</i>')+'</span></button>';
+  }).join('');
+  const k=LAYERS.filter(L=>R[L.id]).length;
+  $('toDiag').disabled=!k;
+  $('toDiag').textContent=k>=5?'総合診断を見る':k?'途中の診断を見る('+k+'/5 層)':'総合診断(1層受けると見られる)';
+}
+$('lys').addEventListener('click',e=>{const b=e.target.closest('.cc-ly');if(b){CG.sfx.tap();startLayer(b.dataset.l);}});
+$('toDiag').onclick=()=>{CG.sfx.tap();openDiag();};
+
+// ---------- プレイ ----------
+let run=null;
+function startLayer(lid){
+  const qs=buildLayer(lid,new Set(LAST[lid]||[]));
+  LAST[lid]=qs.map(q=>q.id);CG.save(G+':last',JSON.stringify(LAST));
+  run={lid:lid,qs:qs,i:0,log:[]};
+  $('hLy').textContent=lid;
+  show('play');showQ();
+}
+function paintHud(){
+  $('hNo').textContent=(run.i+1)+'/'+run.qs.length;
+  $('hOk').textContent=run.log.filter(x=>x.ok).length;
+  $('dots').innerHTML=run.qs.map((q,k)=>'<i class="'+(k<run.log.length?(run.log[k].ok?'ok':'ng'):k===run.i?'now':'')+'"></i>').join('');
+}
+let SL=null;
+function showQ(){
+  const q=run.qs[run.i];paintHud();
+  $('qTag').innerHTML='<span>'+q.cat+'</span>'+(q.kind==='m'?'<span class="m">算数</span>':q.kind==='c'?'<span class="c">化学</span>':'')+'<b>'+CATS[q.cat]+'</b>';
+  $('qText').innerHTML=q.q;
+  $('fb').classList.add('hidden');
+  const A=$('qAns');SL=null;
+  if(q.type==='choice'){
+    const op=CG.shuffle(q.opts.slice()),wide=q.wide||op.some(o=>o.h.replace(/<[^>]+>/g,'').length>13);
+    A.innerHTML='<div class="choices'+(wide?' wide':'')+'">'+op.map((o,k)=>'<button type="button" class="choice" data-k="'+k+'">'+o.h+'</button>').join('')+'</div>';
+    A.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      const o=op[+b.dataset.k];
+      A.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(op[+x.dataset.k].ok)x.classList.add('correct');});
+      if(!o.ok)b.classList.add('wrong');
+      answered(q,o.ok,o.tag,o.h);
+    });
+  }else{
+    SL=Slider(A,q);
+  }
+  try{$('qp').scrollIntoView({block:'start',behavior:'smooth'});}catch(e){}
+}
+function answered(q,ok,tag,yours){
+  run.log.push({q:q,ok:ok,tag:tag});
+  ok?CG.sfx.ok(run.log.filter(x=>x.ok).length):CG.sfx.ng();
+  paintHud();$('dots').children[run.i].className=ok?'ok':'ng';
+  const ansH=q.type==='choice'?q.opts[0].h:q.sl.read?q.sl.read(q.ans):q.sl.pre+'<sup>'+neg(q.ans)+'</sup>'+q.sl.post;
+  const last=run.i===run.qs.length-1;
+  $('fb').innerHTML='<div class="cc-stamp"><b class="'+(ok?'ok':'ng')+'">'+(ok?'○ 正解!':'× ざんねん')+'</b><span>答え <span class="num">'+ansH+'</span></span></div>'
+    +(!ok&&tag?'<div class="cc-mis">つまずき: '+TAGS[tag]+'</div>':'')
+    +'<div class="cc-ex">'+q.ex+'</div>'
+    +(q.ar?'<div class="cc-ar"><span class="hl">算数の形</span>'+q.ar+'</div>':'')
+    +'<button class="btn" type="button" id="bNext">'+(last?'結果を見る':'次へ ▶')+'</button>';
+  $('fb').classList.remove('hidden');
+  $('bNext').onclick=()=>{CG.sfx.tap();run.i++;if(run.i>=run.qs.length)finish();else showQ();};
+  setTimeout(()=>{try{$('fb').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},80);
+}
+
+// ---------- スライダー系(線分・二重数直線・てこ・指数ダイヤル) ----------
+const SVGW=340;
+function Slider(host,q){
+  const sp=q.sl,k=sp.k,isDial=k==='dial';
+  const H={line:150,end:168,dnl:196,lever:216,dial:200}[k];
+  const X0=k==='dnl'?34:24,X1=SVGW-24;
+  const start=k==='lever'?sp.min+Math.round((sp.max-sp.min)/sp.step/2)*sp.step:k==='end'?sp.min:isDial?0:sp.min;
+  let v=null,lock=false,res=null;
+  const N=Math.round((sp.max-sp.min)/sp.step);
+  const xv=x=>X0+(x-sp.min)/(sp.max-sp.min)*(X1-X0);
+  const xa=x=>X0+x/(sp.max)*(X1-X0);               // 0 から max の目盛り(end・dnl)
+  host.innerHTML=(isDial?'<div class="cc-dx">'+sp.pre+'<span class="n" id="dN">?</span>'+sp.post+'</div>':'')
+    +'<div class="cc-sw"><svg class="cc-sv" viewBox="0 0 '+SVGW+' '+H+'" role="img" aria-label="答えを動かして決める"></svg></div>'
+    +'<div class="cc-adj"><button type="button" data-d="-1" aria-label="'+(isDial?'1へらす':'左へ')+'">'+(isDial?'▼':'◀')+'</button>'
+    +'<div class="rd" id="slRd"></div><button type="button" data-d="1" aria-label="'+(isDial?'1ふやす':'右へ')+'">'+(isDial?'▲':'▶')+'</button></div>'
+    +'<button class="btn cc-go" type="button" id="slGo" disabled>これで決定</button>';
+  const svg=host.querySelector('svg'),go=host.querySelector('#slGo');
+  function set(nv){
+    if(lock)return;
+    nv=Math.max(sp.min,Math.min(sp.max,nv));
+    nv=+(sp.min+Math.round((nv-sp.min)/sp.step)*sp.step).toFixed(6);
+    if(nv!==v){v=nv;CG.sfx.tick();}
+    go.disabled=false;draw();
+  }
+  // ---- 描画 ----
+  const T=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+((o&&o.a)||'middle')+'" font-size="'+((o&&o.s)||11)+'"'+(o&&o.c?' style="fill:'+o.c+'"':'')+(o&&o.cl?' class="'+o.cl+'"':'')+'>'+t+'</text>';
+  function pill(x,y,t,bg,fg,s){
+    const fs=s||13,w=Math.max(30,String(t).replace(/<[^>]+>/g,'').length*fs*0.62+16),xx=Math.max(2,Math.min(SVGW-2-w,x-w/2));
+    return '<rect x="'+xx+'" y="'+(y-fs-4)+'" width="'+w+'" height="'+(fs+10)+'" rx="8" style="fill:'+bg+'" stroke="#1c1740" stroke-width="2.5"/>'
+      +T(xx+w/2,y+1,t,{s:fs,c:fg||'#1c1740'});
+  }
+  function ticks(y,labs,len,below,xf,lo){
+    let s='';xf=xf||xv;lo=lo==null?sp.min:lo;
+    const M=Math.round((sp.max-lo)/sp.step),every=M>60?Math.ceil(M/40):1;
+    for(let i=0;i<=M;i+=every){const val=lo+i*sp.step,x=xf(val),mj=labs.some(l=>Math.abs(l.v-val)<1e-9);
+      s+='<line x1="'+x+'" x2="'+x+'" y1="'+y+'" y2="'+(y+(below?1:-1)*(mj?len:len*0.5))+'" stroke="#1c1740" stroke-width="'+(mj?2:1.2)+'"/>';}
+    for(const l of labs)s+=T(xf(l.v),y+(below?len+13:-len-5),l.t,{s:11});
+    return s;
+  }
+  const C={ok:'#19c37d',ng:'#ff4f5e',u:'var(--u)',y:'#ffcc00'};
+  function drawLine(){
+    const y=70,h=24;let s='';
+    s+='<rect x="'+X0+'" y="'+y+'" width="'+(X1-X0)+'" height="'+h+'" rx="9" fill="#fff" stroke="#1c1740" stroke-width="3"/>';
+    if(v!=null)s+='<rect x="'+(X0+2)+'" y="'+(y+2)+'" width="'+Math.max(0,xv(v)-X0-2)+'" height="'+(h-4)+'" rx="7" style="fill:'+C.u+'"/>';
+    s+=ticks(y+h,sp.labs,9,true);
+    s+=T(X0,y-8,'0',{s:11,a:'start'})+T(X1,y-8,sp.endR||'全体',{s:11,a:'end',cl:'jp'});
+    if(res&&!res.ok){const x=xv(q.ans);s+='<line x1="'+x+'" x2="'+x+'" y1="'+(y-6)+'" y2="'+(y+h+6)+'" stroke="'+C.ok+'" stroke-width="4" stroke-dasharray="5 3"/>'+pill(x,y+h+46,'正解 '+sp.read(q.ans),C.ok,'#fff',12);}
+    const x=xv(v==null?start:v),col=res?(res.ok?C.ok:C.ng):C.y;
+    s+='<polygon points="'+(x-11)+','+(y-22)+' '+(x+11)+','+(y-22)+' '+x+','+(y-1)+'" style="fill:'+(v==null?'#fff':col)+'" stroke="#1c1740" stroke-width="2.5"'+(v==null?' stroke-dasharray="3 2"':'')+'/>';
+    s+=v==null?pill(x+10,y-28,'?',  '#fff'):pill(x,y-28,sp.read(v),'#fff');
+    return s;
+  }
+  function drawEnd(){
+    const y=76,h=22,ay=118;let s='',vv=v==null?start:v;
+    s+='<line x1="'+X0+'" x2="'+X1+'" y1="'+ay+'" y2="'+ay+'" stroke="#1c1740" stroke-width="2.5"/>';
+    s+=ticks(ay,sp.labs,8,true,xa,0);
+    // 帯(全体)
+    s+='<rect x="'+X0+'" y="'+y+'" width="'+Math.max(4,xa(vv)-X0)+'" height="'+h+'" rx="7" style="fill:'+(v==null?'#ece9fb':'#d9f6fb')+'" stroke="#1c1740" stroke-width="2.5"/>';
+    // 部分(旗)
+    const xp=xa(sp.part);
+    s+='<rect x="'+X0+'" y="'+y+'" width="'+(xp-X0)+'" height="'+h+'" rx="7" style="fill:'+C.u+'" stroke="#1c1740" stroke-width="2.5"/>';
+    s+='<line x1="'+xp+'" x2="'+xp+'" y1="30" y2="'+ay+'" stroke="#1c1740" stroke-width="2" stroke-dasharray="4 3"/>';
+    s+=pill(xp,30,sp.part+' '+sp.u+' = '+sp.rate+' %',C.y,'#1c1740',12);
+    if(res){ // 帯の上に、その長さでの rate % の位置を出す
+      const xr=xa(vv*sp.rate/100);
+      s+='<line x1="'+xr+'" x2="'+xr+'" y1="'+(y-4)+'" y2="'+(y+h+4)+'" stroke="'+(res.ok?C.ok:C.ng)+'" stroke-width="3"/>'+T(xr,y-7,sp.rate+'%',{s:10,c:res.ok?C.ok:C.ng});
+      if(!res.ok){const xc=xa(q.ans);s+='<line x1="'+xc+'" x2="'+xc+'" y1="'+(y-6)+'" y2="'+ay+'" stroke="'+C.ok+'" stroke-width="4" stroke-dasharray="5 3"/>'+pill(xc,ay+44,'正解 '+sp.read(q.ans),C.ok,'#fff',12);}
+    }
+    const x=xa(vv),col=res?(res.ok?C.ok:C.ng):C.y;
+    s+='<circle cx="'+x+'" cy="'+(y+h/2)+'" r="13" style="fill:'+(v==null?'#fff':col)+'" stroke="#1c1740" stroke-width="3"'+(v==null?' stroke-dasharray="3 2"':'')+'/>'+T(x,y+h/2+4,'↔',{s:11,cl:'jp'});
+    s+=v==null?pill(x+26,y+h/2+6,'?','#fff','#1c1740',12):pill(x,y-12,sp.read(v),'#fff','#1c1740',12);
+    return s;
+  }
+  function drawDnl(){
+    const yt=50,yb=124;let s='';
+    s+='<line x1="'+X0+'" x2="'+X1+'" y1="'+yt+'" y2="'+yt+'" stroke="#1c1740" stroke-width="3"/><line x1="'+X0+'" x2="'+X1+'" y1="'+yb+'" y2="'+yb+'" stroke="#1c1740" stroke-width="3"/>';
+    s+=T(6,yt+4,sp.topU,{s:12,a:'start',cl:'jp'})+T(6,yb+4,sp.botU,{s:12,a:'start',cl:'jp'});
+    s+='<line x1="'+X0+'" x2="'+X0+'" y1="'+(yt-6)+'" y2="'+(yt+6)+'" stroke="#1c1740" stroke-width="2"/>'+T(X0,yt-10,'0',{s:11});
+    s+=ticks(yb,sp.labs,8,true,xa,0);
+    const xk=xa(sp.kA);
+    s+='<line x1="'+xk+'" x2="'+xk+'" y1="'+yt+'" y2="'+yb+'" stroke="#1c1740" stroke-width="2" stroke-dasharray="4 3"/>';
+    s+='<line x1="'+xk+'" x2="'+xk+'" y1="'+(yt-6)+'" y2="'+(yt+6)+'" stroke="#1c1740" stroke-width="2.5"/>';
+    s+=pill(xk,yt-12,fxS(sp.ka)+' '+sp.topU,C.y,'#1c1740',12)+pill(xk,yb-12,fxS(sp.kA)+' '+sp.botU,C.y,'#1c1740',12);
+    if(res&&!res.ok){const xc=xa(q.ans);s+='<line x1="'+xc+'" x2="'+xc+'" y1="'+(yt-4)+'" y2="'+(yb+4)+'" stroke="'+C.ok+'" stroke-width="4" stroke-dasharray="5 3"/>'
+      +pill(xc,yt+26,'正解 '+sp.readTop(q.ans)+' ↔ '+sp.read(q.ans),C.ok,'#fff',11);}
+    const vv=v==null?start:v,x=xa(vv),col=res?(res.ok?C.ok:C.ng):C.y;
+    s+='<line x1="'+x+'" x2="'+x+'" y1="'+(yt-2)+'" y2="'+(yb+30)+'" stroke="#1c1740" stroke-width="3"/>';
+    s+='<circle cx="'+x+'" cy="'+yt+'" r="6" fill="#fff" stroke="#1c1740" stroke-width="2.5"/>';
+    if(res)s+=pill(x,yt-12,sp.readTop(vv),res.ok?C.ok:'#fff',res.ok?'#fff':'#1c1740',11);
+    s+='<polygon points="'+x+','+(yb+4)+' '+(x-12)+','+(yb+26)+' '+(x+12)+','+(yb+26)+'" style="fill:'+(v==null?'#fff':col)+'" stroke="#1c1740" stroke-width="2.5"'+(v==null?' stroke-dasharray="3 2"':'')+'/>';
+    s+=pill(x,yb+54,v==null?'? '+sp.botU:sp.read(v),'#fff','#1c1740',13);
+    return s;
+  }
+  function drawLever(){
+    const yb=96,vv=v==null?start:v,xf=xv(vv);let s='',ang=0;
+    if(res){const tq=sp.wr*(sp.max-vv)-sp.wl*(vv-sp.min);ang=res.ok?0:Math.max(-12,Math.min(12,tq/((sp.wl+sp.wr)*(sp.max-sp.min))*40));if(!res.ok&&Math.abs(ang)<3)ang=ang<0?-3:3;}
+    s+='<g style="transform-origin:'+xf+'px '+(yb+5)+'px;transform:rotate('+(res?ang:0)+'deg);transition:transform .7s cubic-bezier(.3,1.5,.5,1)" id="beam">';
+    s+='<rect x="'+(X0-10)+'" y="'+yb+'" width="'+(X1-X0+20)+'" height="10" rx="4" style="fill:#ffe9a8" stroke="#1c1740" stroke-width="2.5"/>';
+    const mw=Math.max(sp.wl,sp.wr),hh=w=>12+42*w/mw;
+    [[X0,sp.wl,sp.wlT],[X1,sp.wr,sp.wrT]].forEach(([x,w,t])=>{const h=hh(w);
+      s+='<rect x="'+(x-20)+'" y="'+(yb-h)+'" width="40" height="'+h+'" rx="5" style="fill:'+C.u+'" stroke="#1c1740" stroke-width="2.5"/>'+T(x,yb-h-6,t,{s:12});});
+    for(let i=0;i<=N;i++){const val=sp.min+i*sp.step,x=xv(val),mj=sp.labs.some(l=>Math.abs(l.v-val)<1e-9);
+      s+='<line x1="'+x+'" x2="'+x+'" y1="'+(yb+10)+'" y2="'+(yb+(mj?18:14))+'" stroke="#1c1740" stroke-width="'+(mj?2:1)+'"/>';}
+    s+='</g>';
+    for(const l of sp.labs)s+=T(xv(l.v),yb+60,l.t,{s:11});
+    if(res&&!res.ok){const xc=xv(q.ans);s+='<polygon points="'+xc+','+(yb+43)+' '+(xc-7)+','+(yb+50)+' '+(xc+7)+','+(yb+50)+'" style="fill:'+C.ok+'" stroke="#1c1740" stroke-width="1.5"/>'
+      +'<line x1="'+xc+'" x2="'+xc+'" y1="'+(yb+50)+'" y2="'+(yb+96)+'" stroke="'+C.ok+'" stroke-width="2.5" stroke-dasharray="4 3"/>'+pill(xc,yb+112,'正解 '+sp.read(q.ans),C.ok,'#fff',12);}
+    const col=res?(res.ok?C.ok:C.ng):C.y;
+    s+='<polygon points="'+xf+','+(yb+11)+' '+(xf-15)+','+(yb+42)+' '+(xf+15)+','+(yb+42)+'" style="fill:'+(v==null?'#fff':col)+'" stroke="#1c1740" stroke-width="2.5"'+(v==null?' stroke-dasharray="3 2"':'')+'/>';
+    s+='<line x1="'+(X0-10)+'" x2="'+(X1+10)+'" y1="'+(yb+42)+'" y2="'+(yb+42)+'" stroke="#1c1740" stroke-width="2.5"/>';
+    s+=pill(xf,yb+86,v==null?'支点を動かす':sp.read(v),'#fff','#1c1740',13);
+    if(res)s+=T(SVGW/2,22,res.ok?'つり合った!':'かたむいた…',{s:15,cl:'jp',c:res.ok?C.ok:C.ng});
+    return s;
+  }
+  function drawDial(){
+    const cx=SVGW/2,cy=98,r=74;let s='';
+    s+='<circle cx="'+cx+'" cy="'+(cy+5)+'" r="'+r+'" fill="#1c1740"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" style="fill:'+(res?(res.ok?C.ok:C.ng):C.y)+'" stroke="#1c1740" stroke-width="3"/>';
+    const a0=(v==null?0:v)*24;
+    for(let i=0;i<15;i++){const a=(a0+i*24-90)*Math.PI/180;
+      s+='<line x1="'+(cx+Math.cos(a)*(r-6))+'" y1="'+(cy+Math.sin(a)*(r-6))+'" x2="'+(cx+Math.cos(a)*(r-16))+'" y2="'+(cy+Math.sin(a)*(r-16))+'" stroke="#1c1740" stroke-width="'+(i?2:4)+'"/>';}
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r-26)+'" fill="#fff" stroke="#1c1740" stroke-width="3"/>';
+    s+=T(cx,cy+12,v==null?'?':neg(v),{s:34});
+    s+='<polygon points="'+cx+','+(cy-r-10)+' '+(cx-8)+','+(cy-r-22)+' '+(cx+8)+','+(cy-r-22)+'" fill="#1c1740"/>';
+    s+=T(30,190,'まわして n をえらぶ',{s:11,a:'start',cl:'jp',c:'#6b6690'});
+    if(res&&!res.ok)s+=pill(SVGW-60,40,'正解 '+neg(q.ans),C.ok,'#fff',13);
+    return s;
+  }
+  function fxS(x){return String(Number((+x).toPrecision(6)));}
+  function draw(){
+    svg.innerHTML=k==='line'?drawLine():k==='end'?drawEnd():k==='dnl'?drawDnl():k==='lever'?drawLever():drawDial();
+    svg.classList.toggle('lock',lock);
+    const rd=host.querySelector('#slRd');
+    if(isDial){const n=host.querySelector('#dN');n.textContent=v==null?'?':neg(v);n.classList.toggle('set',v!=null);}
+    rd.innerHTML=v==null?'ゆびで動かすか、ボタンで1目もり':'<b>'+(isDial?'n = '+neg(v):sp.read(v))+'</b>';
+  }
+  // ---- 入力 ----
+  function toPt(e){const b=svg.getBoundingClientRect();return {x:(e.clientX-b.left)*SVGW/b.width,y:(e.clientY-b.top)*H/b.height};}
+  let drag=false,acc=0,ang0=0,base=0;
+  function angOf(p){return Math.atan2(p.y-98,p.x-SVGW/2)*180/Math.PI;}
+  function fromX(x){const f=(x-X0)/(X1-X0);return (k==='end'||k==='dnl')?f*sp.max:sp.min+f*(sp.max-sp.min);}
+  svg.addEventListener('pointerdown',e=>{
+    if(lock)return;drag=true;try{svg.setPointerCapture(e.pointerId);}catch(err){}
+    const p=toPt(e);
+    if(isDial){ang0=angOf(p);acc=0;base=v==null?0:v;if(v==null)set(0);}
+    else set(fromX(p.x));
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!drag||lock)return;const p=toPt(e);
+    if(isDial){const a=angOf(p);let d=a-ang0;if(d>180)d-=360;if(d<-180)d+=360;acc+=d;ang0=a;set(base+Math.round(acc/24));}
+    else set(fromX(p.x));
+  });
+  const up=()=>{drag=false;};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('touchstart',e=>{if(!lock)e.preventDefault();},{passive:false});
+  svg.addEventListener('touchmove',e=>{if(!lock)e.preventDefault();},{passive:false});
+  // ◀▶(▲▼)は押しっぱなしで続けて動く
+  host.querySelectorAll('.cc-adj button').forEach(b=>{
+    let t1=0,t2=0;const d=+b.dataset.d;
+    const stepOnce=()=>set(v==null?start:v+d*sp.step);
+    const stop=()=>{clearTimeout(t1);clearInterval(t2);};
+    b.addEventListener('pointerdown',e=>{if(lock)return;e.preventDefault();stepOnce();t1=setTimeout(()=>{t2=setInterval(stepOnce,85);},380);});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+    b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stepOnce();}});
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+  go.onclick=()=>{
+    if(v==null||lock)return;
+    lock=true;res=judgeSl(q,v);
+    host.querySelectorAll('.cc-adj button').forEach(b=>b.disabled=true);go.classList.add('hidden');
+    draw();
+    if(k==='lever'){ // 支点の位置でかたむける(いったん水平に描いてから)
+      const g=svg.querySelector('#beam');if(g){const tr=g.style.transform;g.style.transform='rotate(0deg)';void g.getBoundingClientRect();requestAnimationFrame(()=>{g.style.transform=tr;});}
+    }
+    answered(q,res.ok,res.tag,null);
+  };
+  draw();
+  return {get:()=>v};
+}
+
+// ---------- 結果 ----------
+function finish(){
+  const L=LAYERS.find(x=>x.id===run.lid),cats={},tags={};
+  for(const [c] of L.cats)cats[c]={n:0,ok:0,mn:0,mok:0,cn:0,cok:0};
+  for(const x of run.log){
+    const o=cats[x.q.cat];o.n++;if(x.ok)o.ok++;
+    if(x.q.kind==='m'){o.mn++;if(x.ok)o.mok++;}
+    if(x.q.kind==='c'){o.cn++;if(x.ok)o.cok++;}
+    if(!x.ok&&x.tag)tags[x.tag]=(tags[x.tag]||0)+1;
+  }
+  const n=run.log.length,ok=run.log.filter(x=>x.ok).length;
+  R[run.lid]={t:Date.now(),n:n,ok:ok,cats:cats,tags:tags};
+  CG.save(G+':res',JSON.stringify(R));CG.save(G+':seen','1');
+  CG.sfx.fin();
+  paintEnd();show('end');
+}
+function barsHtml(cats){
+  return cats.map(c=>{
+    const L=R[c[0]],x=L&&L.cats[c];
+    if(!x||!x.n)return '<div class="cc-bar na"><div class="h"><span class="c">'+c+'</span><span class="nm">'+CATS[c]+'</span><span class="p">—</span></div><div class="tr"><i></i></div><div class="d">まだ受けていない</div></div>';
+    const r=x.ok/x.n,lo=r<0.6;
+    return '<div class="cc-bar'+(lo?' lo':'')+'"><div class="h"><span class="c">'+c+'</span><span class="nm">'+CATS[c]+'</span>'+(lo?'<span class="w">要練習</span>':'')
+      +'<span class="p">'+pct(r)+'%</span></div><div class="tr"><i data-w="'+pct(r)+'"></i></div><div class="d">'+x.n+'問中 '+x.ok+'問正解'
+      +(x.mn&&x.cn?'(算数 '+x.mok+'/'+x.mn+'・化学 '+x.cok+'/'+x.cn+')':'')+'</div></div>';
+  }).join('');
+}
+function growBars(el){setTimeout(()=>el.querySelectorAll('.tr i').forEach(i=>{i.style.width=(i.dataset.w||0)+'%';}),120);}
+function tagsHtml(list){
+  if(!list.length)return '<div class="cc-none">目立つまちがいのくせは見つからなかった。</div>';
+  return list.slice(0,4).map(t=>'<div><b>'+t.n+'</b><span>'+TAGS[t.k]+'</span></div>').join('');
+}
+function pairsHtml(list,emptyMsg){
+  if(!list.length)return '<div class="gd">'+emptyMsg+'</div>';
+  return list.map(p=>'<div class="'+p.k+'"><b>'+p.c+' '+CATS[p.c]+'</b>: '+p.t+' = <em>'+p.v+'</em></div>').join('');
+}
+function nextHtml(o,fallback){
+  let h=o.apps.map(a=>'<a href="'+a+'.html"><span class="no">No.'+APPS[a][1]+'</span><span>'+APPS[a][0]+'<small>'
+    +o.weak.filter(c=>(NEXT[c]||[]).indexOf(a)>=0).map(c=>c+' '+CATS[c]).join('・')+' の練習に</small></span></a>').join('');
+  if(!h)h='<div class="cc-none">'+fallback+'</div>';
+  return h;
+}
+function paintEnd(){
+  const L=LAYERS.find(x=>x.id===run.lid),r=R[run.lid],p=r.ok/r.n,rk=rankOf(p),cats=L.cats.map(c=>c[0]);
+  $('eLy').textContent=L.id+' '+L.nm+'(全 '+r.n+' 問)';
+  $('ePct').textContent='0';CG.countUp($('ePct'),pct(p),900);
+  $('eRank').textContent=rk[0];$('eRank').className='rank '+rk[1];
+  $('eEv').textContent=rk[2];$('eEv').className='cc-ev '+rk[3];
+  $('eBars').innerHTML=barsHtml(cats);growBars($('eBars'));
+  $('eTags').innerHTML=tagsHtml(topTags(R,[run.lid]));
+  const pd=pairDiag(R,cats);
+  $('ePairs').innerHTML=(L.id==='A'||L.id==='B')?'<div>この層は数と単位の土台。C・D・E 層の結果とくらべるときに使う。</div>'
+    :pairsHtml(pd,L.id==='C'?'算数と化学で差は見つからなかった。':'この層で 60% 未満の分類はなかった。');
+  const nx=nextApps(R,cats);
+  const notYet=LAYERS.filter(x=>!R[x.id]).map(x=>x.id);
+  $('eNext').innerHTML=nextHtml(nx,notYet.length?'この層は 60% 以上。まだ受けていない層('+notYet.join('・')+')もやってみよう。':'どの分類も 60% 以上。総合診断で全体を見てみよう。');
+  const weak=nx.weak,tg=topTags(R,[run.lid])[0];
+  const say=p>=0.9?'すごい!この層はほぼ完ぺき。次の層でも力を見せてくれ。'
+    :p>=0.6?(weak.length?'いい線いってる。'+(weak.length===1?weak[0]+'「'+CATS[weak[0]]+'」だけ':weak.join('・')+' を')+'もう一回見直そう。':'しっかり解けている。まちがえた問題の解説を読んでおこう。')
+    :(tg?'「'+TAGS[tg.k]+'」が多かった。ここを直せば一気に伸びるぞ。':'今の苦手が見つかった。それが診断の目的だ。解説を見て、もう一度やってみよう。');
+  $('eSay').innerHTML=CG.mascot(say);
+}
+$('eAgain').onclick=()=>{CG.sfx.tap();startLayer(run.lid);};
+$('eTop').onclick=()=>{CG.sfx.tap();paintStart();show('start');};
+$('eDiag').onclick=()=>{CG.sfx.tap();openDiag();};
+
+// ---------- 総合診断 ----------
+let backTo='start';
+function openDiag(){
+  const done=LAYERS.filter(L=>R[L.id]),all=LAYERS.flatMap(L=>L.cats.map(c=>c[0]));
+  $('dTtl').textContent=done.length>=5?'総合診断':'途中の診断('+done.length+'/5 層)';
+  $('dSum').innerHTML=LAYERS.map(L=>{const r=R[L.id],p=r&&r.n?r.ok/r.n:null;
+    return '<div class="'+(r?(p<0.6?'lo':''):'na')+'"><span class="L">'+L.id+'</span><br>'+L.nm.replace('化学の1段の換算','1段の換算')+'<b>'+(r?pct(p)+'%':'—')+'</b></div>';}).join('');
+  $('dBars').innerHTML=LAYERS.map(L=>'<div class="cc-gl">'+L.id+' '+L.nm+(R[L.id]?' ・ '+fdate(R[L.id].t):'(まだ)')+'</div><div class="cc-bars">'+barsHtml(L.cats.map(c=>c[0]))+'</div>').join('');
+  growBars($('dBars'));
+  $('dTags').innerHTML=tagsHtml(topTags(R,LAYERS.map(L=>L.id)));
+  const pd=pairDiag(R,all);
+  $('dPairs').innerHTML=pairsHtml(pd,done.some(L=>'CDE'.indexOf(L.id)>=0)?'算数と化学のつながりで目立つつまずきはなかった。':'C・D・E 層を受けると、算数と化学のどちらでつまずくかが分かる。');
+  const nx=nextApps(R,all);
+  $('dNext').innerHTML=nextHtml(nx,'60% 未満の分類はない。まだ受けていない層があればやってみよう。');
+  const ap=pd.filter(p=>p.k==='ap').length,ma=pd.filter(p=>p.k==='ma').length;
+  const say=done.length<5?'あと '+(5-done.length)+' 層で総合診断がそろう。ここまでの結果でも、つまずきの場所が見えてきたぞ。'
+    :ma&&ap?'<b>算数から</b>見直す所が '+ma+' つ、<b>化学の場面への当てはめ</b>でつまずく所が '+ap+' つ。まず算数の方から片づけよう。'
+    :ma?'化学より先に、<b>算数の計算</b>を固めると効果が大きい。C 層の解説から見直そう。'
+    :ap?'算数はできている。<b>化学の場面に当てはめる</b>練習が近道だ。「算数の形」を思い出しながら解こう。'
+    :'5層を通して、大きなつまずきはない。あとはスピードと正確さだ。';
+  $('dSay').innerHTML=CG.mascot(say);
+  show('diag');
+}
+$('dTop').onclick=()=>{CG.sfx.tap();paintStart();show('start');};
+$('dClr').onclick=()=>{
+  if(!confirm('この端末に保存した「化学計算の苦手診断」の結果をすべて消します。よろしいですか？'))return;
+  R={};LAST={};try{['res','last','seen'].forEach(k=>localStorage.removeItem(CG.PRE+G+':'+k));}catch(e){}
+  paintStart();show('start');
+};
+
+// ---------- 先生に見せる結果画面 ----------
+let whoAsked=false;
+function openWho(){
+  $('wY').value=WHO.y;$('wC').value=WHO.c;$('wN').value=WHO.n;$('wName').value=WHO.name;
+  $('whoForm').classList.remove('hidden');$('cardBody').classList.add('hidden');show('card');
+}
+function openCard(){
+  const w=[WHO.y&&WHO.y+'年',WHO.c&&WHO.c+'組',WHO.n&&WHO.n+'番'].filter(Boolean).join(' ')+(WHO.name?' '+WHO.name:'');
+  $('cWho').textContent=w.trim()||'(年・組・番号・名前が入っていない)';$('cWho').className='cc-cwho'+(w.trim()?'':' none');
+  const d=new Date();
+  $('cDate').textContent='表示 '+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+two(d.getHours())+':'+two(d.getMinutes());
+  $('cTbl').innerHTML=LAYERS.map(L=>{const r=R[L.id];
+    if(!r)return '<tr><th><span class="L">'+L.id+'</span>'+L.nm+'</th><td colspan="2" style="color:var(--mut)">まだ受けていない</td></tr>';
+    return '<tr><th><span class="L">'+L.id+'</span>'+L.nm+'</th><td><div class="cc-cc">'+L.cats.map(([c])=>{const x=r.cats[c];
+      return '<span class="'+(x&&x.n&&x.ok/x.n<0.6?'lo':'')+'">'+c+' '+(x?x.ok+'/'+x.n:'—')+'</span>';}).join('')+'</div></td>'
+      +'<td class="p">'+pct(r.ok/r.n)+'%<small>'+r.ok+'/'+r.n+' ・ '+fdate(r.t)+'</small></td></tr>';}).join('');
+  $('cTags').innerHTML=tagsHtml(topTags(R,LAYERS.map(L=>L.id)));
+  $('cPairs').innerHTML=pairsHtml(pairDiag(R,LAYERS.flatMap(L=>L.cats.map(c=>c[0]))),'目立つつまずきはなかった。');
+  $('whoForm').classList.add('hidden');$('cardBody').classList.remove('hidden');show('card');
+}
+function toCard(from){backTo=from;CG.sfx.tap();whoAsked?openCard():openWho();}
+$('eCard').onclick=()=>toCard('end');
+$('dCard').onclick=()=>toCard('diag');
+$('wOk').onclick=()=>{[['wY','y'],['wC','c'],['wN','n'],['wName','name']].forEach(([id,k])=>{WHO[k]=$(id).value.trim();});whoAsked=true;CG.sfx.tap();openCard();};
+$('whoForm').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&e.target.tagName==='INPUT'){e.preventDefault();$('wOk').click();}});
+const goBack=()=>{if(backTo==='diag')openDiag();else show('end');};
+$('wCancel').onclick=goBack;$('cBack').onclick=goBack;$('cEdit').onclick=openWho;
+
+paintStart();
+</script>
+</body>
+</html>
